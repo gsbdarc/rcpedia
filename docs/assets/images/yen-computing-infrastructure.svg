@@ -24,12 +24,12 @@
   <!-- Interactive Yens -->
   <rect x="40" y="156" width="620" height="106" rx="12" fill="#eef5ff" stroke="#bcd4f2" stroke-width="1.5"/>
   <text x="60" y="184" font-size="15" font-weight="700" fill="#2c3e50">Interactive Yens — where you land when you log in</text>
-  <rect x="60" y="200" width="104" height="26" rx="6" fill="#f3f4f7" stroke="#d5d8e2" stroke-width="1"/>
-  <text x="112" y="217" text-anchor="middle" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="#5b6472">yen1</text>
-  <rect x="176" y="200" width="104" height="26" rx="6" fill="#f3f4f7" stroke="#d5d8e2" stroke-width="1"/>
-  <text x="228" y="217" text-anchor="middle" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="#5b6472">yen2</text>
-  <rect x="292" y="200" width="104" height="26" rx="6" fill="#f3f4f7" stroke="#d5d8e2" stroke-width="1"/>
-  <text x="344" y="217" text-anchor="middle" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="#5b6472">yen3</text>
+  <rect x="182" y="200" width="104" height="26" rx="6" fill="#f3f4f7" stroke="#d5d8e2" stroke-width="1"/>
+  <text x="234" y="217" text-anchor="middle" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="#5b6472">yen1</text>
+  <rect x="298" y="200" width="104" height="26" rx="6" fill="#f3f4f7" stroke="#d5d8e2" stroke-width="1"/>
+  <text x="350" y="217" text-anchor="middle" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="#5b6472">yen2</text>
+  <rect x="414" y="200" width="104" height="26" rx="6" fill="#f3f4f7" stroke="#d5d8e2" stroke-width="1"/>
+  <text x="466" y="217" text-anchor="middle" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="#5b6472">yen3</text>
   <text x="60" y="250" font-size="12.5" fill="#6a7280">Shared compute for light work — per-user CPU &amp; RAM limits enforced</text>
 
   <!-- Scheduler arrow -->
