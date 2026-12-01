@@ -27,7 +27,7 @@ The known_hosts file, located in your ~/.ssh/ directory, stores the host keys of
  The following loop can be run in your local terminal to run  `ssh-keygen` for all of the yens, which will clear out the entries in your `known_hosts` file:
 
 ```bash
-mach=( "yen1" "yen2" "yen3" "yen4" )
+mach=( "yen1" "yen2" "yen3" )
 for m in "${mach[@]}" ; do 
     ssh-keygen -R ${m}
     ssh-keygen -R ${m}.stanford.edu

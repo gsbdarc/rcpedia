@@ -72,9 +72,9 @@ cat ~/.ssh/yen_ed25519.pub >> ~/.ssh/authorized_keys
 
 Create an SSH configuration so the correct key is automatically used.
 
-```bash title="Configure SSH for yen1–yen5"
+```bash title="Configure SSH for yen1–yen3"
 cat > ~/.ssh/config <<EOF
-Host yen1 yen2 yen3 yen4 yen5
+Host yen1 yen2 yen3
     IdentityFile ~/.ssh/yen_ed25519
     IdentitiesOnly yes
     GSSAPIAuthentication no
