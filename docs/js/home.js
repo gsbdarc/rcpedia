@@ -410,20 +410,20 @@ document.addEventListener("DOMContentLoaded", function () { // Wait for content 
      * Hides itself on/after `hideAfter`; to retire it early, set `featuredEvent = null`.
      */
     const featuredEvent = {
-        eyebrow: "DARC × HAI Hands-on Hackathon",
-        title: "Fine-Tune an LLM: From the Yens to Marlowe",
-        intro: "Fine-tune an open-weight LLM on one GPU on the Yens, then scale it across GPUs and nodes on Marlowe, Stanford’s H100 cluster.",
-        takeaways: "Earn Marlowe GPU-hours as you go, and leave with a working job, Slurm templates, and a GPU-hour estimate for a Marlowe application.",
-        audience: "Open to all GSB researchers, from first-time GPU users to current Marlowe users.",
+        eyebrow: "Yen downtime · Thursday, December 3",
+        title: "yen4 and yen5 are moving into yen-slurm",
+        intro: "From December 3, yen4 and yen5 run batch jobs instead of interactive sessions. If you work on yen4 or yen5, over SSH or JupyterHub, use yen1, yen2 or yen3 instead.",
+        takeaways: "Interactive sessions that need more than 200 GB of memory can run as an interactive Slurm job instead, for example: srun --mem=300G --pty bash",
+        audience: "Files in /scratch that are more than 90 days old on December 3 are deleted during the downtime. Move anything you want to keep to your project space.",
         details: [
-            { icon: "📅", text: "Friday, November 13, 2026" },
-            { icon: "🕙", text: "10:00 am to 5:00 pm PT" },
-            { icon: "📍", text: "GSB, in person (room TBA)" },
-            { icon: "😋", text: "Lunch provided" }
+            { icon: "📅", text: "Thursday, December 3, 2026" },
+            { icon: "⛔", text: "All Yens offline for the day" },
+            { icon: "💻", text: "Interactive: yen1, yen2, yen3" },
+            { icon: "🧹", text: "/scratch files over 90 days old deleted" }
         ],
-        ctaText: "Register by Nov. 6",
-        ctaLink: "https://gsb-research-appointment.stanford.edu/event/17761319",
-        hideAfter: "2026-11-14T00:00:00-08:00"
+        ctaText: "Using yen-slurm",
+        ctaLink: "/_user_guide/slurm/",
+        hideAfter: "2026-12-11T00:00:00-08:00"
     };
 
     if (featuredEvent && new Date() < new Date(featuredEvent.hideAfter)) {
