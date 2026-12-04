@@ -1,5 +1,5 @@
 ---
-description: "Run Jupyter notebooks, terminals, and RStudio in a web browser on the Yen servers through JupyterHub on yen1 through yen5."
+description: "Run Jupyter notebooks, terminals, and RStudio in a web browser on the Yen servers through JupyterHub on yen1, yen2, and yen3."
 ---
 
 # Web-based Computing
@@ -13,8 +13,6 @@ To get started, open a web browser and visit one of the following links for each
 - <a href="https://yen1.stanford.edu" target="_blank">`yen1` https://yen1.stanford.edu</a>
 - <a href="https://yen2.stanford.edu" target="_blank">`yen2` https://yen2.stanford.edu</a>
 - <a href="https://yen3.stanford.edu" target="_blank">`yen3` https://yen3.stanford.edu</a>
-- <a href="https://yen4.stanford.edu" target="_blank">`yen4` https://yen4.stanford.edu</a>
-- <a href="https://yen5.stanford.edu" target="_blank">`yen5` https://yen5.stanford.edu</a>
 
 You will need to login with your SUNet credentials, and then click on "Start My Server". From there, you will have access to the web-based computing services available.
 

@@ -4,7 +4,7 @@ description: "Submit and manage batch jobs on the yen-slurm cluster at Stanford 
 
 
 # Yen Slurm
-You may be used to using a job scheduler on [other Stanford compute resources](https://srcc.stanford.edu/systems){:target="_blank"} (e.g. Sherlock, etc.) or servers from other institutions. However, the Yen servers have traditionally run without a scheduler in order to make them more accessible and intuitive to our users. The ability to log onto a machine with considerably more resources than your laptop and immediately start running scripts as if it was still your laptop has been very popular with our users. This is the case on `yen1`, `yen2`, `yen3`, `yen4` and `yen5`.
+You may be used to using a job scheduler on [other Stanford compute resources](https://srcc.stanford.edu/systems){:target="_blank"} (e.g. Sherlock, etc.) or servers from other institutions. However, the Yen servers have traditionally run without a scheduler in order to make them more accessible and intuitive to our users. The ability to log onto a machine with considerably more resources than your laptop and immediately start running scripts as if it was still your laptop has been very popular with our users. This is the case on `yen1`, `yen2` and `yen3`.
 
 !!! note
     Take a look [here](/_getting_started/yen-servers/){:target="_blank"} to see more details about the Yen hardware.
@@ -30,7 +30,7 @@ The downside of this system is that resources can be eaten up rather quickly by 
     <div class="col col-md-2"></div>
   </div>
 
-The `yen-slurm` cluster has 12 nodes (including 4 GPU nodes) with a total of 2,880 available CPU cores, 12.5 TB of memory, and 14 NVIDIA GPU's.
+The `yen-slurm` cluster has 14 nodes (including 4 GPU nodes) with a total of 3,200 available CPU cores, 15.1 TB of memory, and 14 NVIDIA GPU's.
 
 ## What Is A Scheduler?
 
@@ -81,7 +81,7 @@ Once your Slurm script is written, you can submit it to the server by running `s
 You can look at the current job queue by running `squeue`:
 
 ```{.yaml .no-copy title="Terminal Output"}
-USER@yen4:~$ squeue
+USER@yen1:~$ squeue
              JOBID PARTITION     NAME     USER ST       TIME  NODES NODELIST(REASON)
               1043    normal    a_job    user1 PD       0:00      1 (Resources)
               1042    normal    job_2    user2  R    1:29:53      1 yen11
@@ -316,10 +316,10 @@ Small jobs start faster than big jobs. Small jobs likely finish faster too. If y
 Run `sinfo -o "%P %D %N"` in a terminal to see available partitions:
 
 ```{.yaml .no-copy title="Terminal Output"}
-USER@yen4:~$ sinfo -o "%P %D %N"
-normal* 8 yen[10-16,20]
-dev 8 yen[10-16,20]
-long 8 yen[10-16,20]
+USER@yen1:~$ sinfo -o "%P %D %N"
+normal* 10 yen[10-16,20-22]
+dev 10 yen[10-16,20-22]
+long 10 yen[10-16,20-22]
 gpu 4 yen-gpu[1-4]
 ```
 
@@ -388,24 +388,22 @@ The output table will have columns such as `MaxTRESPU` which lists the maximum n
 You can pass format options to the `sinfo` command as follows:
 
 ```{.yaml .no-copy title="Terminal Output"}
-USER@yen4:~$ sinfo --format="%m | %C"
+USER@yen1:~$ sinfo --format="%m | %C"
 MEMORY | CPUS(A/I/O/T)
-257360+ | 2012/868/0/2880
+257360+ | 2012/1188/0/3200
 ```
 
 where MEMORY outputs the minimum size of memory of the `yen-slurm` cluster node in megabytes (256 GB) and CPUS(A/I/O/T) prints the number of CPU's that are allocated / idle / other / total.
-For example, if you see `2012/868/0/2880` that means 2,012 CPU's are allocated, 868 are idle (free) out of 2,880 CPU's total.
+For example, if you see `2012/1188/0/3200` that means 2,012 CPU's are allocated, 1,188 are idle (free) out of 3,200 CPU's total.
 
 You can also run `checkyens` and look at the last line for summary of all pending and running jobs on `yen-slurm`.
 
 ```{.yaml .no-copy title="Terminal Output"}
-USER@yen4:~$ checkyens
+USER@yen1:~$ checkyens
 Enter checkyens to get the current server resource loads. Updated every minute.
 yen1 :  5 Users | CPU [                     0%] | Memory [##                  11%] | updated 2026-04-01-09:44:00
 yen2 :  3 Users | CPU [                     0%] | Memory [##                  13%] | updated 2026-04-01-09:44:00
 yen3 :  2 Users | CPU [                     0%] | Memory [######              33%] | updated 2026-04-01-09:44:00
-yen4 :  3 Users | CPU [                     0%] | Memory [###                 17%] | updated 2026-04-01-09:44:00
-yen5 :  6 Users | CPU [####                23%] | Memory [#                    5%] | updated 2026-04-01-09:44:01
 yen-slurm : 231 jobs, 394 pending | 2016 CPUs allocated (70%) | 8978G Memory Allocated (71%) | updated 2026-04-01-09:44:02
 ```
 
@@ -414,7 +412,7 @@ yen-slurm : 231 jobs, 394 pending | 2016 CPUs allocated (70%) | 8978G Memory All
 You can ask the scheduler using `squeue --start`, and look at the `START_TIME` column.
 
 ```{.yaml .no-copy title="Terminal Output"}
-USER@yen4:~$ squeue --start
+USER@yen1:~$ squeue --start
 
 JOBID PARTITION     NAME     USER ST          START_TIME  NODES SCHEDNODES           NODELIST(REASON)
 112    normal yahtzeem  astorer PD 2020-03-05T14:17:40      1 yen11                (Resources)
@@ -438,9 +436,9 @@ Certain nodes may have particular features that your job requires, such
 as a GPU. These features can be viewed as follows:
 
 ```{.yaml .no-copy title="Terminal Output"}
-USER@yen4:~$ sinfo -o "%20N  %5c  %5m  %64f  %10G"
+USER@yen1:~$ sinfo -o "%20N  %5c  %5m  %64f  %10G"
 NODELIST              CPUS   MEMOR  AVAIL_FEATURES                                                    GRES
-yen[10-16,20]         128+   10315  (null)                                                            (null)
+yen[10-16,20-22]      64+    10315  (null)                                                            (null)
 yen-gpu1              64     25736  GPU_BRAND:NVIDIA,GPU_UARCH:AMPERE,GPU_MODEL:A30,GPU_MEMORY:24GiB  gpu:4(S:0-
 yen-gpu[2-3]          64     25736  GPU_BRAND:NVIDIA,GPU_UARCH:AMPERE,GPU_MODEL:A40,GPU_MEMORY:48GiB  gpu:4(S:0-
 yen-gpu4              256    77322  GPU_BRAND:NVIDIA,GPU_UARCH:HOPPER,GPU_MODEL:H200,GPU_MEMORY:141G  gpu:2(S:0-
