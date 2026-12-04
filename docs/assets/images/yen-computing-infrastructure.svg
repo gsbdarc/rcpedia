@@ -1,5 +1,5 @@
 <svg viewBox="0 0 700 516" width="700" height="516" role="img" aria-labelledby="ssh-title" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif">
-  <title id="ssh-title">Your laptop connects over SSH to yen.stanford.edu, which places you on one of the interactive Yens (yen1, yen2, yen3) for light work. The Yen-Slurm compute nodes (9 CPU and 4 GPU nodes) are reached only through the Slurm scheduler. Every node shares the same storage.</title>
+  <title id="ssh-title">Your laptop connects over SSH to yen.stanford.edu, which places you on one of the interactive Yens (yen1, yen2, yen3) for light work. The Yen-Slurm compute nodes (10 CPU and 4 GPU nodes) are reached only through the Slurm scheduler. Every node shares the same storage.</title>
   <!-- Adapted from the Yens onboarding course diagram (yens-onboarding-2026, day1/connect-to-the-yens.md). -->
   <defs>
     <marker id="ssh-ah" markerWidth="10" markerHeight="10" refX="7" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 Z" fill="#e67e22"/></marker>
@@ -39,7 +39,7 @@
   <!-- Slurm compute nodes -->
   <rect x="40" y="302" width="620" height="72" rx="12" fill="#eef5ff" stroke="#bcd4f2" stroke-width="1.5"/>
   <text x="350" y="330" text-anchor="middle" font-size="15" font-weight="700" fill="#2c3e50">Yen-Slurm compute nodes</text>
-  <text x="350" y="356" text-anchor="middle" font-size="11.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="#5b6472">9 CPU + 4 GPU nodes (13 total) · only via sbatch / srun</text>
+  <text x="350" y="356" text-anchor="middle" font-size="11.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="#5b6472">10 CPU + 4 GPU nodes (14 total) · only via sbatch / srun</text>
 
   <!-- Shared storage -->
   <rect x="40" y="390" width="620" height="100" rx="12" fill="#f3f4f7" stroke="#d5d8e2" stroke-width="1.5" stroke-dasharray="5 4"/>
