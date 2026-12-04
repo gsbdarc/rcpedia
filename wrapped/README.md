@@ -66,20 +66,40 @@ Creating a report does not grant access. The user must also pass the workgroup c
 
 The configured session lifetime is 900 seconds, further limited by the IdP session expiration when provided. Session cookies are Secure, HttpOnly, and SameSite=None to support the cross-site SAML POST. Signing out ends the application session; it does not necessarily end the user's Stanford SSO session.
 
-## Stanford registration and configuration
+## Stanford registration (SPDB)
 
-Each environment is its own SPDB registration. With `<url>` the environment's URL (see "Environments"), the endpoints are:
+Each environment needs its own registration in [SPDB](https://spdb.stanford.edu), Stanford's self-service list of the sites allowed to use Stanford login. The entity ID must match `entity_id` in that environment's `config.php` exactly.
 
-- metadata: `<url>/metadata.php`
-- Assertion Consumer Service (ACS): `<url>/acs.php`
+| | QA | Production |
+| --- | --- | --- |
+| Entity ID | `https://rcpedia-dev.stanford.edu/wrapped` | `https://rcpedia.stanford.edu/wrapped` |
+| Metadata | https://rcpedia-dev.stanford.edu/wrapped/metadata.php | https://rcpedia.stanford.edu/wrapped/metadata.php |
+| ACS (in the metadata) | `…/wrapped/acs.php` | `…/wrapped/acs.php` |
 
-The registration is maintained in [Stanford SPDB](https://spdb.stanford.edu/). Its entity ID must match `config.php`. The registration must release the UID attribute and the workgroup required by the application.
+Register only after the environment is deployed and its one-time server setup is done, since SPDB needs the live metadata.
 
-`gsb-rc:linux` must appear under **Send these workgroups / Released Workgroup(s)**. An SPDB owning workgroup controls who can manage the registration; it is not the same as an application access entitlement. Private and personal workgroups cannot be released directly through SPDB.
+1. **Copy the metadata.** Open the environment's metadata URL in a browser and copy everything except the first line, `<?xml version="1.0"?>`. SPDB rejects the XML declaration.
+2. **Open the form.** Go to https://spdb.stanford.edu and choose **New Service Provider Configuration**. That one form covers both the registration and the workgroup release.
+3. **Fill it in:**
+   - **Entity ID:** from the table above, with no trailing slash
+   - **Metadata:** what you copied in step 1
+   - **Contact Email:** `gsb_darcresearch@stanford.edu`. It has to accept mail from `saml-announce@lists.stanford.edu`, which sends notices about the registration.
+   - **Owner and Owning Workgroup(s):** a non-personal DARC staff workgroup. Its members are who can edit the registration. SPDB rejects personal `~sunetid` workgroups. Don't use `gsb-rc:linux` here, or every Yen user could edit the registration.
+   - **Send these workgroup(s) / Add Entitlement:** `gsb-rc:linux`. Stanford releases it as `eduPersonEntitlement`, and the app checks it against `required_workgroup`. Only non-private, non-personal workgroups can be released.
+   - **LoginURL** (optional): the environment's URL, which helps the IdP team troubleshoot.
 
-The configuration template contains paths to certificate files, not certificate or key contents. The actual `config.php` is maintained on the server and is excluded from Git.
+   UID (the SUNet ID) is in Stanford's default attribute release, so nothing needs requesting.
+4. **Submit and wait.** SPDB says the SP "should be available within 15 minutes". Until then, Stanford's login page shows "The application you have accessed is not registered for use with this service". That's expected; wait and retry.
+5. **Test:** open the environment's URL and choose **Sign in with Stanford**.
+   - A valid login without `gsb-rc:linux` gets the access-denied page.
+   - To see what was released, add your SUNet ID to `debug_uids` in `config.php`.
+   - SPDB's **show your attributes** also works.
 
-The application currently generates metadata with approximately one year of validity. If metadata was pasted into SPDB, generating newer metadata does not automatically update that registration. Review its recorded expiration and renew it before expiry. SPDB previously required removal of the XML declaration when pasting metadata and at least three months remaining on `validUntil`.
+**Renewing.** The app's metadata carries a `validUntil` about a year out, and the IdP stops trusting the registration once that passes. Pasted metadata doesn't update itself, so check the date in SPDB and re-paste fresh metadata before it expires. SPDB wants at least three months left on it.
+
+Stanford's guides: [Onboard a Service Provider](https://uit.stanford.edu/service/saml/onboard-service-provider), [SPDB FAQ](https://uit.stanford.edu/service/saml/spdb-FAQ), [Attribute Release Policy](https://uit.stanford.edu/service/saml/arp).
+
+The configuration template contains paths to certificate files, not certificate or key contents. The real `config.php` lives on the server and is excluded from Git.
 
 ## Server-only files
 
@@ -238,7 +258,7 @@ rm ~/deploy/.deployed-deploy-qa && bash ~/deploy/pull-deploy.sh    # deploy-main
 cd ~/wrapped-$ENV && php preflight.php
 ```
 
-Finally, register the entity ID in SPDB, releasing UID and `gsb-rc:linux` (see "Stanford registration and configuration"). The SP metadata is at `<url>/metadata.php`.
+Finally, register the environment in SPDB (see "Stanford registration (SPDB)"). The SP metadata is at `<url>/metadata.php`.
 
 ### Reports
 
