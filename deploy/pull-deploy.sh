@@ -100,6 +100,7 @@ pick_codeload() {
 deploy() {
   local branch="$1"
   local docroot="$2"
+  local private="${3:-}"
   local marker="$HOME/deploy/.deployed-$branch"
   local work="$HOME/deploy/work-$branch"
   local tarball="$work/site.tar.gz"
@@ -158,6 +159,28 @@ deploy() {
   [ -f "$extract/$SENTINEL" ] \
     || { err "$branch extract has no $SENTINEL -- refusing to sync it into $docroot"; return 1; }
 
+  # Yen Wrapped (wrapped/README.md): the build puts the portal's PHP app in
+  # .wrapped-private/, which belongs outside the docroot. Synced first, so the new public
+  # stubs never run against old application code. Server-only files are excluded, which
+  # also keeps --delete-after off them. Without config.php the one-time setup hasn't been
+  # done, so the portal is skipped and the site deploys as usual.
+  if [ -n "$private" ] && [ -d "$extract/.wrapped-private" ]; then
+    local keep=(--exclude=/config.php --exclude=/certs/ --exclude=/reports/
+                --exclude=/sessions/ --exclude=/logs/ --exclude=/.htaccess)
+    if [ -f "$private/config.php" ]; then
+      rm -rf "$HOME/deploy/prev-wrapped-$branch"
+      mkdir -p "$HOME/deploy/prev-wrapped-$branch"
+      rsync -a "${keep[@]}" "$private/" "$HOME/deploy/prev-wrapped-$branch/" 2>"$errf" \
+        || { err "backup of $private failed: $(tr '\n' ' ' < "$errf")"; return 1; }
+      rsync -a --delay-updates --delete-after "${keep[@]}" \
+            "$extract/.wrapped-private/" "$private/" 2>"$errf" \
+        || { err "rsync into $private failed: $(tr '\n' ' ' < "$errf")"; return 1; }
+      log "deployed Yen Wrapped app for $branch -> $private"
+    else
+      log "skip Yen Wrapped app for $branch: no $private/config.php (one-time setup: wrapped/README.md)"
+    fi
+  fi
+
   # One-generation backup of the live docroot for instant rollback.
   if [ -n "$(ls -A "$docroot" 2>/dev/null)" ]; then
     rm -rf "$HOME/deploy/prev-$branch"
@@ -166,7 +189,8 @@ deploy() {
   # --delay-updates: stage new files, flip them in together at the end (near-atomic)
   # --delete-after: remove stale files AFTER transfers, never before their replacement
   #                 (--delete-after works on older rsync; --delete-delayed needs rsync 3.0+)
-  rsync -a --delay-updates --delete-after --exclude='.git' "$extract/" "$docroot/" 2>"$errf" \
+  rsync -a --delay-updates --delete-after --exclude='.git' --exclude='/.wrapped-private/' \
+        "$extract/" "$docroot/" 2>"$errf" \
     || { err "rsync into $docroot failed: $(tr '\n' ' ' < "$errf")"; return 1; }
 
   echo "$etag" > "$marker"
@@ -178,6 +202,6 @@ deploy() {
 # outage shows up as a failed cron job instead of passing silently.
 status=0
 pick_codeload || exit 1
-deploy deploy-qa   "$HOME/rcpedia-dev.stanford.edu" || status=1
-deploy deploy-main "$HOME/rcpedia.stanford.edu"     || status=1
+deploy deploy-qa   "$HOME/rcpedia-dev.stanford.edu" "$HOME/wrapped-qa"   || status=1
+deploy deploy-main "$HOME/rcpedia.stanford.edu"     "$HOME/wrapped-prod" || status=1
 exit "$status"

@@ -1,0 +1,196 @@
+/* One shared stylesheet for Wrapped. Header rules are defined once below. */
+:root{--rc-red:#8c1515;--rc-dark:#651010;--rc-ink:#292929;--rc-muted:#606060;--rc-line:#ddd;--rc-width:1200px;color-scheme:light}
+body{margin:0;background:#fff;color:var(--rc-ink);font:16px/1.6 Arial,Helvetica,sans-serif}
+*{box-sizing:border-box}
+a{color:var(--rc-red);text-underline-offset:3px}
+a:focus-visible,button:focus-visible{outline:3px solid #007c92;outline-offset:4px}
+.rc-width{max-width:var(--rc-width);margin:0 auto;padding-left:32px;padding-right:32px}
+.rc-context{display:flex;align-items:center;justify-content:space-between;gap:20px;min-height:68px;font:13px/1.5 Arial,Helvetica,sans-serif}
+.rc-context a{color:#555;text-decoration:none}
+.rc-context span{padding:0 12px;color:#999}
+.rc-context form{margin:0}
+.rc-signout button{background:transparent;color:var(--rc-red);border:1px solid #b7b7b7;border-radius:3px;padding:6px 14px;font:600 13px/1.5 Arial,Helvetica,sans-serif;cursor:pointer}
+.rc-signout button:hover{background:#f6eeee}
+.rc-landing{max-width:850px;min-height:46vh;margin:24px auto 80px;padding:40px 32px}
+.rc-landing h1{font-size:clamp(32px,5vw,48px);line-height:1.15;letter-spacing:-1px;margin:18px 0 24px}
+.rc-landing p{max-width:650px}
+.rc-landing .eyebrow{font-size:12px;font-weight:700;letter-spacing:2px;color:var(--rc-red)}
+.rc-landing .button,.rc-landing button{display:inline-block;background:var(--rc-red);color:#fff;border:0;border-radius:3px;padding:12px 20px;font:600 16px/1.5 Arial,Helvetica,sans-serif;text-decoration:none;cursor:pointer}
+.rc-landing button.secondary{background:#f1f1f1;color:var(--rc-ink)}
+.rc-landing .note{font-size:13px;color:var(--rc-muted)}
+/* The report page brings its own layout (yen-wrapped's web.html.j2, scoped to .yw). */
+.wrapped-report{background:#fff}
+.rc-footer{border-top:1px solid var(--rc-line);padding:32px 0;background:#f6f6f6;color:var(--rc-muted);font:14px/1.6 Arial,Helvetica,sans-serif}
+.rc-footer p{margin:8px 0}
+.rc-footer strong{font-size:15px;color:var(--rc-ink)}
+.rc-footer .rc-fine{font-size:12px}
+.rc-skip{position:absolute;left:16px;top:-100px;z-index:10;background:white;color:var(--rc-red);padding:10px 20px}
+.rc-skip:focus{top:12px}
+@media(max-width:680px){.rc-width{padding-left:20px;padding-right:20px}
+.rc-context{min-height:62px}
+.rc-landing{margin:0 auto 36px;padding:28px 20px}
+.rc-footer{padding:24px 0}}
+
+
+/* RCpedia header: common spacing and type across signed-in and signed-out pages. */
+@font-face{font-family:Stanford;src:url('https://www-media.stanford.edu/assets/fonts/stanford.woff') format('woff');font-weight:300;font-display:swap}
+.rc-header{--header-title-font:'Source Sans Pro',Arial,sans-serif;--header-nav-font:'Source Sans 3',Arial,sans-serif;margin:0;padding:0;border:0;background:#fff;color:#000;box-shadow:0 5px 10px rgba(36,36,36,.08);font-family:var(--header-nav-font);font-weight:400;letter-spacing:normal}
+.rc-header .rc-width{width:calc(100% - 60px);max-width:1476px;margin:0 0 0 30px;padding-left:0;padding-right:0}
+.rc-university{height:27px;background:#8c1515;padding:3px 0 0;margin:0}
+.rc-university a{font-family:Stanford,Georgia,serif;font-size:20px;line-height:21px;font-weight:300;color:#fff;text-decoration:none}
+.rc-masthead{height:70px;display:flex;align-items:center;gap:0;padding-top:8px;padding-bottom:0}
+.rc-logo{display:block;flex:0 0 169px;line-height:0;margin:0;padding:0 18px 0 0}
+.rc-logo img{width:150px;height:auto;display:block;border:0;margin:0;padding:0}
+.rc-heading{flex:1;min-width:0;border-left:1px solid #3e3e3e;height:45px;padding:0 0 0 22px;margin:0}
+.rc-title{display:block;font-family:var(--header-title-font);font-size:29px;line-height:31px;font-weight:400;letter-spacing:0;text-decoration:none;color:#000;white-space:nowrap}
+.rc-hub{display:block;font-family:var(--header-title-font);font-size:20px;line-height:22px;font-weight:400;text-decoration:none;color:#000;margin:2px 0 0}
+.rc-search{display:flex;align-items:center;flex:0 0 260px;height:42px;margin:0 0 0 24px;padding:0;background:#fff;border:1px solid #dedede;border-radius:24px;overflow:hidden}
+.rc-search:hover{background:#f6f6f6}.rc-search:focus-within{outline:2px solid #b1040e;outline-offset:2px}
+.rc-search button{display:grid;place-items:center;flex:0 0 46px;width:46px;height:40px;margin:0;padding:0;border:0;border-radius:0;background:transparent;color:#b1040e;cursor:pointer}
+.rc-search svg{display:block;width:24px;height:24px;fill:none}
+.rc-search input{min-width:0;width:100%;height:40px;border:0;outline:0;background:transparent;color:#333;padding:0 12px 0 2px;margin:0;font:400 18px/1.4 var(--header-nav-font)}
+.rc-search input::placeholder{color:gray;opacity:1}
+.rc-nav{background:#fff;padding:0;margin:0;height:40px}
+.rc-header .rc-links{height:40px;display:flex;justify-content:flex-end;align-items:center;gap:36px;padding-right:10px}
+.rc-links a{display:block;white-space:nowrap;font-family:var(--header-nav-font);font-size:18px;font-weight:400;line-height:23px;letter-spacing:0;padding:0 0 5px;margin:0;border:0;color:#444;text-decoration:none}
+.rc-links a:hover,.rc-links a:focus-visible,.rc-links a[aria-current]{color:#b1050e}
+.rc-context{font-family:'Source Sans 3',Arial,sans-serif}
+@media(min-width:1700px){.rc-header .rc-width{margin-left:auto;margin-right:auto}}
+@media(max-width:1220px){.rc-heading{border-left:0;padding-left:8px;height:auto}.rc-hub{display:none}.rc-title{font-size:27px}.rc-search{flex-basis:230px}.rc-header .rc-links{gap:26px}}
+@media(max-width:900px){.rc-header .rc-width{width:calc(100% - 40px);margin-left:20px}.rc-masthead{height:auto;min-height:70px;flex-wrap:wrap;row-gap:14px;padding-top:15px;padding-bottom:12px}.rc-logo{flex-basis:132px;padding-right:12px}.rc-logo img{width:120px}.rc-title{font-size:24px;line-height:28px;white-space:normal}.rc-search{flex:0 0 100%;margin:0;height:40px}.rc-nav{height:auto}.rc-header .rc-links{height:auto;min-height:40px;justify-content:flex-start;flex-wrap:wrap;gap:0 24px;padding-right:0}.rc-links a{font-size:17px;padding:8px 0}.rc-heading{padding-left:8px}}
+@media(max-width:420px){.rc-logo{flex-basis:117px}.rc-logo img{width:105px}.rc-title{font-size:21px;line-height:24px}.rc-header .rc-links{gap:0 20px}}
+@media print{.rc-header{display:none}}
+/* Center the header container like the main RCpedia site. */
+.rc-header .rc-width {
+    margin-left: auto;
+    margin-right: auto;
+}
+/* Announcement-style Wrapped login panel */
+.wrapped-login {
+    max-width: 1476px;
+    margin: 40px auto 72px;
+    padding: 0 30px;
+    font-family: "Source Sans 3", Arial, sans-serif;
+}
+
+.wrapped-login-box {
+    display: grid;
+    grid-template-columns: 3fr 2fr;
+    border-left: 10px solid #b1040e;
+    background: #f6f6f6;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, .08);
+}
+
+.wrapped-login-copy {
+    padding: 38px 40px 44px;
+}
+
+.wrapped-login-label {
+    display: inline-block;
+    margin: 0 0 18px;
+    padding: 6px 12px;
+    background: #b1040e;
+    color: white;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 2px;
+}
+
+.wrapped-login-copy h1 {
+    margin: 0 0 24px;
+    color: #2e2d29;
+    font-size: clamp(32px, 3vw, 44px);
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -.5px;
+}
+
+.wrapped-login-copy > p:not(.wrapped-login-label) {
+    margin: 0 0 16px;
+    color: #2e2d29;
+    font-size: 18px;
+    line-height: 1.6;
+}
+
+.wrapped-login-action {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 44px 40px;
+    background: #b1040e;
+    color: white;
+}
+
+.wrapped-login-action h2 {
+    margin: 0 0 16px;
+    color: white;
+    font-size: 27px;
+    font-weight: 700;
+    line-height: 1.25;
+    letter-spacing: normal;
+}
+
+.wrapped-login-action > p {
+    margin: 0 0 24px;
+    font-size: 18px;
+    line-height: 1.5;
+}
+
+.wrapped-login-action form {
+    margin: 0;
+}
+
+.wrapped-login-action .wrapped-login-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    border: 0;
+    border-radius: 0;
+    padding: 16px 24px;
+    background: white;
+    color: #b1040e;
+    font: 700 20px/1.3 "Source Sans 3", Arial, sans-serif;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.wrapped-login-button:hover {
+    background: #f0f0f0;
+}
+
+.wrapped-login-button:focus-visible {
+    outline: 3px solid white;
+    outline-offset: 5px;
+}
+
+.wrapped-login-action .wrapped-login-note {
+    margin: 20px 0 0;
+    font-size: 14px;
+}
+
+@media (max-width: 760px) {
+    .wrapped-login {
+        margin: 24px auto 40px;
+        padding: 0 18px;
+    }
+
+    .wrapped-login-box {
+        grid-template-columns: 1fr;
+    }
+
+    .wrapped-login-copy,
+    .wrapped-login-action {
+        padding: 28px 24px;
+    }
+
+    .wrapped-login-label {
+        font-size: 11px;
+        letter-spacing: 1px;
+    }
+}
+.wrapped-login-action .wrapped-error-contact {
+    color: white;
+    text-decoration: underline;
+}

@@ -65,6 +65,12 @@ exited 0, so cron stayed green while the site silently went stale. See issue #26
    - `deploy-qa`   → `~/rcpedia-dev.stanford.edu`  → https://rcpedia-dev.stanford.edu
    - `deploy-main` → `~/rcpedia.stanford.edu`      → https://rcpedia.stanford.edu
 
+The same deploy also installs **Yen Wrapped**, the Stanford SSO pages at `/wrapped/` ([`wrapped/README.md`](../wrapped/README.md)), from the QA build for now.
+- Its public pages are an ordinary part of the built site.
+- Its PHP app arrives in the deploy branch as `.wrapped-private/`. The script syncs that folder to `~/wrapped-qa` or `~/wrapped-prod` before the docroot, and never copies it into the docroot itself.
+- In those directories, `config.php`, `certs/`, `reports/`, `sessions/` and `logs/` are server-only: they are never synced or deleted.
+- If a directory has no `config.php` yet, the app code is skipped with a `skip Yen Wrapped app` line in the log, and the site deploys as usual.
+
 This file is the source of truth for the script. It lives under `deploy/` (outside `docs/`),
 so it is never built into the site or included in the `deploy-*` branches.
 

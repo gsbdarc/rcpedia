@@ -1,0 +1,17 @@
+{
+  "name": "rcpedia/stanford-saml-test",
+  "description": "Small Stanford SAML test site for PHP shared hosting",
+  "type": "project",
+  "require": {
+    "php": ">=8.2",
+    "ext-dom": "*",
+    "ext-openssl": "*",
+    "ext-zlib": "*",
+    "ext-session": "*",
+    "onelogin/php-saml": "^4.3.2"
+  },
+  "config": {
+    "allow-plugins": {},
+    "sort-packages": true
+  }
+}
