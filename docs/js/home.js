@@ -423,7 +423,7 @@ document.addEventListener("DOMContentLoaded", function () { // Wait for content 
         ],
         ctaText: "Using yen-slurm",
         ctaLink: "/_user_guide/slurm/",
-        hideAfter: "2026-12-11T00:00:00-08:00"
+        hideAfter: "2026-12-04T00:00:00-08:00"
     };
 
     if (featuredEvent && new Date() < new Date(featuredEvent.hideAfter)) {
