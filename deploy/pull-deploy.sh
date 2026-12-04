@@ -166,7 +166,7 @@ deploy() {
   # done, so the portal is skipped and the site deploys as usual.
   if [ -n "$private" ] && [ -d "$extract/.wrapped-private" ]; then
     local keep=(--exclude=/config.php --exclude=/certs/ --exclude=/reports/
-                --exclude=/sessions/ --exclude=/logs/)
+                --exclude=/sessions/ --exclude=/logs/ --exclude=/.htaccess)
     if [ -f "$private/config.php" ]; then
       rm -rf "$HOME/deploy/prev-wrapped-$branch"
       mkdir -p "$HOME/deploy/prev-wrapped-$branch"
