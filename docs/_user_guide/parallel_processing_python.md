@@ -103,12 +103,12 @@ In the above script, we are setting a few environment variables to limit the num
 On the Yens, before we start running the script, let's log into a second terminal window so we can monitor our CPU usage. Remember to login to the same yen machine! Check which `yen` you are on in terminal 1 by typing `hostname` then `ssh` to the same `yen` in terminal 2. For example, running `hostname` might output:
 
 ```{.yaml .no-copy title="Terminal Output"}
-yen4
+yen3
 ```
-I am logged in to yen4 in my terminal window, so I will connect to the same yen in the second one:
+I am logged in to yen3 in my terminal window, so I will connect to the same yen in the second one:
 
 ```title="Terminal Command"
-ssh $USER@yen4.stanford.edu
+ssh $USER@yen3.stanford.edu
 ```
 Enter your password and authenticate with Duo. We will be running `htop` in this terminal to see how many
 cores our program is claiming as we change the parameters in the python script.

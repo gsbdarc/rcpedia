@@ -72,7 +72,7 @@ plugins:
           - status.md: live cluster status, outages, and maintenance windows - check here first if something is broken
           - _getting_started/yen-servers.md: the Yen cluster - what the nodes are, their specs, and which one to use
           - _getting_started/how_access_yens.md: who is eligible, SSH access, VPN, and sponsored accounts
-          - _getting_started/jupyter.md: JupyterHub web-based notebooks and terminals on yen1-yen5
+          - _getting_started/jupyter.md: JupyterHub web-based notebooks and terminals on yen1-yen3
           - _getting_started/modules.md: software installed on the Yens and loading specific versions with module
           - _user_guide/index.md: map of the rest of the user guide
         Slurm and Batch Jobs:
@@ -111,7 +111,7 @@ plugins:
           - _user_guide/sherlock.md: Stanford's Sherlock HPC cluster and when to use it instead of the Yens
           - _user_guide/redivis.md: Redivis for querying multi-TB datasets, as an alternative to storing them on the Yens
         Policies:
-          - _policies/user_limits.md: CPU, memory, and storage limits on the interactive nodes yen1-yen5 and on JupyterHub
+          - _policies/user_limits.md: CPU, memory, and storage limits on the interactive nodes yen1-yen3 and on JupyterHub
           - _policies/security.md: Stanford data risk levels and whether high risk data (PHI, HIPAA, PII) may go on the Yens
           - _policies/humanSubjectsResearch.md: human subjects data and when your study needs IRB approval
           - _policies/darc.md: DARC services and request forms, including requesting a new project space or more quota

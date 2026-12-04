@@ -27,10 +27,6 @@ JupyterHub is available at:
     [https://yen2.stanford.edu](https://yen2.stanford.edu){:target="_blank"}
 === "Yen3"
     [https://yen3.stanford.edu](https://yen3.stanford.edu){:target="_blank"}
-=== "Yen4"
-    [https://yen4.stanford.edu](https://yen4.stanford.edu){:target="_blank"}
-=== "Yen5"
-    [https://yen5.stanford.edu](https://yen5.stanford.edu){:target="_blank"}
 
 
 ## Do You See 504 Bad Gateway Time-Out Error?

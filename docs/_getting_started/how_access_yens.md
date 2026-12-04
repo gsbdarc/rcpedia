@@ -30,7 +30,7 @@ If the login is successful, you will see something similar to the following:
 
 ## Log In to a Specific Yen
 
-To log into a specific server (`yen1`, `yen2`, `yen3`, `yen4` or `yen5`), write it in the `ssh` command. 
+To log into a specific server (`yen1`, `yen2` or `yen3`), write it in the `ssh` command. 
 For example, to login to `yen3`, do:
 
 ```bash title="Terminal Command"

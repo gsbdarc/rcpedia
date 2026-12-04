@@ -63,7 +63,7 @@ for your kernel to go into the `--name` argument.
 python -m ipykernel install --user --name=twitter
 ```
 
-Start up [JupyterHub](/_getting_started/jupyter/){:target="_blank"} on any of the interactive Yens (`yen[1-5]`) and you should now see a new
+Start up [JupyterHub](/_getting_started/jupyter/){:target="_blank"} on any of the interactive Yens (`yen[1-3]`) and you should now see a new
 kernel in the Launcher menu under Notebooks. Start a new notebook with that kernel.
 
 ![Twitter icon box highlighted in the Notebook section of JupyterHub](/assets/images/twitter_kernel.png)

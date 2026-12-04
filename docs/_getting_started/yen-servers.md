@@ -1,5 +1,5 @@
 ---
-description: "Hardware and specifications for the Yen servers at Stanford GSB, who is eligible to use them, and how to choose between yen1 through yen5."
+description: "Hardware and specifications for the Yen servers at Stanford GSB, who is eligible to use them, and how to choose between yen1, yen2, and yen3."
 ---
 
 # Yen Servers
@@ -43,15 +43,15 @@ There are various ways to connect to the Yen servers.
 * A terminal on [JupyterLab](/_getting_started/jupyter){:target="_blank"}
 * [RStudio](/_getting_started/jupyter/#rstudio){:target="_blank"} or Jupyter Notebook on JupyterLab
 
-When you SSH in to `yen.stanford.edu`, a load-balancer will assign you to one of the interactive Yen server: `yen1`, `yen2`, `yen3`, `yen4` or `yen5`.  
+When you SSH in to `yen.stanford.edu`, a load-balancer will assign you to one of the interactive Yen servers: `yen1`, `yen2` or `yen3`.  
 
 The Yen Slurm nodes can only be accessed using the [Slurm scheduler.](/_user_guide/slurm){:target="_blank"}
 
 !!! tip
-    Any work running on an interactive server (**`yen[1-5]`**) can only be **started or stopped from that server**.
+    Any work running on an interactive server (**`yen[1-3]`**) can only be **started or stopped from that server**.
 
 ## Overview of the Yen Computing Infrastructure
-![Yen computing infrastructure](/assets/images/yen-computing-infrastructure.png)
+![Yen computing infrastructure](/assets/images/yen-computing-infrastructure.svg)
 
 <div class="row">
     <div class="col-lg-12">
