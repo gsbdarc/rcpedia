@@ -30,7 +30,7 @@ The downside of this system is that resources can be eaten up rather quickly by 
     <div class="col col-md-2"></div>
   </div>
 
-The `yen-slurm` cluster has 13 nodes (including 4 GPU nodes) with a total of 3,136 available CPU cores, 13.5 TB of memory, and 14 NVIDIA GPU's.
+The `yen-slurm` cluster has 14 nodes (including 4 GPU nodes) with a total of 3,200 available CPU cores, 15.1 TB of memory, and 14 NVIDIA GPU's.
 
 ## What Is A Scheduler?
 
@@ -317,9 +317,9 @@ Run `sinfo -o "%P %D %N"` in a terminal to see available partitions:
 
 ```{.yaml .no-copy title="Terminal Output"}
 USER@yen1:~$ sinfo -o "%P %D %N"
-normal* 9 yen[10-16,20-21]
-dev 9 yen[10-16,20-21]
-long 9 yen[10-16,20-21]
+normal* 10 yen[10-16,20-22]
+dev 10 yen[10-16,20-22]
+long 10 yen[10-16,20-22]
 gpu 4 yen-gpu[1-4]
 ```
 
@@ -438,7 +438,7 @@ as a GPU. These features can be viewed as follows:
 ```{.yaml .no-copy title="Terminal Output"}
 USER@yen1:~$ sinfo -o "%20N  %5c  %5m  %64f  %10G"
 NODELIST              CPUS   MEMOR  AVAIL_FEATURES                                                    GRES
-yen[10-16,20-21]      128+   10315  (null)                                                            (null)
+yen[10-16,20-22]      64+    10315  (null)                                                            (null)
 yen-gpu1              64     25736  GPU_BRAND:NVIDIA,GPU_UARCH:AMPERE,GPU_MODEL:A30,GPU_MEMORY:24GiB  gpu:4(S:0-
 yen-gpu[2-3]          64     25736  GPU_BRAND:NVIDIA,GPU_UARCH:AMPERE,GPU_MODEL:A40,GPU_MEMORY:48GiB  gpu:4(S:0-
 yen-gpu4              256    77322  GPU_BRAND:NVIDIA,GPU_UARCH:HOPPER,GPU_MODEL:H200,GPU_MEMORY:141G  gpu:2(S:0-
