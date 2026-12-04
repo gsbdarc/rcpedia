@@ -1,0 +1,10 @@
+# Server-only: these live in ~/wrapped-qa and ~/wrapped-prod on the host, never in git.
+config.php
+certs/
+reports/
+sessions/
+logs/
+vendor/
+*.key
+*.pem
+*~
