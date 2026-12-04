@@ -86,6 +86,15 @@ jobs:
           echo "mkdocs.yml after removing analytics:"
           grep -A3 "^extra" mkdocs.yml || true
 
+      # Yen Wrapped's menu item, to the right of Blog. Added at build time, on the same
+      # QA-only switch as the Wrapped build steps below, so production never links to a
+      # /wrapped/ it doesn't have. To launch, drop this `if:` with theirs.
+      - name: Add Yen Wrapped to the nav
+        if: github.ref == 'refs/heads/QA'
+        run: |
+          sed -i 's#^      - blog/index.md$#&\n  - Wrapped: /wrapped/#' mkdocs.yml
+          grep -n -B2 "^  - Wrapped: /wrapped/$" mkdocs.yml
+
       # A page listed in mkdocs.yml but renamed on disk only produces a plugin WARNING
       # (the build still succeeds, the page just vanishes from /llms.txt); a page added on
       # disk but never listed produces no message at all. Both fail the build here, so

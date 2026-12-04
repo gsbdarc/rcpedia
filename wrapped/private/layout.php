@@ -24,7 +24,8 @@ function siteHeader(): void {
     <a href="https://rcpedia.stanford.edu/_getting_started/yen-servers/">Getting Started</a>
     <a href="https://rcpedia.stanford.edu/_policies/darc/">Policies</a>
     <a href="https://rcpedia.stanford.edu/_user_guide/">User Guide</a>
-    <a href="https://rcpedia.stanford.edu/blog/">Blog</a></div></nav>
+    <a href="https://rcpedia.stanford.edu/blog/">Blog</a>
+    <a href="$home" aria-current="page">Wrapped</a></div></nav>
 </header>
 <div class="rc-context rc-width"><div></div>
 HTML;
