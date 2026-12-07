@@ -356,10 +356,12 @@ if ($route === 'protected') {
         <section class="wrapped-login-box" aria-labelledby="wrapped-heading">
             <div class="wrapped-login-copy">
             <p class="wrapped-login-label">RCPEDIA · YEN WRAPPED</p>
-            <h1 id="wrapped-heading">Your report is not available yet.</h1>
-            <p>You signed in successfully, but no Wrapped report is
-                available for your account.</p>
-            <p>If you expected to see a report, please contact
+            <h1 id="wrapped-heading">There\'s no Wrapped report for you this year.</h1>
+            <p>You signed in successfully. Reports are made for everyone who
+                used the Yens on at least 15 days, or ran at least 50 core-hours
+                of jobs, between December 1, 2025 and November 30, 2026. Your
+                account didn\'t reach either cutoff, so there\'s no report for it.</p>
+            <p>If you think that\'s wrong, please contact
                 <a href="mailto:gsb_darcresearch@stanford.edu">the DARC team</a>.</p>
             </div>
             <div class="wrapped-login-action">
