@@ -113,7 +113,7 @@ function failPage(int $code, string $message): never {
           <meta name="viewport" content="width=device-width,initial-scale=1">
           <title>' . escaped($title) . ' · Yen Wrapped</title>
           <link rel="stylesheet" href="' .
-              escaped(($expectedBase ?? '.') . '/wrapped-shell.css?v=7') . '">
+              escaped(($expectedBase ?? '.') . '/wrapped-shell.css?v=8') . '">
           </head><body>';
     }
 
@@ -418,15 +418,11 @@ if ($route === 'protected') {
         <div class="wrapped-login-copy">
           <p class="wrapped-login-label">RCPEDIA · YEN WRAPPED</p>
           <h1 id="wrapped-heading">Your year on the Yens.</h1>
-          <p>Explore your personalized summary of computing,
-             tools, and research activity on the Yens.</p>
-          <p>From Slurm jobs and GPUs to the tools you used,
-             see how your research took shape this year.</p>
+          <p>See your personal summary of the Slurm jobs, GPUs,
+             tools and storage you used on the Yens this year.
+             Sign in with your SUNet ID to open it.</p>
         </div>
-        <div class="wrapped-login-action">
-          <h2>Your research. Your report.</h2>
-          <p>Sign in with your Stanford account to access
-             the report associated with your SUNet ID.</p>';
+        <div class="wrapped-login-action">';
 
     if (liveSession($_SESSION, time())) {
         echo '<a class="wrapped-login-button" href="protected.php">
