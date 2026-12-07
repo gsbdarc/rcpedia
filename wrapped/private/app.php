@@ -308,7 +308,31 @@ if ($route === 'protected') {
             $identity['uid']
         );
         http_response_code(403);
-        pageStart('Signed in. Access not granted.');
+        siteHead('Yen Wrapped');
+
+        // Signed in with Stanford, but not in the group that has Yen accounts.
+        echo '<main id="rc-content" class="wrapped-login" tabindex="-1">
+        <section class="wrapped-login-box" aria-labelledby="wrapped-heading">
+            <div class="wrapped-login-copy">
+            <p class="wrapped-login-label">RCPEDIA · YEN WRAPPED</p>
+            <h1 id="wrapped-heading">Thanks for stopping by!</h1>
+            <p>You signed in with Stanford, but Yen Wrapped reports are only
+                available to people with a Yen account, and we couldn\'t find one
+                for you.</p>
+            <p>If you\'d like a Yen account, or think you should already have one,
+                <a href="mailto:gsb_darcresearch@stanford.edu">the DARC team</a> is
+                happy to help.</p>
+            </div>
+            <div class="wrapped-login-action">
+            <p>You can sign out below or use the navigation above to explore RCpedia.</p>
+            <form method="post" action="logout.php">
+                <input type="hidden" name="csrf" value="' . escaped($_SESSION['csrf']) . '">
+                <button class="wrapped-login-button" type="submit">
+                Sign out <span aria-hidden="true">›</span>
+                </button>
+            </form>
+            </div>
+        </section>';
         if (in_array($identity['uid'] ?? '', $config['debug_uids'] ?? [], true)) {
             echo '<pre>';
             echo 'Signed in as: ' . escaped($identity['uid']) . "\n";
@@ -325,8 +349,7 @@ if ($route === 'protected') {
 
             echo '</pre>';
         }
-        echo '<p>Your Stanford login succeeded, but the required workgroup was not in the released attributes.</p>';
-        logoutForm();
+        // pageEnd() closes main and displays the shared site footer.
         pageEnd();
         exit;
     }
@@ -369,8 +392,9 @@ if ($route === 'protected') {
             <p>You signed in successfully. Reports are made for everyone who
                 used the Yens on at least ' . (int) $season['min_active_days'] . ' days, or ran at least ' .
                 (int) $season['min_core_hours'] . ' core-hours of jobs, between ' .
-                escaped($season['period_long']) . '. Your account didn\'t reach
-                either cutoff, so there\'s no report for it.</p>
+                escaped($season['period_long']) . (!empty($season['faculty_pages'])
+                ? ', and for faculty with a Yen account' : '') .
+                '. Your account didn\'t meet those, so there\'s no report for it.</p>
             <p>If you think that\'s wrong, please contact
                 <a href="mailto:gsb_darcresearch@stanford.edu">the DARC team</a>.</p>
             </div>
@@ -464,7 +488,8 @@ if ($route === 'protected') {
           <p>Everyone who used the Yens on at least ' . (int) $season['min_active_days'] .
           ' days, or ran at least ' . (int) $season['min_core_hours'] .
           ' core-hours of Slurm jobs, between ' . escaped($season['period_long']) .
-          '.</p>
+          '.' . (!empty($season['faculty_pages'])
+              ? ' Faculty with a Yen account can find theirs here too.' : '') . '</p>
         </div>';
 
     if (!empty($season['this_year'])) {

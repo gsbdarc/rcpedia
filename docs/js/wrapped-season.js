@@ -11,7 +11,7 @@
     kicker: "Yen Wrapped · Dec 2025 – Nov 2026",
     title: "Thanks for computing with us!",
     text: "A year of compute on the Yens, wrapped up for you: your Slurm jobs, GPUs, tools, storage and the people you worked with.",
-    note: "Reports are made for everyone who used the Yens on at least 15 days, or ran at least 50 core-hours of jobs. Available through January 15, 2027.",
+    note: "Reports are made for everyone who used the Yens on at least 15 days, or ran at least 50 core-hours of jobs, and for faculty with a Yen account. Available through January 15, 2027.",
     ctaText: "See my Wrapped 🎁",
     // Straight to Stanford sign-in and then the person's own report.
     ctaLink: "/wrapped/protected.php"
