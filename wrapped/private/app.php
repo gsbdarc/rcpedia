@@ -113,7 +113,7 @@ function failPage(int $code, string $message): never {
           <meta name="viewport" content="width=device-width,initial-scale=1">
           <title>' . escaped($title) . ' · Yen Wrapped</title>
           <link rel="stylesheet" href="' .
-              escaped(($expectedBase ?? '.') . '/wrapped-shell.css?v=8') . '">
+              escaped(($expectedBase ?? '.') . '/wrapped-shell.css?v=9') . '">
           </head><body>';
     }
 
@@ -351,6 +351,7 @@ if ($route === 'protected') {
 
         http_response_code(404);
         siteHead('Your report is not available');
+        $season = require __DIR__ . '/season.php';
 
         echo '<main id="rc-content" class="wrapped-login" tabindex="-1">
         <section class="wrapped-login-box" aria-labelledby="wrapped-heading">
@@ -358,9 +359,10 @@ if ($route === 'protected') {
             <p class="wrapped-login-label">RCPEDIA · YEN WRAPPED</p>
             <h1 id="wrapped-heading">There\'s no Wrapped report for you this year.</h1>
             <p>You signed in successfully. Reports are made for everyone who
-                used the Yens on at least 15 days, or ran at least 50 core-hours
-                of jobs, between December 1, 2025 and November 30, 2026. Your
-                account didn\'t reach either cutoff, so there\'s no report for it.</p>
+                used the Yens on at least ' . (int) $season['min_active_days'] . ' days, or ran at least ' .
+                (int) $season['min_core_hours'] . ' core-hours of jobs, between ' .
+                escaped($season['period_long']) . '. Your account didn\'t reach
+                either cutoff, so there\'s no report for it.</p>
             <p>If you think that\'s wrong, please contact
                 <a href="mailto:gsb_darcresearch@stanford.edu">the DARC team</a>.</p>
             </div>
@@ -413,38 +415,77 @@ if ($route === 'protected') {
 
     exit;
 } else {
-    siteHead('Your year on the Yens');
+    siteHead('Yen Wrapped');
+    $season = require __DIR__ . '/season.php';
 
-    echo '<main id="rc-content" class="wrapped-login" tabindex="-1">
-      <section class="wrapped-login-box" aria-labelledby="wrapped-heading">
-        <div class="wrapped-login-copy">
-          <p class="wrapped-login-label">RCPEDIA · YEN WRAPPED</p>
-          <h1 id="wrapped-heading">Your year on the Yens.</h1>
-          <p>See your personal summary of the Slurm jobs, GPUs,
-             tools and storage you used on the Yens this year.
-             Sign in with your SUNet ID to open it.</p>
-        </div>
-        <div class="wrapped-login-action">';
+    echo '<main id="rc-content" class="wrapped-landing" tabindex="-1">
+      <section class="wrapped-season-hero" aria-labelledby="wrapped-heading">
+        <div class="wrapped-snow" aria-hidden="true"></div>
+        <div class="wrapped-season-inner">
+          <p class="wrapped-season-label"><span aria-hidden="true">❄</span> Yen Wrapped · ' .
+              escaped($season['period_short']) . '</p>
+          <h1 id="wrapped-heading">Thanks for computing with us!</h1>
+          <p class="wrapped-season-lede">A year of compute on the Yens, wrapped up for you:
+             your Slurm jobs, GPUs, tools, storage and the people you worked with.
+             Sign in with your SUNet ID to open yours.</p>
+          <div class="wrapped-season-action">';
 
     if (liveSession($_SESSION, time())) {
-        echo '<a class="wrapped-login-button" href="protected.php">
+        echo '<a class="wrapped-season-button" href="protected.php">
                 View my Wrapped report <span aria-hidden="true">›</span>
               </a>';
     } else {
         echo '<form method="post" action="login.php">
                 <input type="hidden" name="csrf" value="' .
                     escaped($_SESSION['csrf']) . '">
-                <button class="wrapped-login-button" type="submit">
+                <button class="wrapped-season-button" type="submit">
                   Sign in with Stanford <span aria-hidden="true">›</span>
                 </button>
               </form>';
     }
 
-    echo '<p class="wrapped-login-note">
-            Access requires an eligible account and an available report.
-          </p>
+    echo '  </div>
+          <p class="wrapped-season-note">Available through ' .
+              escaped($season['available_until']) . '.</p>
         </div>
-      </section>';
+      </section>
+
+      <section class="wrapped-info" aria-label="About Yen Wrapped">
+        <div class="wrapped-info-who">
+          <h2>Who gets a report</h2>
+          <p>Everyone who used the Yens on at least ' . (int) $season['min_active_days'] .
+          ' days, or ran at least ' . (int) $season['min_core_hours'] .
+          ' core-hours of Slurm jobs, between ' . escaped($season['period_long']) .
+          ', and still has a Yen account.</p>
+        </div>';
+
+    if (!empty($season['this_year'])) {
+        $y = $season['this_year'];
+        $short = function (int $n): string {
+            if ($n >= 10000000) { return number_format((int) round($n / 1000000)) . 'M'; }
+            if ($n >= 1000000) { return rtrim(rtrim(number_format($n / 1000000, 1), '0'), '.') . 'M'; }
+            if ($n >= 10000) { return number_format((int) round($n / 1000)) . 'K'; }
+            return number_format($n);
+        };
+        $tiles = [
+            [$short((int) $y['researchers']), 'researchers on the Yens'],
+            [$short((int) $y['jobs']), 'Slurm jobs'],
+            [$short((int) $y['core_hours']), 'CPU core-hours'],
+            [$short((int) $y['gpu_hours']), 'GPU-hours'],
+        ];
+        echo '<h2 class="wrapped-year-heading">The Yens this year</h2>
+          <ul class="wrapped-year-tiles">';
+        foreach ($tiles as [$value, $label]) {
+            echo '<li><span class="wrapped-year-value">' . escaped($value) .
+                '</span><span class="wrapped-year-label">' . escaped($label) . '</span></li>';
+        }
+        echo '</ul>
+          <p class="wrapped-year-scale">That\'s about ' .
+            number_format((int) round($y['core_hours'] / 8766)) .
+            ' years of one CPU core running nonstop.</p>';
+    }
+
+    echo '</section>';
 
     // pageEnd() closes main and displays the shared site footer.
 }

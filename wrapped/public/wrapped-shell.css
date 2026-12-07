@@ -161,3 +161,218 @@ a:focus-visible,button:focus-visible{outline:3px solid #007c92;outline-offset:4p
         letter-spacing: 1px;
     }
 }
+
+/* Landing page for the Wrapped season: a cardinal hero with falling snow,
+   then what's in a report and the cluster by year. The snow is pure CSS
+   (the portal's CSP allows no scripts) and stops under reduced motion. */
+/* The context bar above holds Sign out when signed in; empty, it would leave a gap over the hero. */
+.rc-context:has(+ .wrapped-landing) {
+    min-height: 0;
+}
+
+.wrapped-landing {
+    font-family: "Source Sans 3", Arial, sans-serif;
+    color: var(--rc-ink);
+}
+
+.wrapped-season-hero {
+    position: relative;
+    overflow: hidden;
+    padding: 72px 30px 64px;
+    background: linear-gradient(160deg, #8c1515 0%, #651010 55%, #3d0a0a 100%);
+    color: #fff;
+}
+
+.wrapped-season-hero::after {
+    content: "❄";
+    position: absolute;
+    right: 6%;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: clamp(120px, 18vw, 260px);
+    line-height: 1;
+    color: rgba(255, 255, 255, .08);
+    pointer-events: none;
+}
+
+.wrapped-snow,
+.wrapped-snow::before {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image:
+        radial-gradient(3px 3px at 20px 30px, #fff 50%, transparent 52%),
+        radial-gradient(4px 4px at 90px 120px, rgba(255, 255, 255, .95) 50%, transparent 52%),
+        radial-gradient(3px 3px at 160px 70px, #fff 50%, transparent 52%),
+        radial-gradient(5px 5px at 230px 180px, rgba(255, 255, 255, .8) 50%, transparent 52%),
+        radial-gradient(3px 3px at 280px 20px, #fff 50%, transparent 52%),
+        radial-gradient(4px 4px at 50px 200px, rgba(255, 255, 255, .85) 50%, transparent 52%),
+        radial-gradient(2px 2px at 200px 110px, #fff 50%, transparent 52%);
+    background-size: 300px 240px;
+    opacity: .9;
+}
+
+/* A second, larger and slower layer, so the snow has depth. */
+.wrapped-snow::before {
+    content: "";
+    background-size: 460px 380px;
+    background-position: 140px 60px;
+    opacity: .55;
+    filter: blur(.5px);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .wrapped-snow { animation: wrapped-snowfall 5s linear infinite; }
+    .wrapped-snow::before { animation: wrapped-snowfall-slow 9s linear infinite; }
+    /* Each loop moves exactly one tile, so the pattern never jumps. */
+    @keyframes wrapped-snowfall { to { background-position: 60px 240px; } }
+    @keyframes wrapped-snowfall-slow { to { background-position: 140px 440px; } }
+    .wrapped-season-hero::after { animation: wrapped-flake-turn 40s linear infinite; }
+    @keyframes wrapped-flake-turn { to { transform: translateY(-50%) rotate(360deg); } }
+}
+
+.wrapped-season-inner {
+    position: relative;
+    z-index: 1;
+    max-width: 760px;
+    margin: 0 auto;
+}
+
+.wrapped-season-label {
+    margin: 0 0 14px;
+    color: #fedd5c;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+}
+
+.wrapped-season-hero h1 {
+    margin: 0 0 16px;
+    font-size: clamp(34px, 4vw, 52px);
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -.5px;
+}
+
+.wrapped-season-lede {
+    margin: 0 0 24px;
+    max-width: 620px;
+    font-size: 19px;
+    line-height: 1.6;
+}
+
+.wrapped-season-action form { margin: 0; }
+
+.wrapped-season-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 14px;
+    border: 0;
+    border-radius: 999px;
+    padding: 13px 26px;
+    background: #fff;
+    color: #8c1515;
+    font: 700 18px/1.4 "Source Sans 3", Arial, sans-serif;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.wrapped-season-button:hover,
+.wrapped-season-button:focus-visible {
+    background: #fedd5c;
+    color: #2e2d29;
+}
+
+.wrapped-season-button:focus-visible {
+    outline: 3px solid #fff;
+    outline-offset: 3px;
+}
+
+.wrapped-season-note {
+    margin: 18px 0 0;
+    font-size: 15px;
+    color: rgba(255, 255, 255, .85);
+}
+
+.wrapped-info {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 56px 30px 88px;
+}
+
+.wrapped-info-who { max-width: 720px; }
+
+.wrapped-info h2 {
+    margin: 0 0 10px;
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1.25;
+}
+
+.wrapped-info p,
+.wrapped-info li {
+    font-size: 17px;
+    line-height: 1.6;
+}
+
+.wrapped-info p { margin: 0 0 12px; }
+
+.wrapped-info ul {
+    margin: 0 0 12px;
+    padding-left: 20px;
+}
+
+.wrapped-year-heading { margin: 56px 0 18px !important; }
+
+.wrapped-year-tiles {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+    margin: 0;
+    padding: 0 !important;
+    list-style: none;
+}
+
+.wrapped-year-tiles li {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 22px 20px 20px;
+    border-top: 6px solid var(--tile);
+    background: #f6f3ee;
+}
+
+/* One Stanford color per tile, each at least 4.5:1 on the tile background. */
+.wrapped-year-tiles li:nth-child(1) { --tile: #8c1515; }
+.wrapped-year-tiles li:nth-child(2) { --tile: #175e54; }
+.wrapped-year-tiles li:nth-child(3) { --tile: #006b81; }
+.wrapped-year-tiles li:nth-child(4) { --tile: #620059; }
+
+.wrapped-year-value {
+    color: var(--tile);
+    font-size: clamp(44px, 5.5vw, 68px);
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -.5px;
+}
+
+.wrapped-year-label {
+    color: var(--rc-ink);
+    font-size: 16px;
+    line-height: 1.35;
+}
+
+.wrapped-year-scale {
+    margin-top: 18px !important;
+    color: var(--rc-muted);
+    font-size: 16px !important;
+}
+
+@media (max-width: 760px) {
+    .wrapped-season-hero { padding: 48px 18px 44px; }
+    .wrapped-season-lede { font-size: 17px; }
+    .wrapped-info { padding: 40px 18px 56px; }
+    .wrapped-year-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+

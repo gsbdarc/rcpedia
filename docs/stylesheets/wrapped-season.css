@@ -1,4 +1,5 @@
-/* Yen Wrapped season (js/wrapped-season.js). QA build only; remove after Jan 15. */
+/* Yen Wrapped season (js/wrapped-season.js). QA build only; remove after Jan 15.
+   The home-page card reuses home.css's #eventFeature styles. */
 
 /* The festive tab: a cardinal pill with a snowflake. */
 .md-tabs__link.wrapped-season-tab,
@@ -27,63 +28,4 @@
 @media (prefers-reduced-motion: no-preference) {
   .wrapped-season-icon { animation: wrapped-season-spin 6s linear infinite; }
   @keyframes wrapped-season-spin { to { transform: rotate(360deg); } }
-}
-
-/* The centered home-page card. */
-#wrapped-season-card {
-  max-width: 40rem;
-  margin: 2rem auto 2.5rem;
-  padding: 1.6rem 1.8rem 1.8rem;
-  text-align: center;
-  color: #fff;
-  background:
-    radial-gradient(circle at 12% 20%, rgba(255, 255, 255, 0.14) 0 2px, transparent 3px) 0 0 / 46px 46px,
-    linear-gradient(135deg, #8C1515 0%, #5E0F0F 100%);
-  border-radius: 6px;
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.18);
-}
-#wrapped-season-card .wrapped-season-kicker {
-  margin: 0;
-  font-size: 0.7rem;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: #FEDD5C;
-}
-#wrapped-season-card h2 {
-  margin: 0.4rem 0 0.5rem;
-  font-size: 1.5rem;
-  font-weight: 700;
-  line-height: 1.2;
-  color: #fff;
-}
-#wrapped-season-card p {
-  margin: 0 auto;
-  max-width: 32rem;
-  font-size: 0.85rem;
-  line-height: 1.5;
-}
-#wrapped-season-card .wrapped-season-button {
-  display: inline-block;
-  margin-top: 1.1rem;
-  padding: 0.55rem 1.4rem;
-  border-radius: 999px;
-  background: #fff;
-  color: #8C1515;
-  font-weight: 700;
-  font-size: 0.85rem;
-  text-decoration: none;
-}
-#wrapped-season-card .wrapped-season-button:hover,
-#wrapped-season-card .wrapped-season-button:focus-visible {
-  background: #FEDD5C;
-  color: #2E2D29;
-}
-#wrapped-season-card .wrapped-season-button:focus-visible {
-  outline: 3px solid #fff;
-  outline-offset: 2px;
-}
-@media (max-width: 600px) {
-  #wrapped-season-card { margin: 1.25rem 16px 1.75rem; padding: 1.3rem 1.2rem 1.5rem; }
-  #wrapped-season-card h2 { font-size: 1.25rem; }
 }
