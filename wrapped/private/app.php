@@ -392,8 +392,8 @@ if ($route === 'protected') {
             <p>You signed in successfully. Reports are made for everyone who
                 used the Yens on at least ' . (int) $season['min_active_days'] . ' days, or ran at least ' .
                 (int) $season['min_core_hours'] . ' core-hours of jobs, between ' .
-                escaped($season['period_long']) .
-                '. Your account didn\'t meet those, so there\'s no report for it.</p>
+                escaped($season['period_long']) . '. Your account didn\'t reach
+                either cutoff, so there\'s no report for it.</p>
             <p>If you think that\'s wrong, please contact
                 <a href="mailto:gsb_darcresearch@stanford.edu">the DARC team</a>.</p>
             </div>
