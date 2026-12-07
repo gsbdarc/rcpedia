@@ -456,7 +456,7 @@ if ($route === 'protected') {
           <p>Everyone who used the Yens on at least ' . (int) $season['min_active_days'] .
           ' days, or ran at least ' . (int) $season['min_core_hours'] .
           ' core-hours of Slurm jobs, between ' . escaped($season['period_long']) .
-          ', and still has a Yen account.</p>
+          '.</p>
         </div>';
 
     if (!empty($season['this_year'])) {
