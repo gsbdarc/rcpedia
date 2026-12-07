@@ -12,20 +12,20 @@ function siteHeader(): void {
 <header class="rc-header">
   <div class="rc-university"><div class="rc-width"><a href="https://www.stanford.edu/">Stanford University</a></div></div>
   <div class="rc-masthead rc-width">
-    <a class="rc-logo" href="https://rcpedia.stanford.edu/" aria-label="RCpedia home"><img src="$logo" alt="Stanford Graduate School of Business" width="150" height="45"></a>
-    <div class="rc-heading"><a class="rc-title" href="https://rcpedia.stanford.edu/">Research Computing Resources</a><a class="rc-hub" href="https://gsbresearchhub.stanford.edu/">Research Hub</a></div>
-    <form class="rc-search" role="search" method="get" action="https://rcpedia.stanford.edu/">
+    <a class="rc-logo" href="/" aria-label="RCpedia home"><img src="$logo" alt="Stanford Graduate School of Business" width="150" height="45"></a>
+    <div class="rc-heading"><a class="rc-title" href="/">Research Computing Resources</a><a class="rc-hub" href="https://gsbresearchhub.stanford.edu/">Research Hub</a></div>
+    <form class="rc-search" role="search" method="get" action="/">
       <button type="submit" aria-label="Search RCpedia"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15 15L21 21" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
       <input type="search" name="q" aria-label="Search RCpedia documentation" placeholder="Search" required>
     </form>
   </div>
   <nav class="rc-nav" aria-label="Main navigation"><div class="rc-width rc-links">
-    <a href="https://rcpedia.stanford.edu/status/">Status</a>
-    <a href="https://rcpedia.stanford.edu/_getting_started/yen-servers/">Getting Started</a>
-    <a href="https://rcpedia.stanford.edu/_policies/darc/">Policies</a>
-    <a href="https://rcpedia.stanford.edu/_user_guide/">User Guide</a>
-    <a href="https://rcpedia.stanford.edu/blog/">Blog</a>
-    <a href="$home" aria-current="page">Wrapped</a></div></nav>
+    <a href="/status/">Status</a>
+    <a href="/_getting_started/yen-servers/">Getting Started</a>
+    <a href="/_policies/darc/">Policies</a>
+    <a href="/_user_guide/">User Guide</a>
+    <a href="/blog/">Blog</a>
+    <a class="rc-wrapped-tab" href="$home" aria-current="page"><span aria-hidden="true">❄</span> Wrapped</a></div></nav>
 </header>
 <div class="rc-context rc-width"><div></div>
 HTML;
@@ -49,7 +49,7 @@ function siteHead(string $title, string $reportStyles = ''): void {
     // The existing CSP hash remains the allowlist for inline report CSS.
     echo $reportStyles;
     echo '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600;700&amp;family=Source+Sans+Pro:wght@400;600;700&amp;display=swap">';
-    echo '<link rel="stylesheet" href="' . escaped($assetBase . '/wrapped-shell.css?v=9') . '"></head><body>';
+    echo '<link rel="stylesheet" href="' . escaped($assetBase . '/wrapped-shell.css?v=10') . '"></head><body>';
     siteHeader();
 }
 

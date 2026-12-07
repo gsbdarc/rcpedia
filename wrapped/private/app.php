@@ -113,7 +113,7 @@ function failPage(int $code, string $message): never {
           <meta name="viewport" content="width=device-width,initial-scale=1">
           <title>' . escaped($title) . ' · Yen Wrapped</title>
           <link rel="stylesheet" href="' .
-              escaped(($expectedBase ?? '.') . '/wrapped-shell.css?v=9') . '">
+              escaped(($expectedBase ?? '.') . '/wrapped-shell.css?v=10') . '">
           </head><body>';
     }
 
@@ -248,8 +248,8 @@ if ($route === 'metadata') {
     echo $xml;
     exit;
 }
-if ($route === 'login') {
-    csrfPost();
+function startLogin(): never {
+    global $base;
     unset($_SESSION['identity'], $_SESSION['expires'], $_SESSION['pending']);
     session_regenerate_id(true);
     $auth = new OneLogin\Saml2\Auth(samlSettings());
@@ -258,6 +258,10 @@ if ($route === 'login') {
     session_write_close();
     header('Location: ' . $url, true, 303);
     exit;
+}
+if ($route === 'login') {
+    csrfPost();
+    startLogin();
 }
 if ($route === 'acs') {
     if ($_SERVER['REQUEST_METHOD'] !== 'POST') { failPage(405, 'Stanford must POST a SAML response here. Start from the home page.'); }
@@ -289,6 +293,10 @@ if ($route === 'logout') {
 }
 if ($route === 'protected') {
     if (!liveSession($_SESSION, time())) {
+        if ($_SERVER['REQUEST_METHOD'] === 'GET') {
+            auditEvent('login_started', 'direct_link');
+            startLogin();
+        }
         auditEvent('access_denied', 'no_valid_session');
         toPage('index.php');
     }

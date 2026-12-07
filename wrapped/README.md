@@ -187,7 +187,7 @@ The private log file is:
 /home/rcpediaq/wrapped-prod/logs/report-access.jsonl
 ```
 
-Each line is a JSON record with a UTC timestamp, event, reason, SUNet ID when known, and report filename when applicable. Events include `report_served`, `access_denied`, `login_failed`, `request_rejected`, and `application_error`.
+Each line is a JSON record with a UTC timestamp, event, reason, SUNet ID when known, and report filename when applicable. Events include `report_served`, `access_denied`, `login_failed`, `login_started` (a direct link to `protected.php` without a session, such as RCpedia's home card, which goes straight to Stanford sign-in), `request_rejected`, and `application_error`.
 
 Example:
 
