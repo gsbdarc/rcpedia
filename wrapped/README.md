@@ -39,6 +39,7 @@ wrapped/
     app.php              Routing, SAML, sessions, authorization, and logging
     policy.php           Shared validation and authorization helpers
     layout.php           Shared page layout and report rendering
+    season.php           This round: period, cutoffs, end date, public totals (yen-wrapped docs/runbook.md)
     footer.php           RCpedia / Stanford footer markup
     preflight.php        PHP, dependency, configuration, and file checks
     config.example.php   Configuration template; no credentials
