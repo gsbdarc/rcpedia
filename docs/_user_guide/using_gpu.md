@@ -24,7 +24,7 @@ gpu          up 1-00:00:00      4   idle yen-gpu[1-4]
 ```
 
 !!! warning "Job Time and GPU Limit"
-    There is a limit of 1 day runtime and 4 GPU's per user.
+    Jobs on the `gpu` partition can run for up to 1 day. Each user can have up to 4 GPUs and 5 running jobs at once, with up to 20 jobs in the queue. Every job must request at least one GPU.
 
 ## Usage Example with Python
 This guide will detail how to run a short Python example using both [PyTorch](https://pytorch.org/){:target="_blank"} and [Keras](https://keras.io/about/){:target="_blank"} for deep learning training. CUDA, PyTorch and Tensorflow/Keras are installed already so you do not have to install them yourself.

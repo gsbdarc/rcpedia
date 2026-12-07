@@ -328,12 +328,16 @@ of the `yen-slurm` cluster. The `*` denotes the default partition.
 
 The four partitions have the following limits:
 
-| Partition      | CPU Limit Per User | Memory Limit (MB)      | Memory Limit (GB)     | Time Limit (default)  |
-| -------------- | :----------------: | :--------------------: | :-------------------: | :-------------------: |
-|  normal        |    512             |  3072000               | 3000                  | 2 days  (2 hours)     |
-|  long          |    256             |  3072000               | 3000                  | 7 days (2 hours)      |
-|  dev           |    2               |  48000                 | 46                    | 2 hours (1 hour)      |
-|  gpu           |    256              |  768000                | 755                    | 1 day (2 hours)       |
+| Partition      | CPU Limit Per User | Memory Limit (MB)      | Memory Limit (GB)     | Jobs Per User (running / queued) | Time Limit (default)  |
+| -------------- | :----------------: | :--------------------: | :-------------------: | :------------------------------: | :-------------------: |
+|  normal        |    1024            |  3072000               | 3000                  | 150 / 1024                       | 2 days  (2 hours)     |
+|  long          |    384             |  2048000               | 2000                  | 50 / 100                         | 7 days (2 hours)      |
+|  dev           |    2               |  48000                 | 46                    | 2 / 2                            | 2 hours (1 hour)      |
+|  gpu           |    no cap          |  no cap                | no cap                | 5 / 20                           | 1 day (2 hours)       |
+
+The `long` partition also caps all users combined at 1,200 CPUs and 5,500 GB of memory, so a `long` job can wait in the queue even when there are idle cores.
+
+The `gpu` partition limits GPUs instead of CPUs and memory: each user can have up to 4 GPUs at once, and every job must request at least one GPU (`-G 1`).
 
 The default unit for memory allocation in Slurm is Megabytes (MB).
 You can request memory using either of the following flags:
@@ -381,7 +385,7 @@ sacctmgr show qos [partition]
 ```
 where `partition` argument is optional and will filter the output for that `partition` only.
 
-The output table will have columns such as `MaxTRESPU` which lists the maximum number of CPU's a user can request, `MaxJobsPU` which lists the maximum number of jobs that can be running for a user, and `MaxSubmitPU` which lists the number of jobs that a user can submit to the partition queue.
+The output table will have columns such as `MaxTRESPU` which lists the most CPUs, memory, and GPUs one user can have across all their running jobs, `MaxJobsPU` which lists the maximum number of jobs that can be running for a user, `MaxSubmitPU` which lists the number of jobs that a user can have in the partition queue (running and pending), and `GrpTRES` which caps the whole partition across all users.
 
 ### How Do I Check How Busy Yen Slurm Is?
 
