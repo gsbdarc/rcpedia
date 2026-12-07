@@ -345,6 +345,8 @@ You can request memory using either of the following flags:
 - `--mem=<size>`: Requests the total amount of memory per node.
 - `--mem-per-cpu=<size>`: Requests the amount of memory per allocated CPU (Slurm multiplies this by the number of CPUs you request).
 
+If you don't request memory, your job gets 4,000 MB per CPU (3,000 MB on `gpu`). A job can have at most 24,000 MB per CPU (4,000 MB on `gpu`). If you ask for more memory than that, Slurm adds CPUs to your job to cover it: `-c 1 --mem=100G` on `normal` runs with 5 CPUs, and those CPUs count toward your CPU limit.
+
 !!! note
     Memory values must be whole integers — Slurm does not accept decimals. Keep in mind that `3000G` is slightly **less than 3TB** so you can't request `--mem=3T`.
 
@@ -394,11 +396,11 @@ You can pass format options to the `sinfo` command as follows:
 ```{.yaml .no-copy title="Terminal Output"}
 USER@yen1:~$ sinfo --format="%m | %C"
 MEMORY | CPUS(A/I/O/T)
-257360+ | 2246/890/0/3136
+257360+ | 2312/888/0/3200
 ```
 
 where MEMORY outputs the minimum size of memory of the `yen-slurm` cluster node in megabytes (256 GB) and CPUS(A/I/O/T) prints the number of CPU's that are allocated / idle / other / total.
-For example, if you see `2246/890/0/3136` that means 2,246 CPU's are allocated, 890 are idle (free) out of 3,136 CPU's total.
+For example, if you see `2312/888/0/3200` that means 2,312 CPU's are allocated, 888 are idle (free) out of 3,200 CPU's total.
 
 You can also run `checkyens` and look at the last line for summary of all pending and running jobs on `yen-slurm`.
 
