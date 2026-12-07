@@ -479,10 +479,7 @@ if ($route === 'protected') {
             echo '<li><span class="wrapped-year-value">' . escaped($value) .
                 '</span><span class="wrapped-year-label">' . escaped($label) . '</span></li>';
         }
-        echo '</ul>
-          <p class="wrapped-year-scale">That\'s about ' .
-            number_format((int) round($y['core_hours'] / 8766)) .
-            ' years of one CPU core running nonstop.</p>';
+        echo '</ul>';
     }
 
     echo '</section>';

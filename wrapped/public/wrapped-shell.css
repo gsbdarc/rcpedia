@@ -363,12 +363,6 @@ a:focus-visible,button:focus-visible{outline:3px solid #007c92;outline-offset:4p
     line-height: 1.35;
 }
 
-.wrapped-year-scale {
-    margin-top: 18px !important;
-    color: var(--rc-muted);
-    font-size: 16px !important;
-}
-
 @media (max-width: 760px) {
     .wrapped-season-hero { padding: 48px 18px 44px; }
     .wrapped-season-lede { font-size: 17px; }
