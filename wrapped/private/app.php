@@ -301,7 +301,11 @@ if ($route === 'protected') {
         toPage('index.php');
     }
     $identity = $_SESSION['identity'];
-    if (!workgroupAllowed($identity['groups'], $config['required_workgroup'])) {
+    // allowed_uids: named people with a report who aren't in the workgroup
+    // (for example, no Yen account). Their identity still comes from the SAML login.
+    $allowed = workgroupAllowed($identity['groups'], $config['required_workgroup'])
+        || in_array($identity['uid'] ?? '', $config['allowed_uids'] ?? [], true);
+    if (!$allowed) {
         auditEvent(
             'access_denied',
             'required_workgroup_missing',

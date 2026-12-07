@@ -63,7 +63,7 @@ For example, a verified `awn` session selects:
 /home/rcpediaq/wrapped-prod/reports/awn.html
 ```
 
-Creating a report does not grant access. The user must also pass the workgroup check. Being a workgroup administrator does not by itself establish membership.
+Creating a report does not grant access. The user must also pass the workgroup check. The one exception is `allowed_uids` in `config.php`: SUNet IDs listed there are let in without the workgroup, still only to their own report. Use it for people given a page who have no Yen account (yen-wrapped `[portal] extra_pages`). Being a workgroup administrator does not by itself establish membership.
 
 The configured session lifetime is 900 seconds, further limited by the IdP session expiration when provided. Session cookies are Secure, HttpOnly, and SameSite=None to support the cross-site SAML POST. Signing out ends the application session; it does not necessarily end the user's Stanford SSO session.
 

@@ -17,4 +17,7 @@ return [
     'session_seconds' => 900,
     // SUNet IDs shown their released workgroups on the access-denied page.
     'debug_uids' => [],
+    // SUNet IDs let in without the workgroup, for a report made for them anyway
+    // (yen-wrapped [portal] extra_pages). Keep it short.
+    'allowed_uids' => [],
 ];
