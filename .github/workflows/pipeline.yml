@@ -86,6 +86,19 @@ jobs:
           echo "mkdocs.yml after removing analytics:"
           grep -A3 "^extra" mkdocs.yml || true
 
+      # Yen Wrapped's menu item, to the right of Blog, plus the season's tab style and
+      # home-page card. Added at build time on both QA and production, together with the
+      # Wrapped build steps below. After the season, delete this step.
+      - name: Add Yen Wrapped to the nav
+        run: |
+          sed -i 's#^      - blog/index.md$#&\n  - Wrapped: /wrapped/#' mkdocs.yml
+          grep -n -B2 "^  - Wrapped: /wrapped/$" mkdocs.yml
+          # The Wrapped season: a festive tab and a centered home-page card that link to
+          # /wrapped/ and hide themselves after Jan 15 (docs/js/wrapped-season.js).
+          sed -i 's#^  - stylesheets/custom.css$#&\n  - stylesheets/wrapped-season.css#' mkdocs.yml
+          sed -i 's#^  - js/announcement-banner.js$#&\n  - js/wrapped-season.js#' mkdocs.yml
+          grep -n "wrapped-season" mkdocs.yml
+
       # A page listed in mkdocs.yml but renamed on disk only produces a plugin WARNING
       # (the build still succeeds, the page just vanishes from /llms.txt); a page added on
       # disk but never listed produces no message at all. Both fail the build here, so
@@ -121,6 +134,37 @@ jobs:
 
       - name: Build MkDocs site
         run: mkdocs build --clean
+
+      # Yen Wrapped: the Stanford SSO pages at /wrapped/ (wrapped/README.md), on QA and
+      # production (SPDB has a registration for each).
+      # public/ ships in the site as /wrapped/. private/ (the PHP app plus vendor/) rides in
+      # the same deploy branch under .wrapped-private/, which pull-deploy.sh syncs to a
+      # directory outside the docroot instead -- so the site and its portal always deploy
+      # as one version. Config, keys and reports are server-only and never in this repo.
+      - name: Set up PHP for Yen Wrapped
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'   # the host's version
+          extensions: dom, openssl, zlib
+          tools: composer:v2
+
+      - name: Build Yen Wrapped
+        run: |
+          find wrapped -name '*.php' -print0 | xargs -0 -n1 php -l
+          # vendor/ ships with the code, so the host needs neither Composer nor packagist.
+          composer install --working-dir=wrapped/private --no-dev --prefer-dist \
+            --optimize-autoloader --no-interaction
+          composer check-platform-reqs --working-dir=wrapped/private --no-dev
+          if [ "${{ github.ref }}" = "refs/heads/QA" ]; then
+            PRIVATE=/home/rcpediaq/wrapped-qa
+          else
+            PRIVATE=/home/rcpediaq/wrapped-prod
+          fi
+          cp -a wrapped/public site/wrapped
+          cp -a wrapped/private site/.wrapped-private
+          # Point the public stubs at this environment's private directory.
+          sed -i "s#^\$private = .*#\$private = '$PRIVATE';#" site/wrapped/bootstrap.php
+          grep -qx "\$private = '$PRIVATE';" site/wrapped/bootstrap.php
 
       # Lets the DeployMonitor workflow tell from outside whether the published site is
       # current. Nothing on the web host reports its own health, and a stalled pull-based
