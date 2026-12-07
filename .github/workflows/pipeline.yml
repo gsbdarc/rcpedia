@@ -86,11 +86,10 @@ jobs:
           echo "mkdocs.yml after removing analytics:"
           grep -A3 "^extra" mkdocs.yml || true
 
-      # Yen Wrapped's menu item, to the right of Blog. Added at build time, on the same
-      # QA-only switch as the Wrapped build steps below, so production never links to a
-      # /wrapped/ it doesn't have. To launch, drop this `if:` with theirs.
+      # Yen Wrapped's menu item, to the right of Blog, plus the season's tab style and
+      # home-page card. Added at build time on both QA and production, together with the
+      # Wrapped build steps below. After the season, delete this step.
       - name: Add Yen Wrapped to the nav
-        if: github.ref == 'refs/heads/QA'
         run: |
           sed -i 's#^      - blog/index.md$#&\n  - Wrapped: /wrapped/#' mkdocs.yml
           grep -n -B2 "^  - Wrapped: /wrapped/$" mkdocs.yml
@@ -136,14 +135,13 @@ jobs:
       - name: Build MkDocs site
         run: mkdocs build --clean
 
-      # Yen Wrapped: the Stanford SSO pages at /wrapped/ (wrapped/README.md). QA only until
-      # the production SAML registration exists; to launch, drop the `if:` lines below.
+      # Yen Wrapped: the Stanford SSO pages at /wrapped/ (wrapped/README.md), on QA and
+      # production (SPDB has a registration for each).
       # public/ ships in the site as /wrapped/. private/ (the PHP app plus vendor/) rides in
       # the same deploy branch under .wrapped-private/, which pull-deploy.sh syncs to a
       # directory outside the docroot instead -- so the site and its portal always deploy
       # as one version. Config, keys and reports are server-only and never in this repo.
       - name: Set up PHP for Yen Wrapped
-        if: github.ref == 'refs/heads/QA'
         uses: shivammathur/setup-php@v2
         with:
           php-version: '8.2'   # the host's version
@@ -151,7 +149,6 @@ jobs:
           tools: composer:v2
 
       - name: Build Yen Wrapped
-        if: github.ref == 'refs/heads/QA'
         run: |
           find wrapped -name '*.php' -print0 | xargs -0 -n1 php -l
           # vendor/ ships with the code, so the host needs neither Composer nor packagist.
