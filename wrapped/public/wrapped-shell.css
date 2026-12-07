@@ -370,14 +370,8 @@ a:focus-visible,button:focus-visible{outline:3px solid #007c92;outline-offset:4p
     .wrapped-year-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
-/* The Wrapped menu item, matching RCpedia's seasonal tab (docs/js/wrapped-season.js). */
-.rc-links a.rc-wrapped-tab {
-    padding: 2px 14px 3px;
-    border-radius: 999px;
-    background: #8c1515;
-    color: #fff;
-    font-weight: 700;
-}
+/* The Wrapped menu item: red with a snowflake, matching RCpedia's tab
+   (docs/stylesheets/wrapped-season.css) on every page. */
+.rc-links a.rc-wrapped-tab { color: #b1050e; }
 .rc-links a.rc-wrapped-tab:hover,
-.rc-links a.rc-wrapped-tab:focus-visible { background: #b1040e; color: #fff; }
-
+.rc-links a.rc-wrapped-tab:focus-visible { color: #8c1515; }
