@@ -94,6 +94,11 @@ jobs:
         run: |
           sed -i 's#^      - blog/index.md$#&\n  - Wrapped: /wrapped/#' mkdocs.yml
           grep -n -B2 "^  - Wrapped: /wrapped/$" mkdocs.yml
+          # The Wrapped season: a festive tab and a centered home-page card that link to
+          # /wrapped/ and hide themselves after Jan 15 (docs/js/wrapped-season.js).
+          sed -i 's#^  - stylesheets/custom.css$#&\n  - stylesheets/wrapped-season.css#' mkdocs.yml
+          sed -i 's#^  - js/announcement-banner.js$#&\n  - js/wrapped-season.js#' mkdocs.yml
+          grep -n "wrapped-season" mkdocs.yml
 
       # A page listed in mkdocs.yml but renamed on disk only produces a plugin WARNING
       # (the build still succeeds, the page just vanishes from /llms.txt); a page added on
