@@ -49,7 +49,7 @@ function siteHead(string $title, string $reportStyles = ''): void {
     // The existing CSP hash remains the allowlist for inline report CSS.
     echo $reportStyles;
     echo '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600;700&amp;family=Source+Sans+Pro:wght@400;600;700&amp;display=swap">';
-    echo '<link rel="stylesheet" href="' . escaped($assetBase . '/wrapped-shell.css?v=10') . '"></head><body>';
+    echo '<link rel="stylesheet" href="' . escaped($assetBase . '/wrapped-shell.css?v=11') . '"></head><body>';
     siteHeader();
 }
 

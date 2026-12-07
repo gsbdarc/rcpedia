@@ -1,31 +1,23 @@
 /* Yen Wrapped season (js/wrapped-season.js). QA build only; remove after Jan 15.
    The home-page card reuses home.css's #eventFeature styles. */
 
-/* The festive tab: a cardinal pill with a snowflake. */
+/* The Wrapped tab: a red label with a snowflake, the same on every page
+   and in the portal's own header (wrapped/public/wrapped-shell.css). */
 .md-tabs__link.wrapped-season-tab,
 .md-nav__link.wrapped-season-tab {
   display: inline-flex;
   align-items: center;
-  gap: 0.3em;
-  padding: 0.15em 0.75em;
-  border-radius: 999px;
-  background: #8C1515;
-  color: #fff !important;
-  font-weight: 700;
+  gap: 0.25em;
+  color: #b1050e !important;
   opacity: 1;
 }
 .md-tabs__link.wrapped-season-tab:hover,
 .md-tabs__link.wrapped-season-tab:focus-visible,
 .md-nav__link.wrapped-season-tab:hover {
-  background: #B1040E;
-  color: #fff !important;
+  color: #8c1515 !important;
 }
 .wrapped-season-icon {
   display: inline-block;
-  font-size: 0.95em;
+  font-size: 0.9em;
   line-height: 1;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .wrapped-season-icon { animation: wrapped-season-spin 6s linear infinite; }
-  @keyframes wrapped-season-spin { to { transform: rotate(360deg); } }
 }

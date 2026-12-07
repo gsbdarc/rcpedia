@@ -113,7 +113,7 @@ function failPage(int $code, string $message): never {
           <meta name="viewport" content="width=device-width,initial-scale=1">
           <title>' . escaped($title) . ' · Yen Wrapped</title>
           <link rel="stylesheet" href="' .
-              escaped(($expectedBase ?? '.') . '/wrapped-shell.css?v=10') . '">
+              escaped(($expectedBase ?? '.') . '/wrapped-shell.css?v=11') . '">
           </head><body>';
     }
 
