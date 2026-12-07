@@ -16,11 +16,11 @@
     ],
     details: [
       { icon: "📅", text: "Dec 1, 2025 – Nov 30, 2026" },
-      { icon: "🔒", text: "Only you can see yours, after Stanford sign-in" },
       { icon: "⏳", text: "Available through January 15, 2027" }
     ],
     ctaText: "See your Wrapped",
-    ctaLink: "/wrapped/"
+    // Straight to Stanford sign-in and then the person's own report.
+    ctaLink: "/wrapped/protected.php"
   };
 
   function wrappedLinks() {
