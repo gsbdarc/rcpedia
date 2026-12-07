@@ -440,14 +440,14 @@ if ($route === 'protected') {
 
     if (liveSession($_SESSION, time())) {
         echo '<a class="wrapped-season-button" href="protected.php">
-                View my Wrapped report <span aria-hidden="true">›</span>
+                See my Wrapped <span aria-hidden="true">🎁</span>
               </a>';
     } else {
         echo '<form method="post" action="login.php">
                 <input type="hidden" name="csrf" value="' .
                     escaped($_SESSION['csrf']) . '">
                 <button class="wrapped-season-button" type="submit">
-                  Sign in with Stanford <span aria-hidden="true">›</span>
+                  See my Wrapped <span aria-hidden="true">🎁</span>
                 </button>
               </form>';
     }
