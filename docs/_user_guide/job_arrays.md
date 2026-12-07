@@ -136,7 +136,7 @@ Then we modify the Slurm file to look like below:
     ```
 
 
-Note that in this case, we specified Slurm option `#SBATCH --array=1-10` to run ten independent tasks in parallel. The maximum job array size is set to 512 on the Yens. Each task will generate a unique log file `hello-[jobID]-[taskID].out` so we can look at those and see if any of the tasks failed.
+Note that in this case, we specified Slurm option `#SBATCH --array=1-10` to run ten independent tasks in parallel. The largest job array index on the Yens is 1024, and each task counts toward your queued-jobs limit (1,024 on `normal`, 100 on `long`). Each task will generate a unique log file `hello-[jobID]-[taskID].out` so we can look at those and see if any of the tasks failed.
  
 ### Submit Job Array to Scheduler
 We can now submit our `hello-parallel.slurm` script to the Slurm scheduler to run the job array. It will launch all ten tasks at the same time (some might sit in the queue while others are going to run right away). To submit, run:

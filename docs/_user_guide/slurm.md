@@ -328,18 +328,24 @@ of the `yen-slurm` cluster. The `*` denotes the default partition.
 
 The four partitions have the following limits:
 
-| Partition      | CPU Limit Per User | Memory Limit (MB)      | Memory Limit (GB)     | Time Limit (default)  |
-| -------------- | :----------------: | :--------------------: | :-------------------: | :-------------------: |
-|  normal        |    512             |  3072000               | 3000                  | 2 days  (2 hours)     |
-|  long          |    256             |  3072000               | 3000                  | 7 days (2 hours)      |
-|  dev           |    2               |  48000                 | 46                    | 2 hours (1 hour)      |
-|  gpu           |    256              |  768000                | 755                    | 1 day (2 hours)       |
+| Partition      | CPU Limit Per User | Memory Limit (MB)      | Memory Limit (GB)     | Jobs Per User (running / queued) | Time Limit (default)  |
+| -------------- | :----------------: | :--------------------: | :-------------------: | :------------------------------: | :-------------------: |
+|  normal        |    1024            |  3072000               | 3000                  | 150 / 1024                       | 2 days  (2 hours)     |
+|  long          |    384             |  2048000               | 2000                  | 50 / 100                         | 7 days (2 hours)      |
+|  dev           |    2               |  48000                 | 46                    | 2 / 2                            | 2 hours (1 hour)      |
+|  gpu           |    no cap          |  no cap                | no cap                | 5 / 20                           | 1 day (2 hours)       |
+
+The `long` partition also caps all users combined at 1,200 CPUs and 5,500 GB of memory, so a `long` job can wait in the queue even when there are idle cores.
+
+The `gpu` partition limits GPUs instead of CPUs and memory: each user can have up to 4 GPUs at once, and every job must request at least one GPU (`-G 1`).
 
 The default unit for memory allocation in Slurm is Megabytes (MB).
 You can request memory using either of the following flags:
 
 - `--mem=<size>`: Requests the total amount of memory per node.
 - `--mem-per-cpu=<size>`: Requests the amount of memory per allocated CPU (Slurm multiplies this by the number of CPUs you request).
+
+If you don't request memory, your job gets 4,000 MB per CPU (3,000 MB on `gpu`). A job can have at most 24,000 MB per CPU (4,000 MB on `gpu`). If you ask for more memory than that, Slurm adds CPUs to your job to cover it: `-c 1 --mem=100G` on `normal` runs with 5 CPUs, and those CPUs count toward your CPU limit.
 
 !!! note
     Memory values must be whole integers — Slurm does not accept decimals. Keep in mind that `3000G` is slightly **less than 3TB** so you can't request `--mem=3T`.
@@ -381,7 +387,7 @@ sacctmgr show qos [partition]
 ```
 where `partition` argument is optional and will filter the output for that `partition` only.
 
-The output table will have columns such as `MaxTRESPU` which lists the maximum number of CPU's a user can request, `MaxJobsPU` which lists the maximum number of jobs that can be running for a user, and `MaxSubmitPU` which lists the number of jobs that a user can submit to the partition queue.
+The output table will have columns such as `MaxTRESPU` which lists the most CPUs, memory, and GPUs one user can have across all their running jobs, `MaxJobsPU` which lists the maximum number of jobs that can be running for a user, `MaxSubmitPU` which lists the number of jobs that a user can have in the partition queue (running and pending), and `GrpTRES` which caps the whole partition across all users.
 
 ### How Do I Check How Busy Yen Slurm Is?
 
@@ -390,11 +396,11 @@ You can pass format options to the `sinfo` command as follows:
 ```{.yaml .no-copy title="Terminal Output"}
 USER@yen1:~$ sinfo --format="%m | %C"
 MEMORY | CPUS(A/I/O/T)
-257360+ | 2246/890/0/3136
+257360+ | 2312/888/0/3200
 ```
 
 where MEMORY outputs the minimum size of memory of the `yen-slurm` cluster node in megabytes (256 GB) and CPUS(A/I/O/T) prints the number of CPU's that are allocated / idle / other / total.
-For example, if you see `2246/890/0/3136` that means 2,246 CPU's are allocated, 890 are idle (free) out of 3,136 CPU's total.
+For example, if you see `2312/888/0/3200` that means 2,312 CPU's are allocated, 888 are idle (free) out of 3,200 CPU's total.
 
 You can also run `checkyens` and look at the last line for summary of all pending and running jobs on `yen-slurm`.
 
