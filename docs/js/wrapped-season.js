@@ -1,23 +1,17 @@
-// Yen Wrapped season: a festive "Wrapped" tab, and the home page's featured
-// card (the #eventFeature card home.js uses for events, styled by home.css)
-// pointing at /wrapped/. Both go away after WRAPPED_SEASON_END. Added to the
-// QA build only (pipeline.yml), next to the Wrapped nav entry, so production
-// never points at a /wrapped/ it doesn't have. Each year, update the dates
-// and text below (gsbdarc/yen-wrapped, docs/runbook.md).
+// Yen Wrapped season: the red snowflake "Wrapped" tab, and a festive card on
+// the home page (cardinal, falling snow, a See your Wrapped button). Both go
+// away after WRAPPED_SEASON_END. Added to the QA build only (pipeline.yml),
+// next to the Wrapped nav entry, so production never points at a /wrapped/
+// it doesn't have. Each year, update the dates and text below
+// (gsbdarc/yen-wrapped, docs/runbook.md).
 (function () {
   var WRAPPED_SEASON_END = new Date("2027-01-16T00:00:00-08:00"); // through Jan 15, Pacific
 
-  var FEATURE = {
-    eyebrow: "❄ Yen Wrapped · Dec 2025 – Nov 2026",
+  var CARD = {
+    kicker: "Yen Wrapped · Dec 2025 – Nov 2026",
     title: "Thanks for computing with us!",
-    paragraphs: [
-      "A year of compute on the Yens, wrapped up for you: your Slurm jobs, GPUs, tools, storage and the people you worked with.",
-      "Reports are made for everyone who used the Yens on at least 15 days, or ran at least 50 core-hours of jobs."
-    ],
-    details: [
-      { icon: "📅", text: "Dec 1, 2025 – Nov 30, 2026" },
-      { icon: "⏳", text: "Available through January 15, 2027" }
-    ],
+    text: "A year of compute on the Yens, wrapped up for you: your Slurm jobs, GPUs, tools, storage and the people you worked with.",
+    note: "Reports are made for everyone who used the Yens on at least 15 days, or ran at least 50 core-hours of jobs. Available through January 15, 2027.",
     ctaText: "See your Wrapped",
     // Straight to Stanford sign-in and then the person's own report.
     ctaLink: "/wrapped/protected.php"
@@ -54,46 +48,37 @@
     return node;
   }
 
-  // Same markup as home.js's featuredEvent card, so it picks up home.css.
-  function homeFeature() {
+  function homeCard() {
     var content = document.getElementById("contentDiv");
-    // A live event card from home.js keeps the slot; Wrapped waits for it to expire.
-    if (!content || document.getElementById("eventFeature")) return;
+    // A live event card from home.js keeps the top spot; Wrapped goes under it.
+    if (!content || document.getElementById("wrapped-season-card")) return;
     var card = el("section");
-    card.id = "eventFeature";
-    card.classList.add("wrapped-season-feature");
+    card.id = "wrapped-season-card";
+    card.setAttribute("aria-labelledby", "wrapped-season-heading");
 
-    var head = el("div", "event-text event-head");
-    head.appendChild(el("div", "event-eyebrow", FEATURE.eyebrow));
-    head.appendChild(el("h2", "event-title", FEATURE.title));
+    var snow = el("div", "wrapped-season-snow");
+    snow.setAttribute("aria-hidden", "true");
+    card.appendChild(snow);
 
-    var body = el("div", "event-text event-body");
-    FEATURE.paragraphs.forEach(function (t) { body.appendChild(el("p", "", t)); });
+    var kicker = el("p", "wrapped-season-kicker");
+    var flake = el("span", "", "❄ ");
+    flake.setAttribute("aria-hidden", "true");
+    kicker.appendChild(flake);
+    kicker.appendChild(document.createTextNode(CARD.kicker));
+    card.appendChild(kicker);
 
-    var panel = el("div", "event-panel");
-    var list = el("ul", "event-details");
-    FEATURE.details.forEach(function (d) {
-      var li = el("li");
-      var icon = el("span", "event-icon", d.icon);
-      icon.setAttribute("aria-hidden", "true");
-      li.appendChild(icon);
-      li.appendChild(el("span", "", d.text));
-      list.appendChild(li);
-    });
-    panel.appendChild(list);
+    var h = el("h2", "", CARD.title);
+    h.id = "wrapped-season-heading";
+    card.appendChild(h);
+    card.appendChild(el("p", "", CARD.text));
+    card.appendChild(el("p", "wrapped-season-note", CARD.note));
 
-    var cta = el("a", "event-cta");
-    cta.href = FEATURE.ctaLink;
-    cta.appendChild(el("span", "", FEATURE.ctaText));
-    var chevron = el("span", "inline-icon");
-    chevron.style.mask = "url('/assets/svg/right-chevron.svg') no-repeat center";
-    cta.appendChild(chevron);
-    panel.appendChild(cta);
+    var cta = el("a", "wrapped-season-button", CARD.ctaText);
+    cta.href = CARD.ctaLink;
+    card.appendChild(cta);
 
-    card.appendChild(head);
-    card.appendChild(panel);
-    card.appendChild(body);
-    content.prepend(card);
+    var event = document.getElementById("eventFeature");
+    if (event) event.after(card); else content.prepend(card);
   }
 
   document.addEventListener("DOMContentLoaded", function () {
@@ -104,7 +89,7 @@
         return;
       }
       festiveTab();
-      homeFeature();
+      homeCard();
     }, 0);
   });
 })();
