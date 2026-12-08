@@ -275,14 +275,14 @@ $PY $HACK/scripts/step_times.py $RUNS/epochs3
 
 <!-- TODO: fill in from the fresh runs once they finish. -->
 
-The baseline is Kev-4B as released, with no fine-tuning.
+The baseline is Kev-4B as released, with no fine-tuning. Scores are agreement with Jev on the 1,000 test filings: **status, all filings** is weighted back to the whole test split, and **status, CEO changes** counts only the filings where Jev says the CEO changed, the harder case.
 
-| Run | Steps | Wall time on one H200 | Agreement with Jev on 1,000 test filings |
-|---|---|---|---|
-| Baseline: Kev-4B as released | 0 | none | |
-| Epoch 1 | | | |
-| Epoch 2 | | | |
-| Epoch 3 | | | |
+| Run | Steps | Training time on one H200 | Status, all filings | Status, CEO changes | CEO change F1 |
+|---|---|---|---|---|---|
+| Baseline: Kev-4B as released | 0 | none | 0.883 | 0.584 | 0.839 |
+| Epoch 1 | | | | | |
+| Epoch 2 | | | | | |
+| Epoch 3 | | | | | |
 
 `slurm/02_score.slurm` serves a model on one GPU, answers the filings with it, and scores the answers against Jev's. The end-of-epoch snapshots are in `$RUNS/epochs3-snapshots`:
 
