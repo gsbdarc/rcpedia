@@ -11,9 +11,19 @@ description: "Run a full fine-tune of a 4-billion-parameter open model for sever
 
 # Fine-Tuning a Local Model on One Yen H200
 
-This guide fine-tunes a 4-billion-parameter open model on one H200 GPU on the Yens, for three passes over 54,000 labeled SEC filings. The model, the data and the training stay on Stanford systems. You can run it as written, then swap in your own labeled data.
+This guide fine-tunes Kev-4B, a 4-billion-parameter open model, on one H200 GPU on the Yens. The example task is reading SEC 8-K filings about executive changes and deciding what happened to the company's CEO: whether the CEO left, why, and whether the change was announced in advance. The model trains for three full passes over 54,000 filings labeled by a much larger hosted model. The result is a small model that runs on the Yens and labels filings it has never seen.
+
+Everything runs on Stanford systems. The model weights are downloaded once to scratch, the training data stays in your project directory, and no filing is sent to an outside service. That matters when your data comes under a license or data use agreement that does not allow it to leave Stanford.
 
 <!-- more -->
+
+By the end you will have:
+
+- a Python environment for training, built in your project space, with the models and caches on scratch so they do not fill your home directory,
+- a Slurm job that trains on one H200 for up to a day at a time and continues where it stopped if it reaches the time limit,
+- a checkpoint from every epoch, scored on held-out filings, so you can see whether each extra pass over the data helped.
+
+The example uses DARC's labeled filings. To train on your own task, keep the scripts and replace the three data files with your own labeled examples in the same format.
 
 If you are new to fine-tuning, start with our earlier post, [Fine-Tuning Open Source Models](/blog/2025/11/07/fine-tuning-open-source-models/){target="_blank"}. It covers LoRA, data formats and when fine-tuning is worth it, using a cloud service for the training step. Here the training runs locally.
 
