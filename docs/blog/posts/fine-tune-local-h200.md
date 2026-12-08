@@ -13,7 +13,7 @@ description: "Run a full fine-tune of a 4-billion-parameter open model for sever
 
 This guide fine-tunes Kev-4B, a 4-billion-parameter open model, on one H200 GPU on the Yens. The example task is reading SEC 8-K filings about executive changes and deciding what happened to the company's CEO: whether the CEO left, why, and whether the change was announced in advance. The model trains for three full passes over 54,000 filings labeled by a much larger hosted model. Once trained, you can run it on the Yens to label new filings.
 
-Training runs on one of the two H200 GPUs on `yen-gpu4`. The two GPUs are not connected by NVLink, so splitting one job across both would not speed it up (see [Why One GPU](#why-one-gpu)). A single H200 has 141 GB of GPU memory, which is enough for this model.
+Training runs on one of the two H200 GPUs on `yen-gpu4`. The two GPUs are not connected by NVLink, and copying gradients between them over PCIe at every step would be too slow, so the job uses one. A single H200 has 141 GB of GPU memory, which is enough for this model. To train on more GPUs, see [More GPUs on Marlowe](#more-gpus-on-marlowe).
 
 Everything runs on Stanford systems. The model weights are downloaded once to scratch, the training data stays in your project directory, and no filing is sent to an outside service, so the same setup works for data whose license or data use agreement keeps it at Stanford.
 
@@ -112,9 +112,7 @@ An **optimizer step** is one update to the model's weights. Each step here train
 
 More epochs let the model learn more from the same data, but past some point it starts to memorize the training filings and does worse on new ones. The training job keeps a checkpoint at the end of each epoch, and scoring each one on the validation filings shows where that point is.
 
-## Why One GPU
-
-`yen-gpu4` has two H200 GPUs with 141 GB of memory each, connected over PCIe with no NVLink. Copying gradients between them over PCIe at every step would be too slow, so this guide trains on one GPU.
+## More GPUs on Marlowe
 
 To train across several GPUs or several nodes, use [Marlowe](https://docs.marlowe.stanford.edu/){target="_blank"}, which has nodes of eight H100s connected with NVLink. The [Marlowe GPU hackathon](https://gsbdarc.github.io/marlowe-hackathon/){target="_blank"} has Slurm jobs for the same full fine-tune on Marlowe:
 
@@ -198,7 +196,7 @@ Every job in the repository sources `env.sh` first. If you set `PROJECT` in your
 
 ## Setup
 
-`setup.sh` runs steps 1 to 4 below in order, from an interactive Yen node, and skips what is already there. They are listed here so you can see what it does or run them one at a time. Source `env.sh` first in the same terminal.
+`setup.sh` runs steps 1 to 4 below in order and skips what is already there. They are listed here so you can see what it does or run them one at a time. Source `env.sh` first in the same terminal.
 
 ```bash title="Steps 1 to 4 at once"
 bash setup.sh
@@ -356,7 +354,7 @@ $PY $HACK/scripts/step_times.py $RUNS/epochs3
 
 <!-- TODO: fill in from the fresh runs once they finish. -->
 
-The first row is the starting point: Kev-4B as released, before any of the training in this post. Kev-4B is already a LoRA fine-tune of Qwen3.5-4B-Base, and the full fine-tune here continues from it, so the rows below show what three more epochs add. Scores are agreement with Jev on the status question for the 1,000 test filings. **Status, all filings** is weighted back to the whole 2022 to 2026 split. **Status, CEO changes** counts only the filings where Jev says the CEO changed, which are harder to label.
+The first row is the starting point: Kev-4B as released, before any of the training in this guide. The rows below show what three epochs of full fine-tuning add. Scores are agreement with Jev on the status question for the 1,000 test filings. **Status, all filings** is weighted back to the whole 2022 to 2026 split. **Status, CEO changes** counts only the filings where Jev says the CEO changed, which are harder to label.
 
 | Run | Steps | Training time on one H200 | Status, all filings | Status, CEO changes | CEO change F1 |
 |---|---|---|---|---|---|
@@ -381,7 +379,7 @@ Add `valid` as a third argument to score on the 2,000 validation filings instead
 
 ## Running It on Your Own Data
 
-Jev's labels are in DARC's project space, so step 4 of setup builds the training files only for DARC staff. To fine-tune on your own task, put your own `train.jsonl`, `valid.jsonl` and `test1000.jsonl` in `$PROJECT/data`, one filing or document per line in the [record format above](#the-data). Each question needs its options in `criteria`, your answer in `label`, and a probability for each option in `target`. A hand label puts 1.0 on one option and 0.0 on the rest, as in the status question above.
+To fine-tune on your own task, put your own `train.jsonl`, `valid.jsonl` and `test1000.jsonl` in `$PROJECT/data`, one filing or document per line in the [record format above](#the-data). Each question needs its options in `criteria`, your answer in `label`, and a probability for each option in `target`. A hand label puts 1.0 on one option and 0.0 on the rest, as in the status question above.
 
 !!! warning "Check your data license"
-    Training locally keeps the data on Stanford systems, but many data licenses restrict machine learning use on their own terms. Review your data agreement before training a model on licensed data, and contact the [DAG team at the Research Hub](https://gsbresearchhub.stanford.edu/support-units/data-acquisition-and-governance){target="_blank"} with licensing questions.
+    Many data licenses restrict machine learning use on their own terms. Review your data agreement before training a model on licensed data, and contact the [DAG team at the Research Hub](https://gsbresearchhub.stanford.edu/support-units/data-acquisition-and-governance){target="_blank"} with licensing questions.
