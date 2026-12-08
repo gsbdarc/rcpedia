@@ -41,7 +41,7 @@ The model reads the Item 5.02 text of one filing and answers three questions wit
 
 ## System One Models
 
-Both models in this guide are **System One** models. TypeSafe, which makes [**Jev**](https://docs.typesafe.ai/concepts/system-one){target="_blank"}, uses the name for models that return structured decisions for software to use, not text replies. You send one a document, called the **state**, and a set of questions with fixed answers. It returns a probability for every answer.
+Both models in this guide are **System One** models, a type of model defined by TypeSafe, the company that makes [**Jev**](https://docs.typesafe.ai/concepts/system-one){target="_blank"}. A System One model answers questions about a document by giving a probability for every possible answer, instead of writing a reply. You send it the document, called the **state**, and a set of questions with fixed answers.
 
 Each question has a type:
 
