@@ -15,13 +15,13 @@ This guide fine-tunes Kev-4B, a 4-billion-parameter open model, on one H200 GPU 
 
 Training runs on one of the two H200 GPUs on `yen-gpu4`. The two GPUs are not connected by NVLink, and copying gradients between them over PCIe at every step would be too slow, so the job uses one. A single H200 has 141 GB of GPU memory, which is enough for this model. To train on more GPUs, see [More GPUs on Marlowe](#more-gpus-on-marlowe).
 
-Everything runs on Stanford systems. The model weights are downloaded once to scratch, the training data stays in your project directory, and no filing is sent to an outside service, so the same setup works for data whose license or data use agreement keeps it at Stanford.
+Everything runs on Stanford systems. The model weights are downloaded once to [scratch](/_user_guide/storage/#per-user-scratch){target="_blank"}, the training data stays in your project directory, and no filing is sent to an outside service, so the same setup works for data whose license or data use agreement keeps it at Stanford.
 
 <!-- more -->
 
 Following this guide, you will set up:
 
-- a Python environment for training, built in your project space, with the models and caches on scratch so they do not fill your home directory,
+- a [Python environment](/_user_guide/python_envs/){target="_blank"} for training, built in your project space, with the models and caches on scratch so they do not fill your home directory,
 - a Slurm job that trains on one H200 for up to a day at a time and continues where it stopped if it reaches the time limit,
 - a checkpoint from every epoch, scored on held-out filings, so you can see whether each extra pass over the data helped.
 
