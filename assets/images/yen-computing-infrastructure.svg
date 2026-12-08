@@ -1,0 +1,53 @@
+<svg viewBox="0 0 700 516" width="700" height="516" role="img" aria-labelledby="ssh-title" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif">
+  <title id="ssh-title">Your laptop connects over SSH to yen.stanford.edu, which places you on one of the interactive Yens (yen1, yen2, yen3) for light work. The Yen-Slurm compute nodes (10 CPU and 4 GPU nodes) are reached only through the Slurm scheduler. Every node shares the same storage.</title>
+  <!-- Adapted from the Yens onboarding course diagram (yens-onboarding-2026, day1/connect-to-the-yens.md). -->
+  <defs>
+    <marker id="ssh-ah" markerWidth="10" markerHeight="10" refX="7" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 Z" fill="#e67e22"/></marker>
+  </defs>
+
+  <rect width="700" height="516" fill="#fff"/>
+
+  <!-- Laptop -->
+  <rect x="210" y="12" width="280" height="62" rx="12" fill="#fff8ef" stroke="#e6cfa8" stroke-width="1.5"/>
+  <text x="350" y="40" text-anchor="middle" font-size="15" font-weight="700" fill="#2c3e50">💻  Your laptop</text>
+  <text x="350" y="59" text-anchor="middle" font-size="12.5" fill="#6a7280">where you type your commands</text>
+
+  <!-- SSH arrow -->
+  <line x1="350" y1="76" x2="350" y2="115" stroke="#e67e22" stroke-width="2.5" marker-end="url(#ssh-ah)"/>
+  <text x="366" y="93" font-size="13" font-weight="700" fill="#b3611a">connect with SSH</text>
+  <text x="366" y="109" font-size="11.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="#5b6472">ssh SUNetID@yen.stanford.edu</text>
+
+  <!-- Cluster band -->
+  <rect x="16" y="118" width="668" height="384" rx="16" fill="#f7f9fc" stroke="#bcd4f2" stroke-width="1.5" stroke-dasharray="5 4"/>
+  <text x="350" y="142" text-anchor="middle" font-size="12" font-weight="700" letter-spacing="0.6" fill="#8a94a6">☁️  THE YENS CLUSTER · REMOTE, ALWAYS ON</text>
+
+  <!-- Interactive Yens -->
+  <rect x="40" y="156" width="620" height="106" rx="12" fill="#eef5ff" stroke="#bcd4f2" stroke-width="1.5"/>
+  <text x="350" y="184" text-anchor="middle" font-size="15" font-weight="700" fill="#2c3e50">Interactive Yens — where you land when you log in</text>
+  <rect x="182" y="200" width="104" height="26" rx="6" fill="#f3f4f7" stroke="#d5d8e2" stroke-width="1"/>
+  <text x="234" y="217" text-anchor="middle" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="#5b6472">yen1</text>
+  <rect x="298" y="200" width="104" height="26" rx="6" fill="#f3f4f7" stroke="#d5d8e2" stroke-width="1"/>
+  <text x="350" y="217" text-anchor="middle" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="#5b6472">yen2</text>
+  <rect x="414" y="200" width="104" height="26" rx="6" fill="#f3f4f7" stroke="#d5d8e2" stroke-width="1"/>
+  <text x="466" y="217" text-anchor="middle" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="#5b6472">yen3</text>
+  <text x="350" y="250" text-anchor="middle" font-size="12.5" fill="#6a7280">Shared compute for light work — per-user CPU &amp; RAM limits enforced</text>
+
+  <!-- Scheduler arrow -->
+  <line x1="350" y1="262" x2="350" y2="299" stroke="#e67e22" stroke-width="2.5" marker-end="url(#ssh-ah)"/>
+  <text x="366" y="286" font-size="13" font-weight="700" fill="#b3611a">via the Slurm scheduler</text>
+
+  <!-- Slurm compute nodes -->
+  <rect x="40" y="302" width="620" height="72" rx="12" fill="#eef5ff" stroke="#bcd4f2" stroke-width="1.5"/>
+  <text x="350" y="330" text-anchor="middle" font-size="15" font-weight="700" fill="#2c3e50">Yen-Slurm compute nodes</text>
+  <text x="350" y="356" text-anchor="middle" font-size="11.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="#5b6472">10 CPU + 4 GPU nodes (14 total) · only via sbatch / srun</text>
+
+  <!-- Shared storage -->
+  <rect x="40" y="390" width="620" height="100" rx="12" fill="#f3f4f7" stroke="#d5d8e2" stroke-width="1.5" stroke-dasharray="5 4"/>
+  <text x="350" y="414" text-anchor="middle" font-size="12" font-weight="700" letter-spacing="0.6" fill="#8a94a6">SHARED STORAGE · EVERY NODE SEES THE SAME FILES</text>
+  <text x="340" y="438" text-anchor="end" font-size="11.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="#5b6472">/home/users/SUNetID/</text>
+  <text x="356" y="438" font-size="12" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" fill="#6a7280">personal · backed up · limited</text>
+  <text x="340" y="460" text-anchor="end" font-size="11.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="#5b6472">/yen/projects/</text>
+  <text x="356" y="460" font-size="12" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" fill="#6a7280">project files &amp; results · backed up · large</text>
+  <text x="340" y="482" text-anchor="end" font-size="11.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="#5b6472">/scratch/users/SUNetID/</text>
+  <text x="356" y="482" font-size="12" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" fill="#6a7280">large &amp; fast · NOT backed up</text>
+</svg>

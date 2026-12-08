@@ -1,0 +1,41 @@
+<?php return array(
+    'root' => array(
+        'name' => 'rcpedia/stanford-saml-test',
+        'pretty_version' => 'dev-QA',
+        'version' => 'dev-QA',
+        'reference' => 'eb0a7cbf6d72d4e91d885d8fbe37bd55572ea4a2',
+        'type' => 'project',
+        'install_path' => __DIR__ . '/../../',
+        'aliases' => array(),
+        'dev' => false,
+    ),
+    'versions' => array(
+        'onelogin/php-saml' => array(
+            'pretty_version' => '4.3.2',
+            'version' => '4.3.2.0',
+            'reference' => '26b3a47349415e5b7aa300ba4ab7fc316c65f19e',
+            'type' => 'library',
+            'install_path' => __DIR__ . '/../onelogin/php-saml',
+            'aliases' => array(),
+            'dev_requirement' => false,
+        ),
+        'rcpedia/stanford-saml-test' => array(
+            'pretty_version' => 'dev-QA',
+            'version' => 'dev-QA',
+            'reference' => 'eb0a7cbf6d72d4e91d885d8fbe37bd55572ea4a2',
+            'type' => 'project',
+            'install_path' => __DIR__ . '/../../',
+            'aliases' => array(),
+            'dev_requirement' => false,
+        ),
+        'robrichards/xmlseclibs' => array(
+            'pretty_version' => '3.1.5',
+            'version' => '3.1.5.0',
+            'reference' => '03062be78178cbb5e8f605cd255dc32a14981f92',
+            'type' => 'library',
+            'install_path' => __DIR__ . '/../robrichards/xmlseclibs',
+            'aliases' => array(),
+            'dev_requirement' => false,
+        ),
+    ),
+);
