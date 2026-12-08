@@ -7,6 +7,12 @@ function siteHeader(): void {
     $home = escaped($base . '/index.php');
     $report = escaped($base . '/protected.php');
     $logo = escaped($base . '/gsb-logo-color.webp');
+    $signout = '';
+    if (liveSession($_SESSION ?? [], time())) {
+        $signout = '<form class="rc-signout" method="post" action="' . escaped($base . '/logout.php') . '">'
+            . '<input type="hidden" name="csrf" value="' . escaped($_SESSION['csrf']) . '">'
+            . '<button type="submit">Sign out</button></form>';
+    }
     echo <<<HTML
 <a class="rc-skip" href="#rc-content">Skip to content</a>
 <header class="rc-header">
@@ -25,14 +31,10 @@ function siteHeader(): void {
     <a href="/_policies/darc/">Policies</a>
     <a href="/_user_guide/">User Guide</a>
     <a href="/blog/">Blog</a>
-    <a class="rc-wrapped-tab" href="$home" aria-current="page"><span aria-hidden="true">❄</span> Wrapped</a></div></nav>
+    <a class="rc-wrapped-tab" href="$home" aria-current="page"><span aria-hidden="true">❄</span> Wrapped</a>
+    $signout</div></nav>
 </header>
-<div class="rc-context rc-width"><div></div>
 HTML;
-    if (liveSession($_SESSION ?? [], time())) {
-        echo '<form class="rc-signout" method="post" action="' . escaped($base . '/logout.php') . '"><input type="hidden" name="csrf" value="' . escaped($_SESSION['csrf']) . '"><button type="submit">Sign out</button></form>';
-    }
-    echo '</div>';
 }
 
 function siteFooter(): void {
@@ -49,7 +51,7 @@ function siteHead(string $title, string $reportStyles = ''): void {
     // The existing CSP hash remains the allowlist for inline report CSS.
     echo $reportStyles;
     echo '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600;700&amp;family=Source+Sans+Pro:wght@400;600;700&amp;display=swap">';
-    echo '<link rel="stylesheet" href="' . escaped($assetBase . '/wrapped-shell.css?v=11') . '"></head><body>';
+    echo '<link rel="stylesheet" href="' . escaped($assetBase . '/wrapped-shell.css?v=12') . '"></head><body>';
     siteHeader();
 }
 

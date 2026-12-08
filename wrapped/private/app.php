@@ -113,7 +113,7 @@ function failPage(int $code, string $message): never {
           <meta name="viewport" content="width=device-width,initial-scale=1">
           <title>' . escaped($title) . ' · Yen Wrapped</title>
           <link rel="stylesheet" href="' .
-              escaped(($expectedBase ?? '.') . '/wrapped-shell.css?v=11') . '">
+              escaped(($expectedBase ?? '.') . '/wrapped-shell.css?v=12') . '">
           </head><body>';
     }
 
@@ -461,19 +461,12 @@ if ($route === 'protected') {
              Sign in with your SUNet ID to open yours.</p>
           <div class="wrapped-season-action">';
 
-    if (liveSession($_SESSION, time())) {
-        echo '<a class="wrapped-season-button" href="protected.php">
-                See my Wrapped <span aria-hidden="true">🎁</span>
-              </a>';
-    } else {
-        echo '<form method="post" action="login.php">
-                <input type="hidden" name="csrf" value="' .
-                    escaped($_SESSION['csrf']) . '">
-                <button class="wrapped-season-button" type="submit">
-                  See my Wrapped <span aria-hidden="true">🎁</span>
-                </button>
-              </form>';
-    }
+    // A link, not a form: protected.php signs people in with a GET. A POST to
+    // login.php trips CSP form-action on the Duo redirect once a Stanford
+    // session exists, so a second sign-in would silently do nothing.
+    echo '<a class="wrapped-season-button" href="protected.php">
+            See my Wrapped <span aria-hidden="true">🎁</span>
+          </a>';
 
     echo '  </div>
           <p class="wrapped-season-note">Available through ' .
