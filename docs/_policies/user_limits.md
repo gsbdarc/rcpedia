@@ -34,14 +34,18 @@ As such, we have imposed guidelines for users to follow on these shared systems,
 
 Jobs submitted to [Yen Slurm](/_user_guide/slurm/){target="_blank"} have the following limits, by partition:
 
-| Partition      | CPU Limit Per User | Memory Limit (MB)      | Memory Limit (GB)     | Time Limit (default)  |
-| -------------- | :----------------: | :--------------------: | :-------------------: | :-------------------: |
-|  normal        |    512             |  3072000               | 3000                  | 2 days  (2 hours)     |
-|  long          |    256             |  3072000               | 3000                  | 7 days (2 hours)      |
-|  dev           |    2               |  48000                 | 46                    | 2 hours (1 hour)      |
-|  gpu           |    64              |  256000                | 250                    | 1 day (2 hours)       |
+| Partition      | CPU Limit Per User | Memory Limit (MB)      | Memory Limit (GB)     | Jobs Per User (running / queued) | Time Limit (default)  |
+| -------------- | :----------------: | :--------------------: | :-------------------: | :------------------------------: | :-------------------: |
+|  normal        |    1024            |  3072000               | 3000                  | 150 / 1024                       | 2 days  (2 hours)     |
+|  long          |    384             |  2048000               | 2000                  | 50 / 100                         | 7 days (2 hours)      |
+|  dev           |    2               |  48000                 | 46                    | 2 / 2                            | 2 hours (1 hour)      |
+|  gpu           |    no cap          |  no cap                | no cap                | 5 / 20                           | 1 day (2 hours)       |
 
-The maximum job array size is set to **512** on Yen-Slurm.
+The `long` partition also caps all users combined at 1,200 CPUs and 5,500 GB of memory, so a `long` job can wait in the queue even when there are idle cores.
+
+The `gpu` partition limits GPUs instead of CPUs and memory: each user can have up to 4 GPUs at once, and every job must request at least one GPU (`-G 1`).
+
+The largest job array index on Yen-Slurm is **1024**. Each array task counts toward your queued-jobs limit above, so a single array can have up to 1,024 tasks on `normal` and 100 on `long`.
 
 !!! note
     We set these limits to best meet the needs of the community within the constraints of our current system configuration. If you believe these need to be adjusted, please [let us know](mailto:gsb_darcresearch@stanford.edu){target="_blank"}.

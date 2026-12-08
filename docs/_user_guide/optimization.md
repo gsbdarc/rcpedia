@@ -953,7 +953,7 @@ Now, our Slurm script should look like below. Save this to `sensitivity_analysis
 
 # Example of running a job array to run Gurobi python script for sensitivity analysis.
 
-#SBATCH --array=0-31        # there is a max array size - 512 tasks
+#SBATCH --array=0-31        # up to 1,024 tasks on normal
 #SBATCH -J gurobi
 #SBATCH -p normal
 #SBATCH -c 1                # one core per task
@@ -979,7 +979,7 @@ python gurobi_sensitivity.py $SLURM_ARRAY_TASK_ID
 
 Again, you will have to modify the script to use your `venv` environment and your email.
 
-Note that in this case, we specify Slurm option `#SBATCH --array=0-31` to run 32 tasks in parallel. The maximum job array index is 511 (`--array=0-511`) on Yen Slurm. All tasks will be launched as independent jobs. There is a limit of 512 concurrent jobs per user that could be running at the same time. Each task will generate a unique log file `gurobi-%A-%a.out` where `%A` will be the unique job ID and `%a` will be the unique task ID (from 0 to 31).
+Note that in this case, we specify Slurm option `#SBATCH --array=0-31` to run 32 tasks in parallel. The largest job array index on Yen Slurm is 1024, and each task counts toward your limit of 1,024 queued jobs on `normal`, so `--array=0-1023` is the biggest array you can submit there. All tasks will be launched as independent jobs. Up to 150 of your jobs can run at the same time on `normal`; the rest wait in the queue. Each task will generate a unique log file `gurobi-%A-%a.out` where `%A` will be the unique job ID and `%a` will be the unique task ID (from 0 to 31).
 
 You can see the limits for the `normal` partition with:
 

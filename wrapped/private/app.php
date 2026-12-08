@@ -113,7 +113,7 @@ function failPage(int $code, string $message): never {
           <meta name="viewport" content="width=device-width,initial-scale=1">
           <title>' . escaped($title) . ' · Yen Wrapped</title>
           <link rel="stylesheet" href="' .
-              escaped(($expectedBase ?? '.') . '/wrapped-shell.css?v=11') . '">
+              escaped(($expectedBase ?? '.') . '/wrapped-shell.css?v=12') . '">
           </head><body>';
     }
 
@@ -308,7 +308,31 @@ if ($route === 'protected') {
             $identity['uid']
         );
         http_response_code(403);
-        pageStart('Signed in. Access not granted.');
+        siteHead('Yen Wrapped');
+
+        // Signed in with Stanford, but not in the group that has Yen accounts.
+        echo '<main id="rc-content" class="wrapped-login" tabindex="-1">
+        <section class="wrapped-login-box" aria-labelledby="wrapped-heading">
+            <div class="wrapped-login-copy">
+            <p class="wrapped-login-label">RCPEDIA · YEN WRAPPED</p>
+            <h1 id="wrapped-heading">Thanks for stopping by!</h1>
+            <p>You signed in with Stanford, but Yen Wrapped reports are only
+                available to people with a Yen account, and we couldn\'t find one
+                for you.</p>
+            <p>If you\'d like a Yen account, or think you should already have one,
+                <a href="mailto:gsb_darcresearch@stanford.edu">the DARC team</a> is
+                happy to help.</p>
+            </div>
+            <div class="wrapped-login-action">
+            <p>You can sign out below or use the navigation above to explore RCpedia.</p>
+            <form method="post" action="logout.php">
+                <input type="hidden" name="csrf" value="' . escaped($_SESSION['csrf']) . '">
+                <button class="wrapped-login-button" type="submit">
+                Sign out <span aria-hidden="true">›</span>
+                </button>
+            </form>
+            </div>
+        </section>';
         if (in_array($identity['uid'] ?? '', $config['debug_uids'] ?? [], true)) {
             echo '<pre>';
             echo 'Signed in as: ' . escaped($identity['uid']) . "\n";
@@ -325,8 +349,7 @@ if ($route === 'protected') {
 
             echo '</pre>';
         }
-        echo '<p>Your Stanford login succeeded, but the required workgroup was not in the released attributes.</p>';
-        logoutForm();
+        // pageEnd() closes main and displays the shared site footer.
         pageEnd();
         exit;
     }
@@ -438,19 +461,12 @@ if ($route === 'protected') {
              Sign in with your SUNet ID to open yours.</p>
           <div class="wrapped-season-action">';
 
-    if (liveSession($_SESSION, time())) {
-        echo '<a class="wrapped-season-button" href="protected.php">
-                See my Wrapped <span aria-hidden="true">🎁</span>
-              </a>';
-    } else {
-        echo '<form method="post" action="login.php">
-                <input type="hidden" name="csrf" value="' .
-                    escaped($_SESSION['csrf']) . '">
-                <button class="wrapped-season-button" type="submit">
-                  See my Wrapped <span aria-hidden="true">🎁</span>
-                </button>
-              </form>';
-    }
+    // A link, not a form: protected.php signs people in with a GET. A POST to
+    // login.php trips CSP form-action on the Duo redirect once a Stanford
+    // session exists, so a second sign-in would silently do nothing.
+    echo '<a class="wrapped-season-button" href="protected.php">
+            See my Wrapped <span aria-hidden="true">🎁</span>
+          </a>';
 
     echo '  </div>
           <p class="wrapped-season-note">Available through ' .
