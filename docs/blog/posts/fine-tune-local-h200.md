@@ -13,6 +13,8 @@ description: "Run a full fine-tune of a 4-billion-parameter open model for sever
 
 This guide fine-tunes Kev-4B, a 4-billion-parameter open model, on one H200 GPU on the Yens. The example task is reading SEC 8-K filings about executive changes and deciding what happened to the company's CEO: whether the CEO left, why, and whether the change was announced in advance. The model trains for three full passes over 54,000 filings labeled by a much larger hosted model. The result is a small model that runs on the Yens and labels filings it has never seen.
 
+The guide uses one GPU on purpose. `yen-gpu4`, the Yen node with H200s, has two of them with no NVLink between them, so splitting one training job across both would not make it faster (see [Why one GPU](#why-one-gpu)). One H200 is enough on its own: with 141 GB of GPU memory it holds the full model during training.
+
 Everything runs on Stanford systems. The model weights are downloaded once to scratch, the training data stays in your project directory, and no filing is sent to an outside service. That matters when your data comes under a license or data use agreement that does not allow it to leave Stanford.
 
 <!-- more -->
