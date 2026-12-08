@@ -8,11 +8,10 @@ authors:
 description: "Run a full fine-tune of a 4-billion-parameter open model for several epochs on one Yen H200 GPU, with the training data kept on Stanford systems."
 ---
 
+
 # Fine-Tuning a Local Model on One Yen H200
 
-At the [Marlowe GPU hackathon](https://gsbdarc.github.io/marlowe-hackathon/){target="_blank"} on November 13, participants fine-tuned a small open model to read SEC 8-K filings and answer three questions about CEO turnover. Every training job in the room ran for 100 optimizer steps, about 3% of one pass over the training data. That was enough to measure seconds per step and GPU-hours on 1, 8 and 16 GPUs, but not enough to train the model as far as it can go.
-
-This post takes the hackathon's one-GPU job and runs it for three full epochs on a single H200 on the Yens. The model, the data and the training all stay on Stanford systems.
+This guide fine-tunes a 4-billion-parameter open model on one H200 GPU on the Yens, for three passes over 54,000 labeled SEC filings. The model, the data and the training stay on Stanford systems. You can run it as written, then swap in your own labeled data.
 
 <!-- more -->
 
@@ -20,30 +19,84 @@ If you are new to fine-tuning, start with our earlier post, [Fine-Tuning Open So
 
 ## The task
 
-Each record is one 8-K filing with an Item 5.02 section (departure or appointment of officers and directors). The model answers three questions about it, such as whether the CEO left. The labels come from **Jev**, a large hosted model, and the model being trained is **Kev-4B**: [Qwen3.5-4B-Base](https://huggingface.co/Qwen/Qwen3.5-4B-Base){target="_blank"} with a small answer head on top. The hackathon's [task page](https://gsbdarc.github.io/marlowe-hackathon/task/){target="_blank"} describes the questions and the data in detail.
+When a public company's CEO changes, the company reports it in a Form 8-K under **Item 5.02**, the item for departures and appointments of directors and officers. Most Item 5.02 filings are about someone else, such as a new director, a CFO who retires, or a change in pay, and the ones about the CEO rarely say why the CEO left.
 
-The training file has 54,426 filings. Kev drops the 1,669 longest, so each epoch trains on 52,757.
+The model reads the Item 5.02 text of one filing and answers three multiple-choice questions:
+
+1. **Status.** What happens to the CEO? There are eight options: not a CEO change, temporary leave, becomes executive chair, becomes non-executive chair, stays as a director only, takes another role at the company, leaves the company entirely, or an interim CEO steps aside.
+2. **Why.** If the CEO is leaving, why, judging only from the filing? There are eight options: died, illness, pushed out over performance, dismissed over legal or policy violations, retired, new job, other, or no reason given.
+3. **Future.** Was the change announced in advance?
+
+Status is the main task, and the results below report it.
+
+## The data
+
+The labels come from **Jev**, a large hosted model that answered the three questions for every Item 5.02 filing from 2004 to 2026, with a probability for each option. The model here trains on those probabilities, not only on Jev's top answer, so it also learns which filings are close calls. Training a small model to match a large one this way is called **distillation**.
+
+The filings are split by year, so every test filing is later than anything the model trained on:
+
+| File | Filings | Filing years | Used for |
+|---|---|---|---|
+| `train.jsonl` | 54,426 | 2004 to 2018 | training |
+| `valid.jsonl` | 2,000 | 2019 to 2021 | choosing settings, such as how many epochs |
+| `test1000.jsonl` | 1,000 | 2022 to 2026 | reporting the final score |
+
+87% of Item 5.02 filings are not a CEO change. The training file keeps one of those for every CEO change, so half of its 54,426 filings are CEO changes. The test file has 300 filings that are not a CEO change and 700 that are, and scoring weights them back to the whole 2022 to 2026 split. The training job drops the 1,669 training filings longer than 2,048 tokens, so each epoch trains on 52,757.
+
+Each line of the training files is one filing. `state` is the text the model reads, and each question lists its options in `criteria` and Jev's probability for each option in `target`:
+
+```{ .json .no-copy title="One training record, shortened" }
+{
+  "state": "GETTY REALTY CORP /MD/\nForm 8-K filed 2015-11-06, Item 5.02\n\nOn November 4, 2015, Getty Realty Corp. ...",
+  "questions": {
+    "status": {
+      "type": "choice",
+      "instructions": "What happens to the company's chief executive officer, according to this filing?",
+      "criteria": {
+        "the CEO is not leaving the CEO position (the filing is about someone else)": null,
+        "the CEO gives up the CEO title but stays at the company in another executive or advisory role": null,
+        ...
+      },
+      "label": "the CEO gives up the CEO title but stays at the company in another executive or advisory role",
+      "target": {
+        "the CEO is not leaving the CEO position (the filing is about someone else)": 0.0,
+        "the CEO gives up the CEO title but stays at the company in another executive or advisory role": 1.0,
+        ...
+      }
+    },
+    "why": { ... },
+    "future": { ... }
+  }
+}
+```
+
+## The model
+
+The model is [Kev-4B](https://huggingface.co/jaredpalmer/kev-4b){target="_blank"}, an open model built to answer questions in this format. It has three parts:
+
+- a backbone, [Qwen3.5-4B-Base](https://huggingface.co/Qwen/Qwen3.5-4B-Base){target="_blank"}, with 4.2 billion weights,
+- a LoRA adapter trained on top of the backbone,
+- a small answer head that scores each option.
+
+Kev never writes text. For each question it returns a probability for every option, in the same format as Jev, so its answers go straight into a table with one column per question.
+
+This guide does a **full fine-tune** starting from Kev-4B: every weight in the model trains, not only the adapter.
 
 ## Steps and epochs
 
-An **optimizer step** is one update to the model's weights. Each step here trains on 16 filings, so one **epoch**, a pass over every filing once, is 52,757 ÷ 16 ≈ 3,300 steps.
+An **optimizer step** is one update to the model's weights. Each step here trains on 16 filings, so one **epoch**, a pass over every training filing once, is 52,757 ÷ 16 ≈ 3,300 steps, and three epochs are about 9,900 steps.
 
-| Run | Steps | Share of the data seen |
-|---|---|---|
-| Hackathon job | 100 | about 3% of one epoch |
-| This post | about 9,900 | three epochs |
-
-The hackathon fixed the step count so that every run's time per step compared. For a model you intend to use, you train on all of the data, usually more than once, and then check on held-out filings whether the extra epochs helped.
+More epochs let the model learn more from the same data, but past some point it starts to memorize the training filings and does worse on new ones. The training job keeps a checkpoint at the end of each epoch, and scoring each one on the validation filings shows where that point is.
 
 ## Why one GPU
 
 `yen-gpu4` has two H200 GPUs with 141 GB of memory each, connected over PCIe with no NVLink. A full fine-tune split across two GPUs spends most of each step copying weights and gradients between them over PCIe, so the second GPU does not make the job faster. Use one.
 
-If you need several GPUs on one job, [Marlowe](https://docs.marlowe.stanford.edu/){target="_blank"} has nodes of eight H100s connected with NVLink. The hackathon's [Advanced track](https://gsbdarc.github.io/marlowe-hackathon/advanced/){target="_blank"} measures how that scales.
+To train across several GPUs or several nodes, use [Marlowe](https://docs.marlowe.stanford.edu/){target="_blank"}, which has nodes of eight H100s connected with NVLink. The [Marlowe GPU hackathon](https://gsbdarc.github.io/marlowe-hackathon/){target="_blank"} materials have Slurm scripts for this same training on 1, 8 and 16 H100s, and measure how it scales.
 
 ## Why 24 CPUs and 92 GB of memory
 
-This is a **full fine-tune**: every one of the model's 4 billion weights trains, unlike a LoRA adapter, which trains well under 1% of them. On one GPU, Kev keeps the bf16 weights on the GPU and the fp32 master weights and optimizer state in the node's main memory. A 30-step test peaked at 65 GB of host memory.
+A full fine-tune on one GPU keeps the bf16 weights on the GPU and the fp32 master weights and optimizer state in the node's main memory. A 30-step test peaked at 65 GB of host memory.
 
 The `gpu` partition allows at most 4,000 MB of memory per CPU, so asking for 92 GB means asking for 24 CPUs.
 
@@ -123,11 +176,11 @@ Every job in the repository sources `env.sh` first. If you set `PROJECT` in your
 bash setup.sh
 ```
 
-### 1. Get the hackathon scripts
+### 1. Get the data and scoring scripts
 
-The data builder and the scoring scripts come from the hackathon repository, at the commit this post was tested with:
+The script that builds the training files and the scripts that score a model live in the [gsbdarc/marlowe-hackathon](https://github.com/gsbdarc/marlowe-hackathon){target="_blank"} repository. Clone it at the commit this guide was tested with:
 
-```bash title="Clone the hackathon repository"
+```bash title="Clone the data and scoring scripts"
 git clone https://github.com/gsbdarc/marlowe-hackathon.git $HACK
 git -C $HACK checkout db9a3ba
 ```
@@ -203,9 +256,9 @@ sbatch slurm/00_merge.slurm
 
 ## The training job
 
-`slurm/01_train.slurm` trains for three epochs by default. Set `STEPS` to stop after a fixed number of steps instead, which is how the hackathon ran it:
+`slurm/01_train.slurm` trains for three epochs by default. Set `STEPS` to stop after a fixed number of steps instead, for a short test run before committing a GPU for a day:
 
-```bash title="Three epochs, or the hackathon's 100 steps"
+```bash title="Three epochs, or a 100-step test run"
 sbatch slurm/01_train.slurm
 STEPS=100 sbatch slurm/01_train.slurm
 ```
@@ -264,7 +317,7 @@ squeue -u $USER
 tail -f logs/train-<jobid>.out
 ```
 
-The job records GPU memory and utilization every 15 seconds in `logs/gpu-<jobid>.csv`. To see the seconds per step and the projected hours per epoch, run the hackathon's `step_times.py` on the run folder:
+The job records GPU memory and utilization every 15 seconds in `logs/gpu-<jobid>.csv`. To see the seconds per step and the projected hours per epoch, run `step_times.py` on the run folder:
 
 ```bash title="Seconds per step and hours per epoch"
 source env.sh
@@ -300,7 +353,7 @@ Add `valid` as a third argument to score on the 2,000 validation filings instead
 
 ## Running it on your own data
 
-The hackathon's labeled filings are in DARC's project space, so step 4 of `setup.sh` builds them only for DARC staff. To fine-tune on your own task, put your own `train.jsonl`, `valid.jsonl` and `test1000.jsonl` in `$PROJECT/data` in Kev's record format, described on the hackathon's [task page](https://gsbdarc.github.io/marlowe-hackathon/task/){target="_blank"}.
+Jev's labels are in DARC's project space, so step 4 of setup builds the training files only for DARC staff. To fine-tune on your own task, put your own `train.jsonl`, `valid.jsonl` and `test1000.jsonl` in `$PROJECT/data`, one filing or document per line in the [record format above](#the-data). Each question needs its options in `criteria`, your answer in `label`, and a probability for each option in `target`. A hand label puts 1.0 on one option and 0.0 on the rest, as in the status question above.
 
 !!! warning "Check your data license"
     Training locally keeps the data on Stanford systems, but many data licenses restrict machine learning use on their own terms. Review your data agreement before training a model on licensed data, and contact the [DAG team at the Research Hub](https://gsbresearchhub.stanford.edu/support-units/data-acquisition-and-governance){target="_blank"} with licensing questions.

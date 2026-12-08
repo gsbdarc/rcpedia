@@ -121,7 +121,7 @@ plugins:
           - _policies/leavingGSB.md: what happens to your SUNet ID, Yen access, and data when you leave GSB
         Optional:
           - blog/index.md: chronological index of DARC blog posts
-          - blog/posts/fine-tune-local-h200.md: "2026-12-08 - full fine-tune of a 4B open model for several epochs on one yen-gpu4 H200 (no NVLink, single GPU), from the Marlowe hackathon"
+          - blog/posts/fine-tune-local-h200.md: "2026-12-08 - full fine-tune of a 4B open model for several epochs on one yen-gpu4 H200 (no NVLink, single GPU): env in project space, models on scratch, SEC 8-K CEO turnover example; Marlowe for multi-GPU"
           - blog/posts/llm_evals.md: "2026-07-14 - benchmarking LLMs for research use"
           - blog/posts/nvidia-nim.md: "2026-04-23 - self-hosting an LLM endpoint on the Yen GPUs with NVIDIA NIM"
           - blog/posts/yen-ssh-setup.md: "2026-03-17 - SSH keys and config for faster Yen logins"
