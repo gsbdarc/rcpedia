@@ -25,7 +25,7 @@ Following this guide, you will set up:
 - a [Slurm GPU job](/_user_guide/using_gpu/#gpu-partition){target="_blank"} that trains on one H200 for up to a day at a time and continues where it stopped if it reaches the time limit,
 - a checkpoint from every epoch, scored on held-out filings, so you can see whether each extra pass over the data helped.
 
-The example uses DARC's labeled filings. To train on your own task, keep the scripts and replace the three data files with your own labeled examples (see [Running It on Your Own Data](#running-it-on-your-own-data)).
+We prepared the labeled data for this example. To train on your own task, keep the scripts and replace the three data files with your own labeled examples (see [Running It on Your Own Data](#running-it-on-your-own-data)).
 
 If you are new to fine-tuning, start with our earlier post, [Fine-Tuning Open Source Models](/blog/2025/11/07/fine-tuning-open-source-models/){target="_blank"}. It covers LoRA, data formats and when fine-tuning is worth it, using a cloud service for the training step. This guide runs the training on the Yens instead.
 
@@ -157,20 +157,20 @@ This is all of `env.sh`:
 
 ```bash title="env.sh"
 # Paths and caches for local-finetune on the Yens. Source it, don't run it:  source env.sh
-# Set PROJECT to your own project directory before sourcing; the default is DARC's.
+# Set PROJECT to a folder in your project directory first, for example:
+#   export PROJECT=/zfs/projects/students/<your-project-dir>/local-finetune
 # Project space lasts and is backed up: Kev's Python environment, the training data, results.
 # Scratch is cleaned regularly: models, caches and training runs, all of which can be downloaded or made again.
-export PROJECT=${PROJECT:-/zfs/projects/darc/local-finetune}
+: "${PROJECT:?set PROJECT to a folder in your project directory first (see the top of env.sh)}"
+export PROJECT
 export SCRATCH=/scratch/users/$USER/local-finetune
 
 export KEV_HOME=$PROJECT/kev                           # Kev's code and Python environment, built by setup.sh
 export PY=$KEV_HOME/kev/.venv/bin/python
 export UV_PYTHON_INSTALL_DIR=$KEV_HOME/uv-python      # the environment's python links here: keep it next to the env
 export UV_CACHE_DIR=$SCRATCH/.cache/uv UV_LINK_MODE=copy   # cache on scratch; copy, since it is another file system
-export HACK=$PROJECT/marlowe-hackathon                 # the hackathon's data and scoring scripts, cloned by setup.sh
 
-export DATA=${DATA:-/zfs/projects/darc/marlowe_hackathon/shared/data/jev}   # Jev's labels (DARC staff only)
-export CLASS_DATA=$PROJECT/data                        # train, valid, test1000, built by setup.sh
+export CLASS_DATA=$PROJECT/data                        # train, valid and test files
 export RESULTS=$PROJECT/results                        # scored answers
 
 export HF_HOME=$SCRATCH/.cache/huggingface
@@ -194,22 +194,13 @@ Every job in the repository sources `env.sh` first. If you set `PROJECT` in your
 
 ## Setup
 
-`setup.sh` runs steps 1 to 4 below in order and skips what is already there. They are listed here so you can see what it does or run them one at a time. Source `env.sh` first in the same terminal.
+`setup.sh` runs steps 1 to 3 below in order and skips what is already there. They are listed here so you can see what it does or run them one at a time. Source `env.sh` first in the same terminal.
 
-```bash title="Steps 1 to 4 at once"
+```bash title="Steps 1 to 3 at once"
 bash setup.sh
 ```
 
-### 1. Get the Data and Scoring Scripts
-
-The script that builds the training files and the scripts that score a model live in the [gsbdarc/marlowe-hackathon](https://github.com/gsbdarc/marlowe-hackathon){target="_blank"} repository. Clone it at the commit this guide was tested with:
-
-```bash title="Clone the data and scoring scripts"
-git clone https://github.com/gsbdarc/marlowe-hackathon.git $HACK
-git -C $HACK checkout db9a3ba
-```
-
-### 2. Build Kev's Python Environment
+### 1. Build Kev's Python Environment
 
 [uv](https://docs.astral.sh/uv/){target="_blank"} is not installed on the Yens, so install it into `$KEV_HOME` first. Then clone Kev at a tested commit and build its environment, which takes a few minutes and about 8 GB:
 
@@ -243,7 +234,7 @@ $PY -c "import torch, triton, kev; print(torch.__version__, triton.__version__)"
 2.8.0+cu128 3.7.1
 ```
 
-### 3. Download the Models
+### 2. Download the Models
 
 Download Kev-4B and its base model into `$HF_HUB_CACHE` on scratch, about 17 GB. Both are public, so no Hugging Face token is needed:
 
@@ -254,23 +245,11 @@ HF_HUB_OFFLINE=0 $KEV_HOME/kev/.venv/bin/hf download Qwen/Qwen3.5-4B-Base --revi
 
 When scratch is cleaned and the models are gone, run this step again, or `bash setup.sh`, which skips everything already in place.
 
-### 4. Build the Data
+### 3. Add the Data
 
-Turn Jev's labels into Kev's training, validation and test files in `$PROJECT/data`:
+We prepared the labeled data for this guide. To train on your own task, put `train.jsonl`, `valid.jsonl` and `test1000.jsonl` in `$PROJECT/data` (see [Running It on Your Own Data](#running-it-on-your-own-data)). `setup.sh` reports any that are missing.
 
-```bash title="Build train.jsonl, valid.jsonl and test1000.jsonl"
-cd $HACK/scripts && $PY make_kev_data.py --out $CLASS_DATA && cd -
-```
-
-```{ .yaml .no-copy title="Expected output (last lines)" }
-/zfs/projects/darc/local-finetune/data/train.jsonl: 54,426 records, 27,213 CEO changes
-/zfs/projects/darc/local-finetune/data/valid.jsonl: 2,000 records, 1,019 CEO changes
-/zfs/projects/darc/local-finetune/data/test1000.jsonl: 1,000 records, 700 CEO changes
-```
-
-Jev's labels are in DARC's project space, so this step works only for DARC staff. With your own data, skip it and put your files in `$PROJECT/data` (see [Running It on Your Own Data](#running-it-on-your-own-data)).
-
-### 5. Merge Kev-4B into Full Weights
+### 4. Merge Kev-4B into Full Weights
 
 Kev-4B is released as a LoRA adapter. A full fine-tune starts from full weights, so fold the adapter into its base model once. This runs as a batch job and writes about 8 GB to scratch:
 
@@ -345,7 +324,7 @@ The job records GPU memory and utilization every 15 seconds in `logs/gpu-<jobid>
 
 ```bash title="Seconds per step and hours per epoch"
 source env.sh
-$PY $HACK/scripts/step_times.py $RUNS/epochs3
+$PY scripts/step_times.py $RUNS/epochs3
 ```
 
 ## Results
