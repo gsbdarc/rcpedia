@@ -1,0 +1,129 @@
+/* Yen Wrapped season (js/wrapped-season.js). QA build only; remove after Jan 15. */
+
+/* The Wrapped tab: a red label with a snowflake, the same on every page
+   and in the portal's own header (wrapped/public/wrapped-shell.css). */
+.md-tabs__link.wrapped-season-tab,
+.md-nav__link.wrapped-season-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25em;
+  color: #b1050e !important;
+  opacity: 1;
+}
+.md-tabs__link.wrapped-season-tab:hover,
+.md-tabs__link.wrapped-season-tab:focus-visible,
+.md-nav__link.wrapped-season-tab:hover {
+  color: #8c1515 !important;
+}
+.wrapped-season-icon {
+  display: inline-block;
+  font-size: 0.9em;
+  line-height: 1;
+}
+
+/* The home-page card: centered, cardinal, with falling snow like the
+   /wrapped/ landing page. The snow stops under reduced motion. */
+#wrapped-season-card {
+  position: relative;
+  overflow: hidden;
+  max-width: 40rem;
+  margin: 2rem auto 2.5rem;
+  padding: 1.8rem 1.8rem 2rem;
+  text-align: center;
+  color: #fff;
+  background: linear-gradient(160deg, #8C1515 0%, #651010 55%, #3D0A0A 100%);
+  border-radius: 6px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.18);
+}
+#wrapped-season-card::after {
+  content: "❄";
+  position: absolute;
+  right: -0.4rem;
+  bottom: -1.6rem;
+  font-size: 7rem;
+  line-height: 1;
+  color: rgba(255, 255, 255, 0.08);
+  pointer-events: none;
+}
+#wrapped-season-card .wrapped-season-snow,
+#wrapped-season-card .wrapped-season-snow::before {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    radial-gradient(3px 3px at 20px 30px, #fff 50%, transparent 52%),
+    radial-gradient(4px 4px at 90px 120px, rgba(255, 255, 255, 0.95) 50%, transparent 52%),
+    radial-gradient(3px 3px at 160px 70px, #fff 50%, transparent 52%),
+    radial-gradient(5px 5px at 230px 180px, rgba(255, 255, 255, 0.8) 50%, transparent 52%),
+    radial-gradient(3px 3px at 280px 20px, #fff 50%, transparent 52%),
+    radial-gradient(4px 4px at 50px 200px, rgba(255, 255, 255, 0.85) 50%, transparent 52%),
+    radial-gradient(2px 2px at 200px 110px, #fff 50%, transparent 52%);
+  background-size: 300px 240px;
+  opacity: 0.85;
+}
+#wrapped-season-card .wrapped-season-snow::before {
+  content: "";
+  background-size: 460px 380px;
+  background-position: 140px 60px;
+  opacity: 0.5;
+  filter: blur(0.5px);
+}
+@media (prefers-reduced-motion: no-preference) {
+  #wrapped-season-card .wrapped-season-snow { animation: wrapped-card-snow 5s linear infinite; }
+  #wrapped-season-card .wrapped-season-snow::before { animation: wrapped-card-snow-slow 9s linear infinite; }
+  @keyframes wrapped-card-snow { to { background-position: 60px 240px; } }
+  @keyframes wrapped-card-snow-slow { to { background-position: 140px 440px; } }
+}
+#wrapped-season-card > :not(.wrapped-season-snow) {
+  position: relative;
+  z-index: 1;
+}
+#wrapped-season-card .wrapped-season-kicker {
+  margin: 0;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #FEDD5C;
+}
+#wrapped-season-card h2 {
+  margin: 0.4rem 0 0.6rem;
+  font-size: 1.6rem;
+  font-weight: 700;
+  line-height: 1.2;
+  color: #fff;
+}
+#wrapped-season-card p {
+  margin: 0 auto 0.6rem;
+  max-width: 32rem;
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+#wrapped-season-card .wrapped-season-note {
+  font-size: 0.75rem;
+  color: rgba(255, 255, 255, 0.85);
+}
+#wrapped-season-card .wrapped-season-button {
+  display: inline-block;
+  margin-top: 0.8rem;
+  padding: 0.6rem 1.5rem;
+  border-radius: 999px;
+  background: #fff;
+  color: #8C1515;
+  font-weight: 700;
+  font-size: 0.85rem;
+  text-decoration: none;
+}
+#wrapped-season-card .wrapped-season-button:hover,
+#wrapped-season-card .wrapped-season-button:focus-visible {
+  background: #FEDD5C;
+  color: #2E2D29;
+}
+#wrapped-season-card .wrapped-season-button:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+}
+@media (max-width: 600px) {
+  #wrapped-season-card { margin: 1.25rem 16px 1.75rem; padding: 1.4rem 1.2rem 1.6rem; }
+  #wrapped-season-card h2 { font-size: 1.3rem; }
+}
