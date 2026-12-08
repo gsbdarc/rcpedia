@@ -375,3 +375,16 @@ a:focus-visible,button:focus-visible{outline:3px solid #007c92;outline-offset:4p
 .rc-links a.rc-wrapped-tab { color: #b1050e; }
 .rc-links a.rc-wrapped-tab:hover,
 .rc-links a.rc-wrapped-tab:focus-visible { color: #8c1515; }
+
+/* Sign out, at the end of the menu row (layout.php siteHeader). */
+.rc-links .rc-signout {
+    display: inline-flex;
+    align-items: center;
+    margin: 0 0 0 4px;
+}
+.rc-links .rc-signout button {
+    padding: 2px 12px;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
