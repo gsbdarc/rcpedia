@@ -318,6 +318,8 @@ source env.sh
 $PY scripts/step_times.py $RUNS/epochs3
 ```
 
+To follow the loss and GPU use as charts, use [Weights & Biases](https://wandb.ai){target="_blank"} (W&B), a website that records each training run and puts runs side by side. Kev's trainer does not report to W&B itself. It prints the loss every 10 steps to the job's log, and the Marlowe GPU hackathon's [`wandb_watch.py`](https://github.com/gsbdarc/marlowe-hackathon/blob/main/scripts/wandb_watch.py){target="_blank"} reads that log on the GPU node and sends it to W&B, which also records the node's GPUs. It needs a free W&B account, with its key set once through `$KEV_HOME/kev/.venv/bin/wandb login`. Never commit the key to a repository. This guide's `env.sh` sets `WANDB_MODE=disabled`, so remove that line before you use W&B.
+
 ## Results
 
 <!-- TODO: fill in from the fresh runs once they finish. -->
