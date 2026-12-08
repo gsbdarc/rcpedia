@@ -65,7 +65,9 @@ The filings are split by year, so every test filing is later than anything the m
 | `valid.jsonl` | 2,000 | 2019 to 2021 | choosing settings, such as how many epochs |
 | `test1000.jsonl` | 1,000 | 2022 to 2026 | reporting the final score |
 
-87% of Item 5.02 filings are not a CEO change. The training file keeps one of those for every CEO change, so half of its 54,426 filings are CEO changes. The test file has 300 filings that are not a CEO change and 700 that are, and scoring weights them back to the whole 2022 to 2026 split. The training job drops the 1,669 training filings longer than 2,048 tokens, so each epoch trains on 52,757.
+Most Item 5.02 filings are not about the CEO. To give the model enough CEO changes to learn from, half of the training filings are CEO changes. The test file also has more CEO changes than usual, and scoring weights its filings so the scores reflect the real mix.
+
+The training job skips the longest filings, so each epoch trains on 52,757 of the 54,426.
 
 Each line of the training files is one filing. `state` is the text the model reads, and each question lists its options in `criteria` and Jev's probability for each option in `target`:
 
