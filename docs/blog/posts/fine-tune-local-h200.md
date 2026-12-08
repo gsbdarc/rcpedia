@@ -22,7 +22,7 @@ Everything runs on Stanford systems. The model weights are downloaded once to [s
 Following this guide, you will set up:
 
 - a [Python environment](/_user_guide/python_envs/){target="_blank"} for training, built in your project space, with the models and caches on scratch so they do not fill your home directory,
-- a Slurm job that trains on one H200 for up to a day at a time and continues where it stopped if it reaches the time limit,
+- a [Slurm GPU job](/_user_guide/using_gpu/#gpu-partition){target="_blank"} that trains on one H200 for up to a day at a time and continues where it stopped if it reaches the time limit,
 - a checkpoint from every epoch, scored on held-out filings, so you can see whether each extra pass over the data helped.
 
 The example uses DARC's labeled filings. To train on your own task, keep the scripts and replace the three data files with your own labeled examples in the same format.
