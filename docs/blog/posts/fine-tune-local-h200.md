@@ -11,15 +11,15 @@ description: "Run a full fine-tune of a 4-billion-parameter open model for sever
 
 # Fine-Tuning a Local Model on One Yen H200
 
-This guide fine-tunes Kev-4B, a 4-billion-parameter open model, on one H200 GPU on the Yens. The example task is reading SEC 8-K filings about executive changes and deciding what happened to the company's CEO: whether the CEO left, why, and whether the change was announced in advance. The model trains for three full passes over 54,000 filings labeled by a much larger hosted model. The result is a small model that runs on the Yens and labels filings it has never seen.
+This guide fine-tunes Kev-4B, a 4-billion-parameter open model, on one H200 GPU on the Yens. The example task is reading SEC 8-K filings about executive changes and deciding what happened to the company's CEO: whether the CEO left, why, and whether the change was announced in advance. The model trains for three full passes over 54,000 filings labeled by a much larger hosted model. Once trained, you can run it on the Yens to label new filings.
 
-The guide uses one GPU on purpose. `yen-gpu4`, the Yen node with H200s, has two of them with no NVLink between them, so splitting one training job across both would not make it faster (see [Why one GPU](#why-one-gpu)). One H200 is enough on its own: with 141 GB of GPU memory it holds the full model during training.
+Training runs on one of the two H200 GPUs on `yen-gpu4`. The two GPUs are not connected by NVLink, so splitting one job across both would not speed it up (see [Why One GPU](#why-one-gpu)). A single H200 has 141 GB of GPU memory, which is enough for this model.
 
-Everything runs on Stanford systems. The model weights are downloaded once to scratch, the training data stays in your project directory, and no filing is sent to an outside service. That matters when your data comes under a license or data use agreement that does not allow it to leave Stanford.
+Everything runs on Stanford systems. The model weights are downloaded once to scratch, the training data stays in your project directory, and no filing is sent to an outside service, so the same setup works for data whose license or data use agreement keeps it at Stanford.
 
 <!-- more -->
 
-By the end you will have:
+Following this guide, you will set up:
 
 - a Python environment for training, built in your project space, with the models and caches on scratch so they do not fill your home directory,
 - a Slurm job that trains on one H200 for up to a day at a time and continues where it stopped if it reaches the time limit,
@@ -27,23 +27,35 @@ By the end you will have:
 
 The example uses DARC's labeled filings. To train on your own task, keep the scripts and replace the three data files with your own labeled examples in the same format.
 
-If you are new to fine-tuning, start with our earlier post, [Fine-Tuning Open Source Models](/blog/2025/11/07/fine-tuning-open-source-models/){target="_blank"}. It covers LoRA, data formats and when fine-tuning is worth it, using a cloud service for the training step. Here the training runs locally.
+If you are new to fine-tuning, start with our earlier post, [Fine-Tuning Open Source Models](/blog/2025/11/07/fine-tuning-open-source-models/){target="_blank"}. It covers LoRA, data formats and when fine-tuning is worth it, using a cloud service for the training step. This guide runs the training on the Yens instead.
 
-## The task
+## The Task
 
 When a public company's CEO changes, the company reports it in a Form 8-K under **Item 5.02**, the item for departures and appointments of directors and officers. Most Item 5.02 filings are about someone else, such as a new director, a CFO who retires, or a change in pay, and the ones about the CEO rarely say why the CEO left.
 
-The model reads the Item 5.02 text of one filing and answers three multiple-choice questions:
+The model reads the Item 5.02 text of one filing and answers three questions with fixed answers:
 
 1. **Status.** What happens to the CEO? There are eight options: not a CEO change, temporary leave, becomes executive chair, becomes non-executive chair, stays as a director only, takes another role at the company, leaves the company entirely, or an interim CEO steps aside.
 2. **Why.** If the CEO is leaving, why, judging only from the filing? There are eight options: died, illness, pushed out over performance, dismissed over legal or policy violations, retired, new job, other, or no reason given.
-3. **Future.** Was the change announced in advance?
+3. **Future.** Was the change announced in advance? The answer is yes or no.
 
-Status is the main task, and the results below report it.
+## System One Models
 
-## The data
+Both models in this guide are **System One** models. TypeSafe, which makes [**Jev**](https://docs.typesafe.ai/concepts/system-one){target="_blank"}, uses the name for models that return structured decisions for software to use, not text replies. You send one a document, called the **state**, and a set of questions with fixed answers. It returns a probability for every answer.
 
-The labels come from **Jev**, a large hosted model that answered the three questions for every Item 5.02 filing from 2004 to 2026, with a probability for each option. The model here trains on those probabilities, not only on Jev's top answer, so it also learns which filings are close calls. Training a small model to match a large one this way is called **distillation**.
+Each question has a type:
+
+| Type | You give | The model returns | In this guide |
+|---|---|---|---|
+| Choice | a set of named options | a probability for each option | status, why |
+| Noul | a yes-or-no question | the probability of yes | future |
+| Score | ordered levels, lowest to highest | a probability for each level | not used |
+
+For labeling research data, this format has two advantages over a chat model. Every answer is one of your options, so the answers go straight into a table with one column per question. The probabilities also show how sure the model is, so you can find the filings it is unsure of and check those by hand. A chat model is the better tool when you need text pulled out of a document, such as a name, a date or a dollar amount, or an explanation rather than a choice.
+
+## The Data
+
+The labels come from Jev, TypeSafe's hosted System One model, which answered the three questions for every Item 5.02 filing from 2004 to 2026, with a probability for each option. The model here trains on those probabilities, not only on Jev's top answer, so it also learns which filings are close calls.
 
 The filings are split by year, so every test filing is later than anything the model trained on:
 
@@ -82,37 +94,35 @@ Each line of the training files is one filing. `state` is the text the model rea
 }
 ```
 
-## The model
+## The Model
 
-The model is [Kev-4B](https://huggingface.co/jaredpalmer/kev-4b){target="_blank"}, an open model built to answer questions in this format. It has three parts:
+The model is [Kev-4B](https://huggingface.co/jaredpalmer/kev-4b){target="_blank"}, an open System One model that you can run yourself. It accepts the same requests as Jev and returns answers in the same format. It has three parts:
 
 - a backbone, [Qwen3.5-4B-Base](https://huggingface.co/Qwen/Qwen3.5-4B-Base){target="_blank"}, with 4.2 billion weights,
 - a LoRA adapter trained on top of the backbone,
 - a small answer head that scores each option.
 
-Kev never writes text. For each question it returns a probability for every option, in the same format as Jev, so its answers go straight into a table with one column per question.
-
 This guide does a **full fine-tune** starting from Kev-4B: every weight in the model trains, not only the adapter.
 
-## Steps and epochs
+## Steps and Epochs
 
 An **optimizer step** is one update to the model's weights. Each step here trains on 16 filings, so one **epoch**, a pass over every training filing once, is 52,757 ÷ 16 ≈ 3,300 steps, and three epochs are about 9,900 steps.
 
 More epochs let the model learn more from the same data, but past some point it starts to memorize the training filings and does worse on new ones. The training job keeps a checkpoint at the end of each epoch, and scoring each one on the validation filings shows where that point is.
 
-## Why one GPU
+## Why One GPU
 
-`yen-gpu4` has two H200 GPUs with 141 GB of memory each, connected over PCIe with no NVLink. A full fine-tune split across two GPUs spends most of each step copying weights and gradients between them over PCIe, so the second GPU does not make the job faster. Use one.
+`yen-gpu4` has two H200 GPUs with 141 GB of memory each, connected over PCIe with no NVLink. A full fine-tune split across two GPUs spends most of each step copying weights and gradients between them over PCIe, so the second GPU does not make the job faster. This guide trains on one.
 
 To train across several GPUs or several nodes, use [Marlowe](https://docs.marlowe.stanford.edu/){target="_blank"}, which has nodes of eight H100s connected with NVLink. The [Marlowe GPU hackathon](https://gsbdarc.github.io/marlowe-hackathon/){target="_blank"} materials have Slurm scripts for this same training on 1, 8 and 16 H100s, and measure how it scales.
 
-## Why 24 CPUs and 92 GB of memory
+## Why 24 CPUs and 92 GB of Memory
 
 A full fine-tune on one GPU keeps the bf16 weights on the GPU and the fp32 master weights and optimizer state in the node's main memory. A 30-step test peaked at 65 GB of host memory.
 
 The `gpu` partition allows at most 4,000 MB of memory per CPU, so asking for 92 GB means asking for 24 CPUs.
 
-## Where everything lives
+## Where Everything Lives
 
 Everything for this post is in one repository, [gsbdarc/local-finetune](https://github.com/gsbdarc/local-finetune){target="_blank"}. It splits files between two places on the Yens by how long they need to last:
 
@@ -129,7 +139,7 @@ Scratch is not backed up and is cleaned regularly. See [Storage on the Yens](/_u
 
 Python environments cannot be moved once built: the environment's scripts record the path they were built at. Build it where it will stay, in project space.
 
-## Set the paths
+## Set the Paths
 
 `env.sh` sets every path and cache location, so nothing large lands in your 80 GB home directory. Start on an interactive Yen node, clone the repository into your project directory, and point `PROJECT` at it:
 
@@ -188,7 +198,7 @@ Every job in the repository sources `env.sh` first. If you set `PROJECT` in your
 bash setup.sh
 ```
 
-### 1. Get the data and scoring scripts
+### 1. Get the Data and Scoring Scripts
 
 The script that builds the training files and the scripts that score a model live in the [gsbdarc/marlowe-hackathon](https://github.com/gsbdarc/marlowe-hackathon){target="_blank"} repository. Clone it at the commit this guide was tested with:
 
@@ -197,7 +207,7 @@ git clone https://github.com/gsbdarc/marlowe-hackathon.git $HACK
 git -C $HACK checkout db9a3ba
 ```
 
-### 2. Build Kev's Python environment
+### 2. Build Kev's Python Environment
 
 [uv](https://docs.astral.sh/uv/){target="_blank"} is not installed on the Yens, so install it into `$KEV_HOME` first. Then clone Kev at a tested commit and build its environment, which takes a few minutes and about 8 GB:
 
@@ -231,7 +241,7 @@ $PY -c "import torch, triton, kev; print(torch.__version__, triton.__version__)"
 2.8.0+cu128 3.7.1
 ```
 
-### 3. Download the models
+### 3. Download the Models
 
 Download Kev-4B and its base model into `$HF_HUB_CACHE` on scratch, about 17 GB. Both are public, so no Hugging Face token is needed:
 
@@ -242,7 +252,7 @@ HF_HUB_OFFLINE=0 $KEV_HOME/kev/.venv/bin/hf download Qwen/Qwen3.5-4B-Base --revi
 
 When scratch is cleaned and the models are gone, run this step again, or `bash setup.sh`, which skips everything already in place.
 
-### 4. Build the data
+### 4. Build the Data
 
 Turn Jev's labels into Kev's training, validation and test files in `$PROJECT/data`:
 
@@ -256,9 +266,9 @@ cd $HACK/scripts && $PY make_kev_data.py --out $CLASS_DATA && cd -
 /zfs/projects/darc/local-finetune/data/test1000.jsonl: 1,000 records, 700 CEO changes
 ```
 
-Jev's labels are in DARC's project space, so this step works only for DARC staff. With your own data, skip it and put your files in `$PROJECT/data` (see [Running it on your own data](#running-it-on-your-own-data)).
+Jev's labels are in DARC's project space, so this step works only for DARC staff. With your own data, skip it and put your files in `$PROJECT/data` (see [Running It on Your Own Data](#running-it-on-your-own-data)).
 
-### 5. Merge Kev-4B into full weights
+### 5. Merge Kev-4B into Full Weights
 
 Kev-4B is released as a LoRA adapter. A full fine-tune starts from full weights, so fold the adapter into its base model once. This runs as a batch job and writes about 8 GB to scratch:
 
@@ -266,7 +276,7 @@ Kev-4B is released as a LoRA adapter. A full fine-tune starts from full weights,
 sbatch slurm/00_merge.slurm
 ```
 
-## The training job
+## The Training Job
 
 `slurm/01_train.slurm` trains for three epochs by default. Set `STEPS` to stop after a fixed number of steps instead, for a short test run before committing a GPU for a day:
 
@@ -312,7 +322,7 @@ echo "job end: $(date '+%F %T') after $((SECONDS / 60)) min"
 - `--epochs 3` with `--max_steps 0` lets the learning rate schedule span all three epochs.
 - `--snapshot_fractions` keeps a loadable checkpoint at the end of each epoch, so each one can be scored.
 
-## The time limit
+## The Time Limit
 
 Jobs on the `gpu` partition stop after one day. The training job writes a resume point to `$RUNS/epochs3/resume` every hour. If it hits the limit before the third epoch ends, submit the same command again and it continues from the last resume point:
 
@@ -322,7 +332,7 @@ sbatch slurm/01_train.slurm
 
 Keep the settings the same when you resubmit. A resume point continues only a run with the same training arguments.
 
-## Watching the job
+## Watching the Job
 
 ```bash title="Check the job and follow its log"
 squeue -u $USER
@@ -340,7 +350,7 @@ $PY $HACK/scripts/step_times.py $RUNS/epochs3
 
 <!-- TODO: fill in from the fresh runs once they finish. -->
 
-The first row is the starting point: Kev-4B as released, before any of the training in this post. Kev-4B is already a LoRA fine-tune of Qwen3.5-4B-Base, and the full fine-tune here continues from it, so the rows below show what three more epochs add. Scores are agreement with Jev on the 1,000 test filings: **status, all filings** is weighted back to the whole test split, and **status, CEO changes** counts only the filings where Jev says the CEO changed, the harder case.
+The first row is the starting point: Kev-4B as released, before any of the training in this post. Kev-4B is already a LoRA fine-tune of Qwen3.5-4B-Base, and the full fine-tune here continues from it, so the rows below show what three more epochs add. Scores are agreement with Jev on the status question for the 1,000 test filings. **Status, all filings** is weighted back to the whole 2022 to 2026 split. **Status, CEO changes** counts only the filings where Jev says the CEO changed, which are harder to label.
 
 | Run | Steps | Training time on one H200 | Status, all filings | Status, CEO changes | CEO change F1 |
 |---|---|---|---|---|---|
@@ -363,7 +373,7 @@ Add `valid` as a third argument to score on the 2,000 validation filings instead
 !!! important "Choose on validation, report on test"
     Pick the number of epochs by the scores on the 2,000 validation filings, then report that one checkpoint's score on the test filings. Choosing the epoch by its test score overstates how well the model will do on new filings.
 
-## Running it on your own data
+## Running It on Your Own Data
 
 Jev's labels are in DARC's project space, so step 4 of setup builds the training files only for DARC staff. To fine-tune on your own task, put your own `train.jsonl`, `valid.jsonl` and `test1000.jsonl` in `$PROJECT/data`, one filing or document per line in the [record format above](#the-data). Each question needs its options in `criteria`, your answer in `label`, and a probability for each option in `target`. A hand label puts 1.0 on one option and 0.0 on the rest, as in the status question above.
 
