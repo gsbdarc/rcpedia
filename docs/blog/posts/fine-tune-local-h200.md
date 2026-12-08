@@ -207,12 +207,10 @@ cd $KEV_HOME/kev && git checkout 53cb0b5
 $KEV_HOME/bin/uv sync --extra serve
 ```
 
-Kev's model, Qwen3.5-4B-Base, uses Gated DeltaNet attention layers. Their GPU kernels need Triton 3.7.1 on Hopper GPUs such as the H200, and the short convolution needs its own CUDA build. Install both on top of the environment:
+Kev's model, Qwen3.5-4B-Base, uses Gated DeltaNet attention layers, whose GPU kernels need Triton 3.7.1 on Hopper GPUs such as the H200:
 
 ```bash title="Install the GPU kernels"
 $KEV_HOME/bin/uv pip install --python .venv/bin/python -q flash-linear-attention==0.5.2 triton==3.7.1 wandb
-$KEV_HOME/bin/uv pip install --python .venv/bin/python -q --no-deps \
-  "https://github.com/Dao-AILab/causal-conv1d/releases/download/v1.7.0/causal_conv1d-1.7.0%2Bcu12torch2.8cxx11abiTRUE-cp313-cp313-linux_x86_64.whl"
 cd -
 ```
 
