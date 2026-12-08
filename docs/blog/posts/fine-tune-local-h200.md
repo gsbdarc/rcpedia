@@ -49,7 +49,7 @@ Each question has a type:
 - **Noul** is a yes-or-no question, and the model gives the probability of yes. Future is a Noul question.
 - **Score** places the document on ordered levels, such as low, medium and high. This guide does not use it.
 
-For labeling research data, a System One model is easier to work with than a chat model. Its answer is always one of the options you gave, so there are no free-text replies to read and sort. The probabilities also show how sure the model is, so you can find the filings it is unsure of and check those by hand. A chat model is the better tool when you need text pulled out of a document, such as a name, a date or a dollar amount, or an explanation rather than a choice.
+The probabilities show how sure the model is, so you can check the filings it is unsure of by hand.
 
 ## The Data
 
