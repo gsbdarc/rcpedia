@@ -281,6 +281,7 @@ set -euo pipefail
 source env.sh
 EPOCHS=${EPOCHS:-3}
 STEPS=${STEPS:-0}                                # 0: no step limit, train every epoch
+STEPS_PER_EPOCH=${STEPS_PER_EPOCH:-3297}         # optimizer steps in one epoch of this data
 if [ "$STEPS" -gt 0 ]; then RUN=${RUN:-steps$STEPS}; else RUN=${RUN:-epochs$EPOCHS}; fi
 # With no step limit, keep a checkpoint at the end of every epoch but the last (1/3,2/3 for 3 epochs)
 if [ "$STEPS" -gt 0 ]; then FRACTIONS=none
@@ -294,7 +295,7 @@ $PY -m kev.train --data "$CLASS_DATA/train.jsonl" --base Qwen/Qwen3.5-4B-Base \
   --init_from "$SCRATCH/kev-4b-full/checkpoint" --full_ft 1 --weights_dtype bf16 --dtype bf16 --checkpointing 1 \
   --device cuda --lr 2e-5 --batch 1 --accum 16 --max_state 2048 --seed 0 \
   --epochs "$EPOCHS" --max_steps "$STEPS" --out "$RUNS/$RUN" \
-  --resume 1 --save_every_minutes 60 --snapshot_fractions "$FRACTIONS"
+  --resume 1 --save_every_steps "$STEPS_PER_EPOCH" --snapshot_fractions "$FRACTIONS"
 echo "job end: $(date '+%F %T') after $((SECONDS / 60)) min"
 ```
 
@@ -305,7 +306,7 @@ echo "job end: $(date '+%F %T') after $((SECONDS / 60)) min"
 
 ## The Time Limit
 
-Jobs on the `gpu` partition stop after one day. The training job writes a resume point to `$RUNS/epochs3/resume` every hour. If it hits the limit before the third epoch ends, submit the same command again and it continues from the last resume point:
+Jobs on the `gpu` partition stop after one day. The training job writes a resume point to `$RUNS/epochs3/resume` at the end of each epoch. If it hits the limit during the third epoch, submit the same command again and it continues from the end of the second. Training done since the last resume point is lost.
 
 ```bash title="Continue a run that hit the time limit"
 sbatch slurm/01_train.slurm
