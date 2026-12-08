@@ -65,7 +65,7 @@ The filings are split by year, so every test filing is later than anything the m
 
 Most Item 5.02 filings are not about the CEO. To give the model enough CEO changes to learn from, half of the training filings are CEO changes. The test file also has more CEO changes than usual, and scoring weights its filings so the scores reflect the real mix.
 
-The training job skips the longest filings, so each epoch trains on 52,757 of the 54,426.
+The training job skips filings longer than 2,048 tokens (`--max_state 2048`), because longer inputs take more GPU memory and time on every step. That leaves 52,757 of the 54,426 filings in each epoch.
 
 Each line of the training files is one filing. `state` is the text the model reads, and each question lists its options in `criteria` and Jev's probability for each option in `target`:
 
