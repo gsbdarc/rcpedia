@@ -114,9 +114,13 @@ More epochs let the model learn more from the same data, but past some point it 
 
 ## Why One GPU
 
-`yen-gpu4` has two H200 GPUs with 141 GB of memory each, connected over PCIe with no NVLink. A full fine-tune split across two GPUs spends most of each step copying weights and gradients between them over PCIe, so the second GPU does not make the job faster. This guide trains on one.
+`yen-gpu4` has two H200 GPUs with 141 GB of memory each, connected over PCIe with no NVLink. Copying gradients between them over PCIe at every step would be too slow, so this guide trains on one GPU.
 
-To train across several GPUs or several nodes, use [Marlowe](https://docs.marlowe.stanford.edu/){target="_blank"}, which has nodes of eight H100s connected with NVLink. The [Marlowe GPU hackathon](https://gsbdarc.github.io/marlowe-hackathon/){target="_blank"} materials have Slurm scripts for this same training on 1, 8 and 16 H100s, and measure how it scales.
+To train across several GPUs or several nodes, use [Marlowe](https://docs.marlowe.stanford.edu/){target="_blank"}, which has nodes of eight H100s connected with NVLink. The [Marlowe GPU hackathon](https://gsbdarc.github.io/marlowe-hackathon/){target="_blank"} has Slurm jobs for the same full fine-tune on Marlowe:
+
+- [`03_train_1gpu.slurm`](https://github.com/gsbdarc/marlowe-hackathon/blob/main/slurm/marlowe/03_train_1gpu.slurm){target="_blank"}: one H100
+- [`04_train_8gpu.slurm`](https://github.com/gsbdarc/marlowe-hackathon/blob/main/slurm/marlowe/04_train_8gpu.slurm){target="_blank"}: all eight H100s on one node, sharded with FSDP2
+- [`05_train_2node.slurm`](https://github.com/gsbdarc/marlowe-hackathon/blob/main/slurm/marlowe/05_train_2node.slurm){target="_blank"}: 16 H100s across two nodes, with resume points
 
 ## Why 24 CPUs and 92 GB of Memory
 
