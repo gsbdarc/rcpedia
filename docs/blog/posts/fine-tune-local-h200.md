@@ -275,11 +275,11 @@ $PY $HACK/scripts/step_times.py $RUNS/epochs3
 
 <!-- TODO: fill in from the fresh runs once they finish. -->
 
-The baseline is Kev-4B as released, with no fine-tuning. Scores are agreement with Jev on the 1,000 test filings: **status, all filings** is weighted back to the whole test split, and **status, CEO changes** counts only the filings where Jev says the CEO changed, the harder case.
+The first row is the starting point: Kev-4B as released, before any of the training in this post. Kev-4B is already a LoRA fine-tune of Qwen3.5-4B-Base, and the full fine-tune here continues from it, so the rows below show what three more epochs add. Scores are agreement with Jev on the 1,000 test filings: **status, all filings** is weighted back to the whole test split, and **status, CEO changes** counts only the filings where Jev says the CEO changed, the harder case.
 
 | Run | Steps | Training time on one H200 | Status, all filings | Status, CEO changes | CEO change F1 |
 |---|---|---|---|---|---|
-| Baseline: Kev-4B as released | 0 | none | 0.883 | 0.584 | 0.839 |
+| Starting point: Kev-4B as released | 0 | none | 0.883 | 0.584 | 0.839 |
 | Epoch 1 | | | | | |
 | Epoch 2 | | | | | |
 | Epoch 3 | | | | | |
