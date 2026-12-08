@@ -280,6 +280,7 @@ mkdir -p logs
 echo "job start: $(date '+%F %T') on $(hostname): $(nvidia-smi --query-gpu=name --format=csv,noheader | paste -sd,)"
 nvidia-smi --query-gpu=timestamp,index,name,utilization.gpu,memory.used,memory.total --format=csv -l 15 \
   > "logs/gpu-$SLURM_JOB_ID.csv" &
+if [ "${WANDB:-0}" = 1 ]; then WANDB_MODE=online $PY scripts/wandb_watch.py --log "logs/train-$SLURM_JOB_ID.out" --name "$RUN" & fi
 cd "$KEV_HOME/kev"
 $PY -m kev.train --data "$CLASS_DATA/train.jsonl" --base Qwen/Qwen3.5-4B-Base \
   --init_from "$SCRATCH/kev-4b-full/checkpoint" --full_ft 1 --weights_dtype bf16 --dtype bf16 --checkpointing 1 \
@@ -318,7 +319,7 @@ source env.sh
 $PY scripts/step_times.py $RUNS/epochs3
 ```
 
-To follow the loss and GPU use as charts, use [Weights & Biases](https://wandb.ai){target="_blank"} (W&B), a website that records each training run and puts runs side by side. Kev's trainer does not report to W&B itself. It prints the loss every 10 steps to the job's log, and the Marlowe GPU hackathon's [`wandb_watch.py`](https://github.com/gsbdarc/marlowe-hackathon/blob/main/scripts/wandb_watch.py){target="_blank"} reads that log on the GPU node and sends it to W&B, which also records the node's GPUs. It needs a free W&B account, with its key set once through `$KEV_HOME/kev/.venv/bin/wandb login`. Never commit the key to a repository. This guide's `env.sh` sets `WANDB_MODE=disabled`, so remove that line before you use W&B.
+To follow the loss and GPU use as charts, submit with `WANDB=1 sbatch slurm/01_train.slurm`. The job then also starts `scripts/wandb_watch.py`, which reads the loss from the training log and sends it to [Weights & Biases](https://wandb.ai){target="_blank"} (W&B), a website that records each training run and puts runs side by side. Because the script runs on the GPU node, W&B also records the GPUs' use and memory. It needs a free W&B account, with its key set once through `$KEV_HOME/kev/.venv/bin/wandb login`. Never commit the key to a repository.
 
 ## Results
 
