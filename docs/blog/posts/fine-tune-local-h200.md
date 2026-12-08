@@ -25,7 +25,7 @@ Following this guide, you will set up:
 - a [Slurm GPU job](/_user_guide/using_gpu/#gpu-partition){target="_blank"} that trains on one H200 for up to a day at a time and continues where it stopped if it reaches the time limit,
 - a checkpoint from every epoch, scored on held-out filings, so you can see whether each extra pass over the data helped.
 
-The example uses DARC's labeled filings. To train on your own task, keep the scripts and replace the three data files with your own labeled examples in the same format.
+The example uses DARC's labeled filings. To train on your own task, keep the scripts and replace the three data files with your own labeled examples (see [Running It on Your Own Data](#running-it-on-your-own-data)).
 
 If you are new to fine-tuning, start with our earlier post, [Fine-Tuning Open Source Models](/blog/2025/11/07/fine-tuning-open-source-models/){target="_blank"}. It covers LoRA, data formats and when fine-tuning is worth it, using a cloud service for the training step. This guide runs the training on the Yens instead.
 
@@ -98,7 +98,7 @@ Each line of the training files is one filing. `state` is the text the model rea
 
 ## The Model
 
-The model is [Kev-4B](https://huggingface.co/jaredpalmer/kev-4b){target="_blank"}, an open System One model that you can run yourself. It accepts the same requests as Jev and returns answers in the same format. It has three parts:
+The model is [Kev-4B](https://huggingface.co/jaredpalmer/kev-4b){target="_blank"}, an open System One model that you can run yourself. Code written to send requests to Jev can send them to Kev unchanged. It has three parts:
 
 - a backbone, [Qwen3.5-4B-Base](https://huggingface.co/Qwen/Qwen3.5-4B-Base){target="_blank"}, with 4.2 billion weights,
 - a LoRA adapter trained on top of the backbone,
