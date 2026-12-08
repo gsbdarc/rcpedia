@@ -249,12 +249,7 @@ sbatch slurm/00_merge.slurm
 
 ## The Training Job
 
-`slurm/01_train.slurm` trains for three epochs by default. Set `STEPS` to stop after a fixed number of steps instead, for a short test run before committing a GPU for a day:
-
-```bash title="Three epochs, or a 100-step test run"
-sbatch slurm/01_train.slurm
-STEPS=100 sbatch slurm/01_train.slurm
-```
+`slurm/01_train.slurm` trains for three epochs:
 
 ```bash title="slurm/01_train.slurm"
 #!/bin/bash -l
@@ -269,31 +264,32 @@ STEPS=100 sbatch slurm/01_train.slurm
 
 set -euo pipefail
 source env.sh
-EPOCHS=${EPOCHS:-3}
-STEPS=${STEPS:-0}                                # 0: no step limit, train every epoch
-STEPS_PER_EPOCH=${STEPS_PER_EPOCH:-3297}         # optimizer steps in one epoch of this data
-if [ "$STEPS" -gt 0 ]; then RUN=${RUN:-steps$STEPS}; else RUN=${RUN:-epochs$EPOCHS}; fi
-# With no step limit, keep a checkpoint at the end of every epoch but the last (1/3,2/3 for 3 epochs)
-if [ "$STEPS" -gt 0 ]; then FRACTIONS=none
-else FRACTIONS=$(python3 -c "print(','.join(f'{i / $EPOCHS:.6f}' for i in range(1, $EPOCHS)) or 'none')"); fi
 mkdir -p logs
-echo "job start: $(date '+%F %T') on $(hostname): $(nvidia-smi --query-gpu=name --format=csv,noheader | paste -sd,)"
-nvidia-smi --query-gpu=timestamp,index,name,utilization.gpu,memory.used,memory.total --format=csv -l 15 \
-  > "logs/gpu-$SLURM_JOB_ID.csv" &
-if [ "${WANDB:-0}" = 1 ]; then WANDB_MODE=online $PY scripts/wandb_watch.py --log "logs/train-$SLURM_JOB_ID.out" --name "$RUN" & fi
-cd "$KEV_HOME/kev"
-$PY -m kev.train --data "$CLASS_DATA/train.jsonl" --base Qwen/Qwen3.5-4B-Base \
-  --init_from "$SCRATCH/kev-4b-full/checkpoint" --full_ft 1 --weights_dtype bf16 --dtype bf16 --checkpointing 1 \
-  --device cuda --lr 2e-5 --batch 1 --accum 16 --max_state 2048 --seed 0 \
-  --epochs "$EPOCHS" --max_steps "$STEPS" --out "$RUNS/$RUN" \
-  --resume 1 --save_every_steps "$STEPS_PER_EPOCH" --snapshot_fractions "$FRACTIONS"
-echo "job end: $(date '+%F %T') after $((SECONDS / 60)) min"
+if [ "${WANDB:-0}" = 1 ]; then
+  WANDB_MODE=online $PY scripts/wandb_watch.py --log logs/train-$SLURM_JOB_ID.out --name epochs3 &
+fi
+
+cd $KEV_HOME/kev
+$PY -m kev.train \
+  --data $CLASS_DATA/train.jsonl \
+  --base Qwen/Qwen3.5-4B-Base \
+  --init_from $SCRATCH/kev-4b-full/checkpoint \
+  --full_ft 1 --weights_dtype bf16 --dtype bf16 --checkpointing 1 --device cuda \
+  --lr 2e-5 --batch 1 --accum 16 --max_state 2048 \
+  --epochs 3 \
+  --out $RUNS/epochs3 \
+  --resume 1 --save_every_steps 3297 \
+  --snapshot_fractions 0.333333,0.666667
+```
+
+```bash title="Submit the training job"
+sbatch slurm/01_train.slurm
 ```
 
 - `-C GPU_MODEL:H200` sends the job to `yen-gpu4`, the only Yen node with H200s. See [Using GPUs on the Yens](/_user_guide/using_gpu/){target="_blank"} for the other GPU types and the [Slurm partition limits](/_user_guide/slurm/){target="_blank"} for the `gpu` partition.
 - `--batch 1 --accum 16` is 16 filings per optimizer step, one at a time, with the gradients added up before each update.
-- `--epochs 3` with `--max_steps 0` lets the learning rate schedule span all three epochs.
-- `--snapshot_fractions` keeps a loadable checkpoint at the end of each epoch, so each one can be scored.
+- `--save_every_steps 3297` writes a resume point at the end of each epoch (52,757 filings ÷ 16 per step).
+- `--snapshot_fractions` keeps a loadable checkpoint after the first and second epochs, so each one can be scored. The final checkpoint is always written.
 
 ## The Time Limit
 
@@ -312,7 +308,7 @@ squeue -u $USER
 tail -f logs/train-<jobid>.out
 ```
 
-The job records GPU memory and utilization every 15 seconds in `logs/gpu-<jobid>.csv`. To see the seconds per step and the projected hours per epoch, run `step_times.py` on the run folder:
+To see the seconds per step and the projected hours per epoch, run `step_times.py` on the run folder:
 
 ```bash title="Seconds per step and hours per epoch"
 source env.sh
