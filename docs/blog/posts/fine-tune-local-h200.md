@@ -122,7 +122,7 @@ To train across several GPUs or several nodes, use [Marlowe](https://docs.marlow
 
 A full fine-tune on one GPU keeps the bf16 weights on the GPU and the fp32 master weights and optimizer state in the node's main memory. A 30-step test peaked at 65 GB of host memory.
 
-The `gpu` partition allows at most 4,000 MB of memory per CPU, so asking for 92 GB means asking for 24 CPUs.
+The `gpu` partition allows at most 4 GB of memory per CPU, so asking for 92 GB means asking for 24 CPUs.
 
 ## Where Everything Lives
 
