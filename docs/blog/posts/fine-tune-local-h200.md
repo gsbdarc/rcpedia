@@ -45,11 +45,9 @@ Both models in this guide are **System One** models, a type of model defined by 
 
 Each question has a type:
 
-| Type | You give | The model returns | In this guide |
-|---|---|---|---|
-| Choice | a set of named options | a probability for each option | status, why |
-| Noul | a yes-or-no question | the probability of yes | future |
-| Score | ordered levels, lowest to highest | a probability for each level | not used |
+- **Choice** asks the model to pick one of a set of named options. Status and why are Choice questions.
+- **Noul** is a yes-or-no question, and the model gives the probability of yes. Future is a Noul question.
+- **Score** places the document on ordered levels, such as low, medium and high. This guide does not use it.
 
 For labeling research data, this is easier to work with than a chat model's replies. Every answer is one of your options, so you can save the results as a dataset with one row per filing, without reading or cleaning up free-text replies. The probabilities also show how sure the model is, so you can find the filings it is unsure of and check those by hand. A chat model is the better tool when you need text pulled out of a document, such as a name, a date or a dollar amount, or an explanation rather than a choice.
 
