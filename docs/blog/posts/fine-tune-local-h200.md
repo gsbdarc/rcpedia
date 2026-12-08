@@ -51,7 +51,7 @@ Each question has a type:
 | Noul | a yes-or-no question | the probability of yes | future |
 | Score | ordered levels, lowest to highest | a probability for each level | not used |
 
-For labeling research data, this format has two advantages over a chat model. Every answer is one of your options, so the answers go straight into a table with one column per question. The probabilities also show how sure the model is, so you can find the filings it is unsure of and check those by hand. A chat model is the better tool when you need text pulled out of a document, such as a name, a date or a dollar amount, or an explanation rather than a choice.
+For labeling research data, this is easier to work with than a chat model's replies. Every answer is one of your options, so you can save the results as a dataset with one row per filing, without reading or cleaning up free-text replies. The probabilities also show how sure the model is, so you can find the filings it is unsure of and check those by hand. A chat model is the better tool when you need text pulled out of a document, such as a name, a date or a dollar amount, or an explanation rather than a choice.
 
 ## The Data
 
