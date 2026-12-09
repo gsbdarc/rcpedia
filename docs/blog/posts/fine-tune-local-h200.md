@@ -321,14 +321,14 @@ To follow the loss and GPU use as charts, submit with `WANDB=1 sbatch slurm/01_t
 
 <!-- TODO: fill in from the fresh runs once they finish. -->
 
-The first row is the starting point: Kev-4B as released, before any of the training in this guide. The rows below show what three epochs of full fine-tuning add. Scores are agreement with Jev on the status question for the 1,000 test filings. **Status, all filings** is weighted back to the whole 2022 to 2026 split. **Status, CEO changes** counts only the filings where Jev says the CEO changed, which are harder to label.
+The first row is the starting point: Kev-4B as released, before any of the training in this guide. The score is agreement with Jev on the status question, for the test filings where Jev says the CEO changed. These are the hard cases: most filings are not a CEO change, and a model can get those right without learning much.
 
-| Run | Steps | Training time on one H200 | Status, all filings | Status, CEO changes | CEO change F1 |
-|---|---|---|---|---|---|
-| Starting point: Kev-4B as released | 0 | none | 0.884 | 0.589 | 0.843 |
-| Epoch 1 | 3,298 | about 5.4 hours | 0.968 | 0.799 | 0.952 |
-| Epoch 2 | 6,597 | about 10.9 hours | 0.972 | 0.869 | 0.978 |
-| Epoch 3 | | | | | |
+| Run | Steps | Training time on one H200 | Status agreement on CEO changes |
+|---|---|---|---|
+| Starting point: Kev-4B as released | 0 | none | 0.589 |
+| Epoch 1 | 3,298 | about 5.4 hours | 0.799 |
+| Epoch 2 | 6,597 | about 10.9 hours | 0.869 |
+| Epoch 3 | | | |
 
 `slurm/02_score.slurm` serves a model on one GPU, answers the filings with it, and scores the answers against Jev's. The end-of-epoch snapshots are in `$RUNS/epochs3-snapshots`:
 
