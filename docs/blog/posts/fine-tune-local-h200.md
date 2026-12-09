@@ -278,7 +278,7 @@ $PY -m kev.train \
   --lr 2e-5 --batch 1 --accum 16 --max_state 2048 \
   --epochs 3 \
   --out $RUNS/epochs3 \
-  --resume 1 --save_every_steps 3297 \
+  --resume 1 --save_every_steps 3298 \
   --snapshot_fractions 0.333333,0.666667
 ```
 
@@ -288,7 +288,7 @@ sbatch slurm/01_train.slurm
 
 - `-C GPU_MODEL:H200` sends the job to `yen-gpu4`, the only Yen node with H200s. See [Using GPUs on the Yens](/_user_guide/using_gpu/){target="_blank"} for the other GPU types and the [Slurm partition limits](/_user_guide/slurm/){target="_blank"} for the `gpu` partition.
 - `--batch 1 --accum 16` is 16 filings per optimizer step, one at a time, with the gradients added up before each update.
-- `--save_every_steps 3297` writes a resume point at the end of each epoch (52,757 filings ÷ 16 per step).
+- `--save_every_steps 3298` writes a resume point at the end of each epoch (3,298 steps).
 - `--snapshot_fractions` keeps a loadable checkpoint after the first and second epochs, so each one can be scored. The final checkpoint is always written.
 
 ## The Time Limit
