@@ -326,8 +326,8 @@ The first row is the starting point: Kev-4B as released, before any of the train
 | Run | Steps | Training time on one H200 | Status, all filings | Status, CEO changes | CEO change F1 |
 |---|---|---|---|---|---|
 | Starting point: Kev-4B as released | 0 | none | 0.884 | 0.589 | 0.843 |
-| Epoch 1 | | | | | |
-| Epoch 2 | | | | | |
+| Epoch 1 | 3,298 | about 5.4 hours | 0.968 | 0.799 | 0.952 |
+| Epoch 2 | 6,597 | about 10.9 hours | 0.972 | 0.869 | 0.978 |
 | Epoch 3 | | | | | |
 
 `slurm/02_score.slurm` serves a model on one GPU, answers the filings with it, and scores the answers against Jev's. The end-of-epoch snapshots are in `$RUNS/epochs3-snapshots`:
