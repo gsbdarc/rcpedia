@@ -22,7 +22,7 @@ Everything runs on Stanford systems. The model weights are downloaded once to [s
 Following this guide, you will set up:
 
 - a [Python environment](/_user_guide/python_envs/){target="_blank"} for training, built in your project space, with the models and caches on scratch so they do not fill your home directory,
-- a [Slurm GPU job](/_user_guide/using_gpu/#gpu-partition){target="_blank"} that trains on one H200 for up to a day at a time and continues where it stopped if it reaches the time limit,
+- a [Slurm GPU job](/_user_guide/using_gpu/#gpu-partition){target="_blank"} that trains for three epochs on one H200 in about 16 hours,
 - a checkpoint from every epoch, scored on held-out filings, so you can see whether each extra pass over the data helped.
 
 We prepared the labeled data for this example. To train on your own task, keep the scripts and replace the three data files with your own labeled examples (see [Running It on Your Own Data](#running-it-on-your-own-data)).
@@ -106,7 +106,7 @@ This guide does a **full fine-tune** starting from Kev-4B: every weight in the m
 
 ## Steps and Epochs
 
-An **optimizer step** is one update to the model's weights. Each step here trains on 16 filings, so one **epoch**, a pass over every training filing once, is 52,757 ÷ 16 ≈ 3,300 steps, and three epochs are about 9,900 steps.
+An **optimizer step** is one update to the model's weights. Each step here trains on 16 filings, so one **epoch**, a pass over every training filing once, is 52,757 ÷ 16 ≈ 3,300 steps, and three epochs are about 9,900 steps. One H200 trains about 2.7 filings a second, so a step takes about 6 seconds, an epoch about 5.5 hours, and three epochs about 16 hours.
 
 More epochs let the model learn more from the same data, but past some point it starts to memorize the training filings and does worse on new ones. The training job keeps a checkpoint at the end of each epoch, and scoring each one on the validation filings shows where that point is.
 
@@ -293,7 +293,7 @@ sbatch slurm/01_train.slurm
 
 ## The Time Limit
 
-Jobs on the `gpu` partition stop after one day. The training job writes a resume point to `$RUNS/epochs3/resume` at the end of each epoch. If it hits the limit during the third epoch, submit the same command again and it continues from the end of the second. Training done since the last resume point is lost.
+Jobs on the `gpu` partition stop after one day. Three epochs of this data fit in that, but more data or more epochs may not. The training job writes a resume point to `$RUNS/epochs3/resume` at the end of each epoch. If a run hits the limit, submit the same command again and it continues from the last resume point. Training done since that point is lost.
 
 ```bash title="Continue a run that hit the time limit"
 sbatch slurm/01_train.slurm
@@ -325,7 +325,7 @@ The first row is the starting point: Kev-4B as released, before any of the train
 
 | Run | Steps | Training time on one H200 | Status, all filings | Status, CEO changes | CEO change F1 |
 |---|---|---|---|---|---|
-| Starting point: Kev-4B as released | 0 | none | 0.883 | 0.584 | 0.839 |
+| Starting point: Kev-4B as released | 0 | none | 0.884 | 0.589 | 0.843 |
 | Epoch 1 | | | | | |
 | Epoch 2 | | | | | |
 | Epoch 3 | | | | | |
@@ -334,9 +334,9 @@ The first row is the starting point: Kev-4B as released, before any of the train
 
 ```bash title="Score Kev-4B as released, the final checkpoint, and each epoch"
 sbatch slurm/02_score.slurm jaredpalmer/kev-4b@v1.0 released
-sbatch slurm/02_score.slurm $RUNS/epochs3 epochs3
+sbatch slurm/02_score.slurm $RUNS/epochs3/checkpoint epochs3
 ls $RUNS/epochs3-snapshots
-sbatch slurm/02_score.slurm $RUNS/epochs3-snapshots/step-<N> epoch1
+sbatch slurm/02_score.slurm $RUNS/epochs3-snapshots/step-<N>/checkpoint epoch1
 ```
 
 Add `valid` as a third argument to score on the 2,000 validation filings instead.
