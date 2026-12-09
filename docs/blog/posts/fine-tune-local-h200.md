@@ -112,7 +112,7 @@ More epochs let the model learn more from the same data, but past some point it 
 
 ## Why 24 CPUs and 92 GB of Memory
 
-A full fine-tune on one GPU keeps the bf16 weights on the GPU and the fp32 master weights and optimizer state in the node's main memory. A 30-step test peaked at 65 GB of host memory.
+A full fine-tune on one GPU keeps the bf16 weights on the GPU and the fp32 master weights and optimizer state in the node's main memory. The three-epoch run peaked at 70 GB of host memory and 19.5 GB of GPU memory.
 
 The `gpu` partition allows at most 4 GB of memory per CPU, so asking for 92 GB means asking for 24 CPUs.
 
@@ -319,8 +319,6 @@ To follow the loss and GPU use as charts, submit with `WANDB=1 sbatch slurm/01_t
 
 ## Results
 
-<!-- TODO: fill in from the fresh runs once they finish. -->
-
 The first row is the starting point: Kev-4B as released, before any of the training in this guide. The score is agreement with Jev on the status question, for the test filings where Jev says the CEO changed. These are the hard cases: most filings are not a CEO change, and a model can get those right without learning much.
 
 | Run | Steps | Training time on one H200 | Status agreement on CEO changes |
@@ -328,13 +326,15 @@ The first row is the starting point: Kev-4B as released, before any of the train
 | Starting point: Kev-4B as released | 0 | none | 0.589 |
 | Epoch 1 | 3,298 | about 5.4 hours | 0.799 |
 | Epoch 2 | 6,597 | about 10.9 hours | 0.869 |
-| Epoch 3 | | | |
+| Epoch 3 | 9,894 | about 16.3 hours | 0.854 |
+
+Epoch 3 scores a little below epoch 2 on these filings. To decide which checkpoint to keep, score both on the validation filings, as below.
 
 `slurm/02_score.slurm` serves a model on one GPU, answers the filings with it, and scores the answers against Jev's. The end-of-epoch snapshots are in `$RUNS/epochs3-snapshots`:
 
 ```bash title="Score Kev-4B as released, the final checkpoint, and each epoch"
 sbatch slurm/02_score.slurm jaredpalmer/kev-4b@v1.0 released
-sbatch slurm/02_score.slurm $RUNS/epochs3/checkpoint epochs3
+sbatch slurm/02_score.slurm $RUNS/epochs3 epochs3
 ls $RUNS/epochs3-snapshots
 sbatch slurm/02_score.slurm $RUNS/epochs3-snapshots/step-<N>/checkpoint epoch1
 ```
