@@ -124,7 +124,7 @@ Everything for this post is in one repository, [gsbdarc/local-finetune](https://
 
 Scratch is not backed up and is cleaned regularly. See [Storage on the Yens](/_user_guide/storage/){target="_blank"} for the limits on each.
 
-Python environments cannot be moved once built: the environment's scripts record the path they were built at. Build it where it will stay, in project space.
+[Python environments](/_user_guide/python_envs/){target="_blank"} cannot be moved once built: the environment's scripts record the path they were built at. Build it where it will stay, in project space.
 
 ## Set the Paths
 
