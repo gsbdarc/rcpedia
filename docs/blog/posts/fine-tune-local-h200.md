@@ -60,8 +60,6 @@ The filings are split by year, so every test filing is later than anything the m
 
 Most Item 5.02 filings are not about the CEO. To give the model enough CEO changes to learn from, half of the training filings are CEO changes. The test file also has more CEO changes than usual, and scoring weights its filings so the scores reflect the real mix.
 
-Most filings are short: the median is 385 tokens, and the longest is 10,815. Kev's trainer drops any filing longer than its default limit of 384 tokens, so the training job raises the limit to 11,008 tokens (`--max_state 11008`) and every filing trains.
-
 Each line of the training files is one filing. `state` is the text the model reads, and each question lists its options in `criteria` and Jev's probability for each option in `target`:
 
 ```{ .json .no-copy title="One training record, shortened" }
@@ -282,6 +280,7 @@ sbatch slurm/01_train.slurm
 ```
 
 - `-C GPU_MODEL:H200` sends the job to `yen-gpu4`, the only Yen node with H200s. The job uses one of its two GPUs: they are not connected by NVLink, and copying gradients between them over PCIe at every step would be too slow. One H200 has 141 GB of GPU memory, which is enough for this model. See [Using GPUs on the Yens](/_user_guide/using_gpu/){target="_blank"} for the other GPU types and the [Slurm partition limits](/_user_guide/slurm/){target="_blank"} for the `gpu` partition.
+- `--max_state 11008` is the longest filing, in tokens, that the trainer keeps. Kev's default is 384 tokens, which would drop about half the filings. The longest training filing is 10,815 tokens, so 11,008 keeps all of them.
 - `--batch 1 --accum 16` is 16 filings per optimizer step, one at a time, with the gradients added up before each update.
 - `--save_every_steps 3402` writes a resume point at the end of each epoch (3,402 steps).
 - `--snapshot_fractions` keeps a loadable checkpoint after the first and second epochs, so each one can be scored. The final checkpoint is always written.
