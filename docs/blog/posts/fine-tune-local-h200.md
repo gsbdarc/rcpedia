@@ -17,6 +17,9 @@ Everything runs on Stanford systems. The model weights are downloaded once to [s
 
 <!-- more -->
 
+!!! warning "Check your data license"
+    Many data licenses restrict machine learning use on their own terms. Review your data agreement before training a model on licensed data, and contact the [DAG team at the Research Hub](https://gsbresearchhub.stanford.edu/support-units/data-acquisition-and-governance){target="_blank"} with licensing questions.
+
 Following this guide, you will set up:
 
 - a [Python environment](/_user_guide/python_envs/){target="_blank"} for training, built in your project space, with the models and caches on scratch so they do not fill your home directory,
@@ -345,9 +348,6 @@ Add `valid` as a third argument to score on the 2,000 validation filings instead
 ## Running It on Your Own Data
 
 To fine-tune on your own task, put your own `train.jsonl`, `valid.jsonl` and `test1000.jsonl` in `$PROJECT/data`, one filing or document per line in the [record format above](#the-data). Each question needs its options in `criteria`, your answer in `label`, and a probability for each option in `target`. A hand label puts 1.0 on one option and 0.0 on the rest, as in the status question above.
-
-!!! warning "Check your data license"
-    Many data licenses restrict machine learning use on their own terms. Review your data agreement before training a model on licensed data, and contact the [DAG team at the Research Hub](https://gsbresearchhub.stanford.edu/support-units/data-acquisition-and-governance){target="_blank"} with licensing questions.
 
 ## More GPUs on Marlowe
 
