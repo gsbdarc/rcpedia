@@ -328,7 +328,7 @@ The first row is the starting point: Kev-4B as released, before any of the train
 | Epoch 2 | 6,597 | about 10.9 hours | 0.869 |
 | Epoch 3 | 9,894 | about 16.3 hours | 0.854 |
 
-Epoch 3 scores a little below epoch 2 on these filings. To decide which checkpoint to keep, score both on the validation filings, as below.
+Epoch 3 scores a little below epoch 2 on the test filings, but a little above it on the 2,000 validation filings (0.892 against 0.884). The validation scores decide, so epoch 3 is the checkpoint to keep, and 0.854 is its score to report.
 
 `slurm/02_score.slurm` serves a model on one GPU, answers the filings with it, and scores the answers against Jev's. The end-of-epoch snapshots are in `$RUNS/epochs3-snapshots`:
 
