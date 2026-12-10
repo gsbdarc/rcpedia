@@ -20,12 +20,6 @@ Everything runs on Stanford systems. The model weights are downloaded once to [s
 !!! warning "Check your data license"
     Many data licenses restrict machine learning use on their own terms. Review your data agreement before training a model on [licensed data](/_policies/security/#licensed-data){target="_blank"}, and contact the [DAG team at the Research Hub](https://gsbresearchhub.stanford.edu/support-units/data-acquisition-and-governance){target="_blank"} with licensing questions.
 
-Following this guide, you will set up:
-
-- a [Python environment](/_user_guide/python_envs/){target="_blank"} for training, built in your project space, with the models and caches on scratch so they do not fill your home directory,
-- a [Slurm GPU job](/_user_guide/using_gpu/#gpu-partition){target="_blank"} that trains for three epochs on one H200 in about 16 hours,
-- a checkpoint from every epoch, scored on held-out filings, so you can see whether each extra pass over the data helped.
-
 We prepared the labeled data for this example. To train on your own task, keep the scripts and replace the three data files with your own labeled examples (see [Running It on Your Own Data](#running-it-on-your-own-data)).
 
 If you are new to fine-tuning, start with our earlier post, [Fine-Tuning Open Source Models](/blog/2025/11/07/fine-tuning-open-source-models/){target="_blank"}. It covers LoRA, data formats and when fine-tuning is worth it, using a cloud service for the training step. This guide runs the training on the Yens instead.
