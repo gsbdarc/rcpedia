@@ -179,7 +179,7 @@ Every job in the repository sources `env.sh` first.
 
 ## Setup
 
-`setup.sh` runs steps 1 to 3 below in order and skips what is already there. They are listed here so you can see what it does or run them one at a time. Source `env.sh` first in the same terminal.
+`setup.sh` runs steps 1 to 3 below in order and skips what is already there. They are listed here so you can see what it does. Source `env.sh` first in the same terminal.
 
 ```bash title="Steps 1 to 3 at once"
 bash setup.sh
