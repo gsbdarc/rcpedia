@@ -11,9 +11,7 @@ description: "Run a full fine-tune of a 4-billion-parameter open model for sever
 
 # Fine-Tuning a Local Model on One Yen H200
 
-This guide fine-tunes Kev-4B, a 4-billion-parameter open model, on one H200 GPU on the Yens. The example task is reading SEC 8-K filings about executive changes and deciding what happened to the company's CEO: whether the CEO left, why, and whether the change was announced in advance. The model trains for three full passes over 54,000 filings labeled by a much larger hosted model. Once trained, you can run it on the Yens to label new filings.
-
-Training runs on one of the two H200 GPUs on `yen-gpu4`. The two GPUs are not connected by NVLink, and copying gradients between them over PCIe at every step would be too slow, so the job uses one. A single H200 has 141 GB of GPU memory, which is enough for this model. To train on more GPUs, see [More GPUs on Marlowe](#more-gpus-on-marlowe).
+This guide fine-tunes Kev-4B, a 4-billion-parameter open model, on one H200 GPU on the Yens. The example task is reading SEC 8-K filings about executive changes and deciding what happened to the company's CEO: whether the CEO left, why, and whether the change was announced in advance. The model trains for three full passes over 54,000 filings labeled by a much larger hosted model.
 
 Everything runs on Stanford systems. The model weights are downloaded once to [scratch](/_user_guide/storage/#per-user-scratch){target="_blank"}, the training data stays in your project directory, and no filing is sent to an outside service, so the same setup works for data whose license or data use agreement keeps it at Stanford.
 
@@ -286,7 +284,7 @@ $PY -m kev.train \
 sbatch slurm/01_train.slurm
 ```
 
-- `-C GPU_MODEL:H200` sends the job to `yen-gpu4`, the only Yen node with H200s. See [Using GPUs on the Yens](/_user_guide/using_gpu/){target="_blank"} for the other GPU types and the [Slurm partition limits](/_user_guide/slurm/){target="_blank"} for the `gpu` partition.
+- `-C GPU_MODEL:H200` sends the job to `yen-gpu4`, the only Yen node with H200s. The job uses one of its two GPUs: they are not connected by NVLink, and copying gradients between them over PCIe at every step would be too slow. One H200 has 141 GB of GPU memory, which is enough for this model. See [Using GPUs on the Yens](/_user_guide/using_gpu/){target="_blank"} for the other GPU types and the [Slurm partition limits](/_user_guide/slurm/){target="_blank"} for the `gpu` partition.
 - `--batch 1 --accum 16` is 16 filings per optimizer step, one at a time, with the gradients added up before each update.
 - `--save_every_steps 3298` writes a resume point at the end of each epoch (3,298 steps).
 - `--snapshot_fractions` keeps a loadable checkpoint after the first and second epochs, so each one can be scored. The final checkpoint is always written.
