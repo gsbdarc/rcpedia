@@ -18,7 +18,7 @@ Everything runs on Stanford systems. The model weights are downloaded once to [s
 <!-- more -->
 
 !!! warning "Check your data license"
-    Many data licenses restrict machine learning use on their own terms. Review your data agreement before training a model on licensed data, and contact the [DAG team at the Research Hub](https://gsbresearchhub.stanford.edu/support-units/data-acquisition-and-governance){target="_blank"} with licensing questions.
+    Many data licenses restrict machine learning use on their own terms. Review your data agreement before training a model on [licensed data](/_policies/security/#licensed-data){target="_blank"}, and contact the [DAG team at the Research Hub](https://gsbresearchhub.stanford.edu/support-units/data-acquisition-and-governance){target="_blank"} with licensing questions.
 
 Following this guide, you will set up:
 
