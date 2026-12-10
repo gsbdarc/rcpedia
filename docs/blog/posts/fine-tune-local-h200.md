@@ -60,7 +60,7 @@ The filings are split by year, so every test filing is later than anything the m
 
 Most Item 5.02 filings are not about the CEO. To give the model enough CEO changes to learn from, half of the training filings are CEO changes. The test file also has more CEO changes than usual, and scoring weights its filings so the scores reflect the real mix.
 
-The training job skips filings longer than 2,048 tokens (`--max_state 2048`), because longer inputs take more GPU memory and time on every step. That leaves 52,757 of the 54,426 filings in each epoch.
+Most filings are short: the median is 385 tokens, and the longest is 10,815. Kev's trainer drops any filing longer than its default limit of 384 tokens, so the training job raises the limit to 11,008 tokens (`--max_state 11008`) and every filing trains.
 
 Each line of the training files is one filing. `state` is the text the model reads, and each question lists its options in `criteria` and Jev's probability for each option in `target`:
 
@@ -101,7 +101,7 @@ This guide does a **full fine-tune** starting from Kev-4B: every weight in the m
 
 ## Steps and Epochs
 
-An **optimizer step** is one update to the model's weights. Each step here trains on 16 filings, so one **epoch**, a pass over every training filing once, is 52,757 ÷ 16 ≈ 3,300 steps, and three epochs are about 9,900 steps. One H200 trains about 2.7 filings a second, so a step takes about 6 seconds, an epoch about 5.5 hours, and three epochs about 16 hours.
+An **optimizer step** is one update to the model's weights. Each step here trains on 16 filings, so one **epoch**, a pass over every training filing once, is 54,426 ÷ 16 ≈ 3,400 steps, and three epochs are about 10,200 steps. One H200 trains about 2.7 filings a second, so a step takes about 6 seconds, an epoch about 5.5 hours, and three epochs about 16 hours.
 
 More epochs let the model learn more from the same data, but past some point it starts to memorize the training filings and does worse on new ones. The training job keeps a checkpoint at the end of each epoch, and scoring each one on the validation filings shows where that point is.
 
@@ -270,10 +270,10 @@ $PY -m kev.train \
   --base Qwen/Qwen3.5-4B-Base \
   --init_from $SCRATCH/kev-4b-full/checkpoint \
   --full_ft 1 --weights_dtype bf16 --dtype bf16 --checkpointing 1 --device cuda \
-  --lr 2e-5 --batch 1 --accum 16 --max_state 2048 \
+  --lr 2e-5 --batch 1 --accum 16 --max_state 11008 \
   --epochs 3 \
   --out $RUNS/epochs3 \
-  --resume 1 --save_every_steps 3298 \
+  --resume 1 --save_every_steps 3402 \
   --snapshot_fractions 0.333333,0.666667
 ```
 
@@ -283,7 +283,7 @@ sbatch slurm/01_train.slurm
 
 - `-C GPU_MODEL:H200` sends the job to `yen-gpu4`, the only Yen node with H200s. The job uses one of its two GPUs: they are not connected by NVLink, and copying gradients between them over PCIe at every step would be too slow. One H200 has 141 GB of GPU memory, which is enough for this model. See [Using GPUs on the Yens](/_user_guide/using_gpu/){target="_blank"} for the other GPU types and the [Slurm partition limits](/_user_guide/slurm/){target="_blank"} for the `gpu` partition.
 - `--batch 1 --accum 16` is 16 filings per optimizer step, one at a time, with the gradients added up before each update.
-- `--save_every_steps 3298` writes a resume point at the end of each epoch (3,298 steps).
+- `--save_every_steps 3402` writes a resume point at the end of each epoch (3,402 steps).
 - `--snapshot_fractions` keeps a loadable checkpoint after the first and second epochs, so each one can be scored. The final checkpoint is always written.
 
 ## The Time Limit
