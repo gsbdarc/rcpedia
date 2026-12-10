@@ -175,7 +175,7 @@ mkdir -p "$KEV_HOME" "$CLASS_DATA" "$RESULTS" "$HF_HOME" "$HF_HUB_CACHE" "$RUNS"
 - `HF_HUB_OFFLINE=1` stops jobs from contacting Hugging Face, so a training run never pauses to download a model. The download step below turns it off for that one command.
 - The Triton, TorchInductor and CUDA caches hold compiled GPU kernels. They default to your home directory and can grow to several GB.
 
-Every job in the repository sources `env.sh` first. If you set `PROJECT` in your shell when you submit, Slurm passes it on to the job.
+Every job in the repository sources `env.sh` first.
 
 ## Setup
 
