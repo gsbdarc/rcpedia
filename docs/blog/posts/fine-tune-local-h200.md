@@ -99,13 +99,13 @@ This guide does a **full fine-tune** starting from Kev-4B: every weight in the m
 
 ## Steps and Epochs
 
-An **optimizer step** is one update to the model's weights. Each step here trains on 16 filings, so one **epoch**, a pass over every training filing once, is 54,426 ÷ 16 ≈ 3,400 steps, and three epochs are about 10,200 steps. One H200 trains about 2.7 filings a second, so a step takes about 6 seconds, an epoch about 5.5 hours, and three epochs about 16 hours.
+An **optimizer step** is one update to the model's weights. Each step here trains on 16 filings, so one **epoch**, a pass over every training filing once, is 54,426 ÷ 16 ≈ 3,400 steps, and three epochs are about 10,200 steps. One H200 trains about 2.7 filings a second, so a step takes about 6 seconds, an epoch about 5.5 hours, and three epochs about 17 hours.
 
 More epochs let the model learn more from the same data, but past some point it starts to memorize the training filings and does worse on new ones. The training job keeps a checkpoint at the end of each epoch, and scoring each one on the validation filings shows where that point is.
 
 ## Why 24 CPUs and 92 GB of Memory
 
-A full fine-tune on one GPU keeps the bf16 weights on the GPU and the fp32 master weights and optimizer state in the node's main memory. The three-epoch run peaked at 70 GB of host memory and 19.5 GB of GPU memory.
+A full fine-tune on one GPU keeps the bf16 weights on the GPU and the fp32 master weights and optimizer state in the node's main memory. The three-epoch run peaked at 70 GB of host memory and 22 GB of GPU memory.
 
 The `gpu` partition allows at most 4 GB of memory per CPU, so asking for 92 GB means asking for 24 CPUs.
 
@@ -318,11 +318,11 @@ The first row is the starting point: Kev-4B as released, before any of the train
 | Run | Steps | Training time on one H200 | Status agreement on CEO changes |
 |---|---|---|---|
 | Starting point: Kev-4B as released | 0 | none | 0.589 |
-| Epoch 1 | 3,298 | about 5.4 hours | 0.799 |
-| Epoch 2 | 6,597 | about 10.9 hours | 0.869 |
-| Epoch 3 | 9,894 | about 16.3 hours | 0.854 |
+| Epoch 1 | 3,402 | about 5.5 hours | 0.841 |
+| Epoch 2 | 6,805 | about 11 hours | 0.850 |
+| Epoch 3 | 10,206 | about 16.8 hours | 0.871 |
 
-Epoch 3 scores a little below epoch 2 on the test filings, but a little above it on the 2,000 validation filings (0.892 against 0.884). The validation scores decide, so epoch 3 is the checkpoint to keep, and 0.854 is its score to report.
+Most of the gain comes in the first epoch. To choose a checkpoint, score the candidates on the 2,000 validation filings: there epoch 3 also beats epoch 2 (0.889 against 0.866), so epoch 3 is the checkpoint to keep, and 0.871 is its score to report.
 
 `slurm/02_score.slurm` serves a model on one GPU, answers the filings with it, and scores the answers against Jev's. The end-of-epoch snapshots are in `$RUNS/epochs3-snapshots`:
 
