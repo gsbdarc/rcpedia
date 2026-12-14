@@ -1,6 +1,7 @@
 {
-    "type": "",
-    "message": "",
+    "type": "WARNING",
+    "message": "☃️ <b>Winter Closure</b> ☃️ 5 p.m. Friday, Dec. 18, 2026 – Sunday, Jan. 3, 2027. The Yens remain operational. DARC support unavailable. Support resumes 8 a.m. Monday, Jan. 4, 2027. For major outages, <a href=\"mailto:srcc-support@stanford.edu\" target=\"_blank\">contact Stanford Research Computing</a>.",
+    "expires": "2027-01-04T08:00:00-08:00",
     "examples": [
         {
             "type": "ERROR",
