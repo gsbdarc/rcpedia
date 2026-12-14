@@ -1,6 +1,7 @@
 {
-    "type": "",
-    "message": "",
+    "type": "WARNING",
+    "message": "☃️ <b>Winter Closure</b> ☃️ Dec. 21, 2026 – Jan. 1, 2027. DARC support unavailable during this period; we're back Monday, Jan. 4, 2027. The Yens remain accessible. For major outages, contact <a href=\"mailto:srcc-support@stanford.edu\" target=\"_blank\">srcc-support@stanford.edu</a>.",
+    "expires": "2027-01-04T00:00:00-08:00",
     "examples": [
         {
             "type": "ERROR",
