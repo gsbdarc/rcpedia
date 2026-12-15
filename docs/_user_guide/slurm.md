@@ -30,7 +30,7 @@ The downside of this system is that resources can be eaten up rather quickly by 
     <div class="col col-md-2"></div>
   </div>
 
-The `yen-slurm` cluster has 15 nodes (including 4 GPU nodes) with a total of 3,456 available CPU cores, 16.1 TB of memory, and 14 NVIDIA GPU's.
+The `yen-slurm` cluster has 15 nodes (including 4 GPU nodes) with a total of 3,456 available CPU cores, 16 TB of memory, and 14 NVIDIA GPU's.
 
 ## What Is A Scheduler?
 
