@@ -84,11 +84,11 @@ The filings are split by year, so every test filing is later than anything the m
 
 | File | Filings | CEO changes (Q1) | Filing years | Used for |
 |---|---|---|---|---|
-| `train.jsonl` | 54,426 | 27,154 | 2004 to 2018 | training |
-| `valid.jsonl` | 2,000 | 1,016 | 2019 to 2021 | choosing settings, such as how many epochs |
-| `test1000.jsonl` | 1,000 | 698 | 2022 to 2026 | reporting the final score |
+| `train.jsonl` | 54,426 | 27,213 | 2004 to 2018 | training |
+| `valid.jsonl` | 2,000 | 1,019 | 2019 to 2021 | choosing settings, such as how many epochs |
+| `test1000.jsonl` | 1,000 | 700 | 2022 to 2026 | reporting the final score |
 
-The CEO changes (Q1) column counts the filings where Jev's most likely answer to Q1 (status) is one of the seven options in which the CEO leaves or steps away from the role. Among all Item 5.02 filings, CEO changes are rare: about 13% of them. We balanced the classes for Q1 (status), so about half the training and validation filings are CEO changes, as the table shows. The test file has more, about 70%, so that the rarer kinds of CEO change have enough filings to score. Training uses every training filing and all three questions.
+The CEO changes (Q1) column counts the filings where Jev's answer to Q1 (status) is one of the seven options in which the CEO leaves or steps away from the role. Among all Item 5.02 filings, CEO changes are rare: about 13% of them. We balanced the classes for Q1 (status), so half the training filings and about half the validation filings are CEO changes, as the table shows. The test file has more, about 70%, so that the rarer kinds of CEO change have enough filings to score. Training uses every training filing and all three questions.
 
 The scores in [Results](#results) are **Q1 (status) agreement on CEO changes**:
 
@@ -312,6 +312,20 @@ This is the training loss of our run, the same numbers the script sends to W&B. 
 Each score is Q1 (status) agreement on CEO changes, described under [The Data](#the-data). The first point is the starting point: Kev-4B as released, before any of the training in this guide.
 
 ![Q1 (status) agreement on CEO changes: 0.589 for Kev-4B as released, 0.841 after epoch 1, 0.850 after epoch 2 and 0.871 after epoch 3](/assets/images/fine-tune-local-agreement.png)
+
+Agreement on each kind of CEO change, before training and after epoch 3:
+
+| Jev's answer to Q1 | Test filings | Kev-4B as released | After epoch 3 |
+|---|---|---|---|
+| Leaves the company entirely | 206 | 0.204 | 0.917 |
+| Becomes non-executive chair | 48 | 0.583 | 0.833 |
+| Temporary leave | 40 | 0.700 | 0.775 |
+| Other role at the company | 142 | 0.718 | 0.852 |
+| Becomes executive chair | 86 | 0.756 | 0.930 |
+| Director only | 79 | 0.797 | 0.797 |
+| Interim CEO steps aside | 99 | 0.848 | 0.869 |
+
+The released model was weakest when the CEO leaves the company entirely: it agreed with Jev on only 1 in 5 of those filings, and training raised that to more than 9 in 10. After training, the hardest kinds are a temporary leave and a CEO who stays on only as a director. These are also among the smaller groups in the test file, so their scores move more from filing to filing.
 
 Most of the gain comes in the first epoch. To choose a checkpoint, score the candidates on the 2,000 validation filings: there epoch 3 also beats epoch 2 (0.889 against 0.866), so epoch 3 is the checkpoint to keep, and 0.871 is its score to report.
 
