@@ -348,7 +348,7 @@ Add `valid` as a third argument to score on the 2,000 validation filings instead
 
 To fine-tune on your own task, put your own `train.jsonl`, `valid.jsonl` and `test1000.jsonl` in `$PROJECT/data`, one filing or document per line in the [record format above](#the-data). Each question needs its options in `criteria`, your answer in `label`, and a probability for each option in `target`. A hand label puts 1.0 on one option and 0.0 on the rest.
 
-## More GPUs on Marlowe
+## Scaling
 
 To train across several GPUs or several nodes, use [Marlowe](https://docs.marlowe.stanford.edu/){target="_blank"}, which has nodes of eight H100s connected with NVLink. The [Marlowe GPU hackathon](https://gsbdarc.github.io/marlowe-hackathon/){target="_blank"} has Slurm jobs for the same full fine-tune on Marlowe:
 
