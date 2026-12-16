@@ -52,7 +52,7 @@ Each question has a type:
 
 For the Xponential filing, the state is its Item 5.02 text:
 
-!!! quote "The state"
+!!! quote state "The state"
     Xponential Fitness, Inc.  
     Form 8-K filed 2025-05-15, Item 5.02
 

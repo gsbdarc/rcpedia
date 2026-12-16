@@ -327,3 +327,8 @@ a.toclink {
   }
 }
 
+
+/* Example state box in the fine-tuning blog post: body-size text instead of the smaller admonition size */
+.md-typeset .admonition.state {
+  font-size: 0.8rem;
+}
