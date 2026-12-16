@@ -305,7 +305,7 @@ This is the training loss of our run, the same numbers the script sends to W&B. 
 
 ### Results
 
-The score is **status agreement on CEO changes**:
+The score is **Q1 (status) agreement on CEO changes**:
 
 - **Which question:** only Q1 (status). Q2 (why) and Q3 (future) are not part of this score.
 - **Which filings:** the 698 of the 1,000 test filings where Jev's answer to Q1 is a CEO change. The other filings are easier: most filings are not a CEO change, and a model can get those right without learning much.
@@ -313,7 +313,7 @@ The score is **status agreement on CEO changes**:
 
 The first row is the starting point: Kev-4B as released, before any of the training in this guide.
 
-| Run | Steps | Training time on one H200 | Status agreement on CEO changes |
+| Run | Steps | Training time on one H200 | Q1 (status) agreement on CEO changes |
 |---|---|---|---|
 | Starting point: Kev-4B as released | 0 | none | 0.589 |
 | Epoch 1 | 3,402 | about 5.5 hours | 0.841 |
@@ -326,11 +326,11 @@ On the [Xponential filing](#the-task) from the start of this guide, the answers 
 
 | Question | Jev | Kev-4B before training | Kev-4B after training |
 |---|---|---|---|
-| What happens to the CEO? | Leaves the company (94%) | Not a CEO change (30%) | Leaves the company (63%) |
-| Why? | Illness (82%) | Illness (59%) | Illness (85%) |
-| Announced in advance? | Yes (76%) | Yes (66%) | Yes (79%) |
+| Q1. Status | Leaves the company (94%) | Not a CEO change (30%) | Leaves the company (63%) |
+| Q2. Why | Illness (82%) | Illness (59%) | Illness (85%) |
+| Q3. Future | Yes (76%) | Yes (66%) | Yes (79%) |
 
-Before training, Kev's most likely status answer is wrong, and it gives that answer only 30%, with the rest spread over the other options. After training, Kev gives the same answers as Jev on all three questions.
+Before training, Kev's most likely Q1 answer is wrong, and it gives that answer only 30%, with the rest spread over the other options. After training, Kev gives the same answers as Jev on Q1, Q2 and Q3.
 
 `slurm/02_score.slurm` serves a model on one GPU, answers the filings with it, and scores the answers against Jev's. The end-of-epoch snapshots are in `$RUNS/epochs3-snapshots`:
 
