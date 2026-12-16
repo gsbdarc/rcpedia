@@ -13,7 +13,7 @@ description: "Run a full fine-tune of a 4-billion-parameter open model for sever
 
 This guide fine-tunes Kev-4B, a 4-billion-parameter open model, on one H200 GPU on the Yens. The example task is reading SEC 8-K filings about executive changes and deciding what happened to the company's CEO: whether the CEO left, why, and whether the change was announced in advance. The model trains for three full passes over 54,000 filings labeled by a much larger hosted model.
 
-Everything runs on Stanford systems. The model weights are downloaded once to [scratch](/_user_guide/storage/#per-user-scratch){target="_blank"}, the training data stays in your project directory, and no filing is sent to an outside service, so the same setup works for data whose license or data use agreement keeps it at Stanford.
+Everything runs on Stanford systems. The model weights are downloaded once to [scratch](/_user_guide/storage/#per-user-scratch){target="_blank"}, the training data stays in your project directory (a Yen [project space](/_user_guide/storage/#project-directory){target="_blank"} under `/zfs/projects`, not your home directory; request one with the [Project Space Request Form](http://darc.stanford.edu/yenstorage){target="_blank"}), and no filing is sent to an outside service, so the same setup works for data whose license or data use agreement keeps it at Stanford.
 
 <!-- more -->
 
@@ -38,17 +38,28 @@ The model reads the Item 5.02 text of one filing and answers three questions wit
 
 Both models in this guide are **System One** models, a type of model defined by TypeSafe, the company that makes [**Jev**](https://docs.typesafe.ai/concepts/system-one){target="_blank"}. A System One model answers questions about a document by giving a probability for every possible answer, instead of writing a reply. You send it the document, called the **state**, and a set of questions with fixed answers.
 
+For example, take a state of one sentence, "Jane Smith will step down as chief executive officer on March 1 and remain chair of the board," and ask the status question. The answer is a probability for each option, which might look like this:
+
+| Option | Probability |
+|---|---|
+| becomes executive chair | 0.81 |
+| becomes non-executive chair | 0.15 |
+| leaves the company entirely | 0.02 |
+| the other five options | 0.02 in all |
+
+The filing says she stays as chair but not whether that role is executive, so the model splits its answer between the two chair options.
+
 Each question has a type:
 
-- **Choice** asks the model to pick one of a set of named options. Status and why are Choice questions.
-- **Noul** is a yes-or-no question, and the model gives the probability of yes. Future is a Noul question.
+- **Choice** asks the model to pick one of a set of named options. Status (Q1) and why (Q2) are Choice questions.
+- **Noul** is a yes-or-no question, and the model gives the probability of yes. Future (Q3) is a Noul question.
 - **Score** places the document on ordered levels, such as low, medium and high. This guide does not use it.
 
 The probabilities show how sure the model is, so you can check the filings it is unsure of by hand.
 
 ## The Data
 
-The labels come from Jev, TypeSafe's hosted System One model, which answered the three questions for every Item 5.02 filing from 2004 to 2026, with a probability for each option. The model here trains on those probabilities, not only on Jev's top answer, so it also learns which filings are close calls.
+The labels come from Jev, TypeSafe's hosted System One model, which answered the three questions for every Item 5.02 filing from 2004 to 2026, with a probability for each option. The model here trains on those probabilities, not only on Jev's top answer, so it also learns which filings are close calls. This technique is called [knowledge distillation](https://arxiv.org/abs/1503.02531){target="_blank"}: a smaller "student" model learns to copy a larger "teacher" model's probabilities.
 
 The filings are split by year, so every test filing is later than anything the model trained on:
 
@@ -58,7 +69,7 @@ The filings are split by year, so every test filing is later than anything the m
 | `valid.jsonl` | 2,000 | 2019 to 2021 | choosing settings, such as how many epochs |
 | `test1000.jsonl` | 1,000 | 2022 to 2026 | reporting the final score |
 
-Most Item 5.02 filings are not about the CEO. To give the model enough CEO changes to learn from, half of the training filings are CEO changes. The test file also has more CEO changes than usual, and scoring weights its filings so the scores reflect the real mix.
+Most Item 5.02 filings are not about the CEO. To give the model enough CEO changes to learn from, half of the training filings are CEO changes. The test file also has more CEO changes than usual, so when we measure agreement with Jev on it, each filing is weighted to reflect how common its kind is among all Item 5.02 filings.
 
 Each line of the training files is one filing. `state` is the text the model reads, and each question lists its options in `criteria` and Jev's probability for each option in `target`:
 
@@ -95,19 +106,21 @@ The model is [Kev-4B](https://huggingface.co/jaredpalmer/kev-4b){target="_blank"
 - a LoRA adapter trained on top of the backbone,
 - a small answer head that scores each option.
 
-This guide does a **full fine-tune** starting from Kev-4B: every weight in the model trains, not only the adapter.
+This guide does a **full fine-tune** starting from Kev-4B: every weight in the model trains, not only the adapter. Training uses Kev's own trainer, `kev.train`, a PyTorch training loop built on Hugging Face Transformers.
 
 ## Steps and Epochs
 
 An **optimizer step** is one update to the model's weights. Each step here trains on 16 filings, so one **epoch**, a pass over every training filing once, is 54,426 ÷ 16 ≈ 3,400 steps, and three epochs are about 10,200 steps. One H200 trains about 2.7 filings a second, so a step takes about 6 seconds, an epoch about 5.5 hours, and three epochs about 17 hours.
 
+The filings vary a lot in length, from a median of 385 tokens up to about 11,000, so the job trains on one filing at a time (`--batch 1`) and adds up the gradients of 16 filings before each update (`--accum 16`). An update based on 16 filings points in a steadier direction than one based on a single filing. The learning rate, `--lr 2e-5`, is a tenth of Kev's default, which is set for training the adapter alone: a full fine-tune changes every weight, and large updates to the backbone can undo what it already knows. We did not tune these settings. They are reasonable starting points, and the validation filings are where you would compare others.
+
 More epochs let the model learn more from the same data, but past some point it starts to memorize the training filings and does worse on new ones. The training job keeps a checkpoint at the end of each epoch, and scoring each one on the validation filings shows where that point is.
 
-## Why 24 CPUs and 92 GB of Memory
+## Memory and CPUs
 
-A full fine-tune on one GPU keeps the bf16 weights on the GPU and the fp32 master weights and optimizer state in the node's main memory. The three-epoch run peaked at 70 GB of host memory and 22 GB of GPU memory.
+The training job asks Slurm for one H200, 24 CPUs and 92 GB of memory. A full fine-tune on one GPU keeps the bf16 weights on the GPU and the fp32 master weights and optimizer state in the node's main memory. The three-epoch run peaked at 70 GB of host memory and 22 GB of GPU memory.
 
-The `gpu` partition allows at most 4 GB of memory per CPU, so asking for 92 GB means asking for 24 CPUs.
+The `gpu` partition allows at most 4,000 MB of memory per CPU, so 92 GB of memory takes 24 CPUs. The job asks for 92 GB to leave room above the 70 GB peak.
 
 ## Where Everything Lives
 
@@ -138,38 +151,7 @@ export PROJECT=$PWD
 source env.sh
 ```
 
-This is all of `env.sh`:
-
-```bash title="env.sh"
-# Paths and caches for local-finetune on the Yens. Source it, don't run it:  source env.sh
-# Set PROJECT to a folder in your project directory first, for example:
-#   export PROJECT=/zfs/projects/students/<your-project-dir>/local-finetune
-# Project space lasts and is backed up: Kev's Python environment, the training data, results.
-# Scratch is cleaned regularly: models, caches and training runs, all of which can be downloaded or made again.
-: "${PROJECT:?set PROJECT to a folder in your project directory first (see the top of env.sh)}"
-export PROJECT
-export SCRATCH=/scratch/users/$USER/local-finetune
-
-export KEV_HOME=$PROJECT/kev                           # Kev's code and Python environment, built by setup.sh
-export PY=$KEV_HOME/kev/.venv/bin/python
-export UV_PYTHON_INSTALL_DIR=$KEV_HOME/uv-python      # the environment's python links here: keep it next to the env
-export UV_CACHE_DIR=$SCRATCH/.cache/uv UV_LINK_MODE=copy   # cache on scratch; copy, since it is another file system
-
-export CLASS_DATA=$PROJECT/data                        # train, valid and test files
-export RESULTS=$PROJECT/results                        # scored answers
-
-export HF_HOME=$SCRATCH/.cache/huggingface
-export HF_HUB_CACHE=$SCRATCH/models                    # model weights, downloaded by setup.sh
-export HF_HUB_OFFLINE=1                                # jobs never download; setup.sh turns this off to download
-export HF_HUB_DISABLE_UPDATE_CHECK=1
-export RUNS=$SCRATCH/runs                              # checkpoints: copy the one you keep to $PROJECT
-export XDG_CACHE_HOME=$SCRATCH/.cache PIP_CACHE_DIR=$SCRATCH/.cache/pip
-export TRITON_CACHE_DIR=$SCRATCH/.cache/triton TORCHINDUCTOR_CACHE_DIR=$SCRATCH/.cache/inductor
-export CUDA_CACHE_PATH=$SCRATCH/.cache/nv MPLCONFIGDIR=$SCRATCH/.cache/matplotlib
-export FLASHINFER_WORKSPACE_DIR=$SCRATCH/.cache/flashinfer
-export WANDB_MODE=disabled
-mkdir -p "$KEV_HOME" "$CLASS_DATA" "$RESULTS" "$HF_HOME" "$HF_HUB_CACHE" "$RUNS" "$XDG_CACHE_HOME"
-```
+[`env.sh`](https://github.com/gsbdarc/local-finetune/blob/main/env.sh){target="_blank"} puts Kev's environment, the data and the results under `$PROJECT`, and the models, training runs and caches under `/scratch/users/$USER/local-finetune`. Notes on some of its settings:
 
 - `UV_PYTHON_INSTALL_DIR` sits next to the environment because the environment's `python` is a link into it. If it were on scratch, cleaning scratch would break the environment.
 - `HF_HUB_OFFLINE=1` stops jobs from contacting Hugging Face, so a training run never pauses to download a model. The download step below turns it off for that one command.
@@ -281,7 +263,6 @@ sbatch slurm/01_train.slurm
 
 - `-C GPU_MODEL:H200` sends the job to `yen-gpu4`, the only Yen node with H200s. The job uses one of its two GPUs: they are not connected by NVLink, and copying gradients between them over PCIe at every step would be too slow. One H200 has 141 GB of GPU memory, which is enough for this model. See [Using GPUs on the Yens](/_user_guide/using_gpu/){target="_blank"} for the other GPU types and the [Slurm partition limits](/_user_guide/slurm/){target="_blank"} for the `gpu` partition.
 - `--max_state 11008` is the longest filing, in tokens, that the trainer keeps. Kev's default is 384 tokens, which would drop about half the filings. The longest training filing is 10,815 tokens, so 11,008 keeps all of them.
-- `--batch 1 --accum 16` is 16 filings per optimizer step, one at a time, with the gradients added up before each update.
 - `--save_every_steps 3402` writes a resume point at the end of each epoch (3,402 steps).
 - `--snapshot_fractions` keeps a loadable checkpoint after the first and second epochs, so each one can be scored. The final checkpoint is always written.
 
