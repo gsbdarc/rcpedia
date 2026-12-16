@@ -152,7 +152,7 @@ Each line of the training files is one filing. `state` is the text the model rea
 }
 ```
 
-In `criteria`, each option is a key, and its value is an optional description that tells the model more about that option. Here every value is `null`, meaning no description, because each option is already a full sentence. `label` is Jev's answer, the option it rated most likely, and `target` is Jev's probability for every option. The model trains on `target`, so it learns from the whole distribution, not only from `label`. The `future` question has no `criteria` at all: as a Noul question, its options are always true and false.
+In `criteria`, each option is a key, and its value is an optional description that tells the model more about that option. Here every value is `null`, meaning no description, because each option is already a full sentence. Each question has both a `label` and a `target`. `label` is Jev's answer, the option it rated most likely, and `target` is Jev's probability for every option. When a question has a `target`, Kev's trainer trains against it, so the model learns from the whole distribution; without a `target`, it trains against `label` instead. The `future` question has no `criteria` at all: as a Noul question, its options are always true and false.
 
 ## The Model
 
