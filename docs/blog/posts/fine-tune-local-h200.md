@@ -301,8 +301,6 @@ This is the training loss of our run, the same numbers the script sends to W&B. 
 
 ![Training loss by optimizer step over three epochs, falling from about 0.35 to about 0.23](/assets/images/fine-tune-local-loss.png)
 
-## After Training
-
 ### Results
 
 The score is **Q1 (status) agreement on CEO changes**:
@@ -346,11 +344,11 @@ Add `valid` as a third argument to score on the 2,000 validation filings instead
 !!! important "Choose on validation, report on test"
     Pick the number of epochs by the scores on the 2,000 validation filings, then report that one checkpoint's score on the test filings. Choosing the epoch by its test score overstates how well the model will do on new filings.
 
-### Running It on Your Own Data
+## Running It on Your Own Data
 
 To fine-tune on your own task, put your own `train.jsonl`, `valid.jsonl` and `test1000.jsonl` in `$PROJECT/data`, one filing or document per line in the [record format above](#the-data). Each question needs its options in `criteria`, your answer in `label`, and a probability for each option in `target`. A hand label puts 1.0 on one option and 0.0 on the rest.
 
-### More GPUs on Marlowe
+## More GPUs on Marlowe
 
 To train across several GPUs or several nodes, use [Marlowe](https://docs.marlowe.stanford.edu/){target="_blank"}, which has nodes of eight H100s connected with NVLink. The [Marlowe GPU hackathon](https://gsbdarc.github.io/marlowe-hackathon/){target="_blank"} has Slurm jobs for the same full fine-tune on Marlowe:
 
