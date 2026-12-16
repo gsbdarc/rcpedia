@@ -159,15 +159,21 @@ The model is [Kev-4B](https://huggingface.co/jaredpalmer/kev-4b){target="_blank"
 - a LoRA adapter trained on top of the backbone,
 - a small answer head that scores each option.
 
-This guide does a **full fine-tune** starting from Kev-4B: every weight in the model trains, not only the adapter. Training uses Kev's own trainer, `kev.train`, a PyTorch training loop built on Hugging Face Transformers.
+This guide does a **full fine-tune** starting from Kev-4B: every weight in the model trains, not only the adapter.
 
-## Steps and Epochs
+## How Training Works
 
-An **optimizer step** is one update to the model's weights. Each step here trains on 16 filings, so one **epoch**, a pass over every training filing once, is 54,426 ÷ 16 ≈ 3,400 steps, and three epochs are about 10,200 steps. One H200 trains about 2.7 filings a second, so a step takes about 6 seconds, an epoch about 5.5 hours, and three epochs about 17 hours.
+Training repeats one step many times. In each **optimizer step**, the model answers a few filings, the trainer measures how far its probabilities are from Jev's `target`, and the optimizer adjusts every weight to bring them closer. The trainer is Kev's own, `kev.train`: a PyTorch training loop built on Hugging Face Transformers, with the AdamW optimizer.
 
-The filings vary a lot in length, from a median of 385 tokens up to about 11,000, so the job trains on one filing at a time (`--batch 1`) and adds up the gradients of 16 filings before each update (`--accum 16`). An update based on 16 filings points in a steadier direction than one based on a single filing. The learning rate, `--lr 2e-5`, is a tenth of Kev's default, which is set for training the adapter alone: a full fine-tune changes every weight, and large updates to the backbone can undo what it already knows. We did not tune these settings. They are reasonable starting points, and the validation filings are where you would compare others.
+These are the choices the training job makes:
 
-More epochs let the model learn more from the same data, but past some point it starts to memorize the training filings and does worse on new ones. The training job keeps a checkpoint at the end of each epoch, and scoring each one on the validation filings shows where that point is.
+- **16 filings per step.** Each update adds up the gradients from 16 filings (`--accum 16`), which points the weights in a steadier direction than a single filing would. The model reads those 16 one at a time (`--batch 1`), because the filings range from a median of 385 tokens to about 11,000, and batching long and short filings together wastes GPU memory on padding.
+- **A learning rate of `2e-5`.** This sets how far each step moves the weights. It is a tenth of Kev's default, which is meant for training the adapter alone: a full fine-tune changes every weight, and large steps can undo what the backbone already knows. Kev's trainer raises the rate over the first 10% of steps and then lowers it toward zero.
+- **Three epochs.** An **epoch** is one pass over all 54,426 training filings, which at 16 filings per step is about 3,400 steps. More epochs let the model learn more from the same data, but past some point it starts to memorize the training filings and does worse on new ones. The job keeps a checkpoint at the end of each epoch, so you can score each one on the validation filings and see where that point is.
+
+We did not tune these settings. They are reasonable starting points, and the validation filings are where you would compare others.
+
+One H200 trains about 2.7 filings a second, so a step takes about 6 seconds, an epoch about 5.5 hours, and the three epochs about 17 hours.
 
 ## Memory and CPUs
 
