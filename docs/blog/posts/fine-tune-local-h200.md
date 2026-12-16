@@ -165,13 +165,11 @@ This guide does a **full fine-tune** starting from Kev-4B: every weight in the m
 
 Training changes the model a little at a time, in thousands of small updates called **optimizer steps**. In each step, the model answers a few filings, the trainer measures how far its probabilities are from Jev's `target`, and the optimizer adjusts every weight to bring them closer. The trainer is Kev's own, `kev.train`: a PyTorch training loop built on Hugging Face Transformers, with the AdamW optimizer.
 
-These are the choices we made for the training job:
+These are the choices we made for the training job. They are not tuned or optimal, only reasonable starting points; the validation filings are where you would compare others:
 
 - **16 filings per step.** Each update adds up the gradients from 16 filings (`--accum 16`), which points the weights in a steadier direction than a single filing would. The model reads those 16 one at a time (`--batch 1`), because the filings range from a median of 385 tokens to about 11,000, and batching long and short filings together wastes GPU memory on padding.
 - **A learning rate of `2e-5`.** This sets how far each step moves the weights. It is a tenth of Kev's default, which is meant for training the adapter alone: a full fine-tune changes every weight, and large steps can undo what the backbone already knows. Kev's trainer raises the rate over the first 10% of steps and then lowers it toward zero.
 - **Three epochs.** An **epoch** is one pass over all 54,426 training filings, which at 16 filings per step is about 3,400 steps. More epochs let the model learn more from the same data, but past some point it starts to memorize the training filings and does worse on new ones. The job keeps a checkpoint at the end of each epoch, so you can score each one on the validation filings and see where that point is.
-
-We did not tune these settings. They are reasonable starting points, and the validation filings are where you would compare others.
 
 One H200 trains about 2.7 filings a second, so a step takes about 6 seconds, an epoch about 5.5 hours, and the three epochs about 17 hours.
 
