@@ -358,7 +358,7 @@ The job scores the test filings. To score the validation filings instead, add `v
 
 ## Running It on Your Own Data
 
-To fine-tune on your own task, put your own `train.jsonl`, `valid.jsonl` and `test1000.jsonl` in `$PROJECT/data`, one filing or document per line in the [record format above](#the-data). Each question needs its options in `criteria` and a probability for each option in `target`; a hand label puts 1.0 on one option and 0.0 on the rest. Kev's loader also expects a `label` on each question, so set it to the option with the highest probability. Training does not use it.
+To fine-tune on your own task, put your own `train.jsonl`, `valid.jsonl` and `test1000.jsonl` in `$PROJECT/data`, one filing or document per line in the [record format above](#the-data). Each question needs its options in `criteria` and a probability for each option in `target`; a hand label puts 1.0 on one option and 0.0 on the rest. Kev's loader also expects a `label` on each question, so set it to the option with the highest probability. When a question has a `target`, Kev's trainer learns from the `target` and ignores the `label`.
 
 ## Scaling
 
