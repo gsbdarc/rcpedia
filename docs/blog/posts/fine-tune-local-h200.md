@@ -88,7 +88,7 @@ The filings are split by year, so every test filing is later than anything the m
 | `valid.jsonl` | 2,000 | 1,016 | 2019 to 2021 | choosing settings, such as how many epochs |
 | `test1000.jsonl` | 1,000 | 698 | 2022 to 2026 | reporting the final score |
 
-For Q1 (status), a CEO change is a rare class: most Item 5.02 filings are not about a CEO change. So we balanced the classes in the training data: in half of the training filings Jev's answer to Q1 is a CEO change, and in the other half it is *not a CEO change*.
+Among all Item 5.02 filings, CEO changes are rare: about 13% of them. We balanced the classes for Q1 (status), so in our files about half the filings are CEO changes, as the table shows.
 
 This is the Xponential filing's record. `state` is the text the model reads, and each question lists its options in `criteria` and Jev's probability for each option in `target`:
 
