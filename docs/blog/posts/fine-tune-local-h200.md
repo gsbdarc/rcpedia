@@ -88,7 +88,13 @@ The filings are split by year, so every test filing is later than anything the m
 | `valid.jsonl` | 2,000 | 1,016 | 2019 to 2021 | choosing settings, such as how many epochs |
 | `test1000.jsonl` | 1,000 | 698 | 2022 to 2026 | reporting the final score |
 
-The CEO changes (Q1) column counts the filings where Jev's most likely answer to Q1 (status) is one of the seven options in which the CEO leaves or steps away from the role. Among all Item 5.02 filings, CEO changes are rare: about 13% of them. We balanced the classes for Q1 (status), so about half the training and validation filings are CEO changes, as the table shows. The test file has more, about 70%, so that the rarer kinds of CEO change have enough filings to score. Training uses every training filing and all three questions, but the scores in [Results](#results) count only Q1 on the filings in this column.
+The CEO changes (Q1) column counts the filings where Jev's most likely answer to Q1 (status) is one of the seven options in which the CEO leaves or steps away from the role. Among all Item 5.02 filings, CEO changes are rare: about 13% of them. We balanced the classes for Q1 (status), so about half the training and validation filings are CEO changes, as the table shows. The test file has more, about 70%, so that the rarer kinds of CEO change have enough filings to score. Training uses every training filing and all three questions.
+
+The scores in [Results](#results) are **Q1 (status) agreement on CEO changes**:
+
+- **Which question:** we present the fine-tuning results for Q1 (status), the hardest of the three questions. Before any training, Kev-4B already agreed with Jev on most CEO changes for Q2 (why, 83%) and Q3 (future, 89%), but on only 59% for Q1, so Q1 is where fine-tuning has the most to add. Models, large ones especially, often do well on a task without fine-tuning, and it pays off where they fall short.
+- **Which filings:** the filings in the CEO changes column: the test filings for the reported score, and the validation filings for choosing a checkpoint. The task is telling apart what happened to a CEO who changed, and only these filings measure that. The rest have Jev's answer *not a CEO change*, and their records carry only Q1, since Q2 and Q3 mean nothing when the CEO stays.
+- **What counts as right:** the option the model rates most likely is the same as Jev's. A score of 0.87 means the model agrees with Jev on 87% of those filings. Jev's answers stand in for the right answers here; there is no hand-checked answer key.
 
 This is the Xponential filing's record. `state` is the text the model reads, and each question lists its options in `criteria` and Jev's probability for each option in `target`:
 
@@ -303,13 +309,7 @@ This is the training loss of our run, the same numbers the script sends to W&B. 
 
 ### Results
 
-The score is **Q1 (status) agreement on CEO changes**:
-
-- **Which question:** we present the fine-tuning results for Q1 (status), the hardest of the three questions. Before any training, Kev-4B already agreed with Jev on most CEO changes for Q2 (why, 83%) and Q3 (future, 89%), but on only 59% for Q1, so Q1 is where fine-tuning has the most to add. Models, large ones especially, often do well on a task without fine-tuning, and it pays off where they fall short.
-- **Which filings:** the test filings where Jev's answer to Q1 is a CEO change, counted in the CEO changes column of the [table above](#the-data). The validation scores below count the same kind of filings among the validation filings. The task is telling apart what happened to a CEO who changed, and only these filings measure that. The rest have Jev's answer *not a CEO change*, and their records carry only Q1, since Q2 and Q3 mean nothing when the CEO stays.
-- **What counts as right:** the option the model rates most likely is the same as Jev's. A score of 0.871 means the model agrees with Jev on 87.1% of those filings. Jev's answers stand in for the right answers here; there is no hand-checked answer key.
-
-The first row is the starting point: Kev-4B as released, before any of the training in this guide.
+Each score is Q1 (status) agreement on CEO changes, described under [The Data](#the-data). The first row is the starting point: Kev-4B as released, before any of the training in this guide.
 
 | Run | Steps | Training time on one H200 | Q1 (status) agreement on CEO changes |
 |---|---|---|---|
