@@ -199,62 +199,21 @@ Every job in the repository sources `env.sh` first.
 
 ### Run the Setup
 
-`setup.sh` runs steps 1 to 3 below in order and skips what is already there. They are listed here so you can see what it does. Run it in the same terminal where you sourced `env.sh`.
+[`setup.sh`](https://github.com/gsbdarc/local-finetune/blob/main/setup.sh){target="_blank"} does the one-time setup and skips anything already in place. Run it in the same terminal where you sourced `env.sh`:
 
-```bash title="Steps 1 to 3 at once"
+```bash title="Build the environment and download the models"
 bash setup.sh
 ```
 
-#### 1. Build Kev's Python Environment
+It does three things:
 
-[uv](https://docs.astral.sh/uv/){target="_blank"} is not installed on the Yens, so install it into `$KEV_HOME` first. Then clone Kev at a tested commit and build its environment, which takes a few minutes and about 8 GB:
+- **Builds Kev's Python environment** in your project space, about 8 GB. It installs [uv](https://docs.astral.sh/uv/){target="_blank"}, which is not on the Yens, clones Kev at a tested commit, and adds Triton 3.7.1, which Kev's model needs for its GPU kernels on the H200.
+- **Downloads Kev-4B and its base model**, Qwen3.5-4B-Base, to scratch, about 17 GB. Both are public, so no Hugging Face token is needed. When scratch is cleaned and the models are gone, run `bash setup.sh` again.
+- **Checks the data.** We prepared the labeled data for this guide. To train on your own task, put `train.jsonl`, `valid.jsonl` and `test1000.jsonl` in `$PROJECT/data` (see [Running It on Your Own Data](#running-it-on-your-own-data)). `setup.sh` reports any that are missing.
 
-```bash title="Install uv"
-python3 -m pip install -q --target $KEV_HOME/uv-pkg "uv==0.13.1"
-mkdir -p $KEV_HOME/bin && ln -sf $KEV_HOME/uv-pkg/bin/uv $KEV_HOME/bin/uv
-```
+At the end of the first step it prints the torch and Triton versions it loaded, which should be 2.8.0+cu128 and 3.7.1.
 
-```bash title="Clone Kev and build its environment"
-git clone https://github.com/jaredpalmer/kev.git $KEV_HOME/kev
-cd $KEV_HOME/kev && git checkout 53cb0b5
-$KEV_HOME/bin/uv sync --extra serve
-```
-
-Kev's model, Qwen3.5-4B-Base, needs Triton 3.7.1 for its GPU kernels on Hopper GPUs such as the H200:
-
-```bash title="Install the GPU kernels"
-$KEV_HOME/bin/uv pip install --python .venv/bin/python -q flash-linear-attention==0.5.2 triton==3.7.1 wandb
-cd -
-```
-
-Check the environment loads and has the right Triton:
-
-```bash title="Check the environment"
-$PY -c "import torch, triton, kev; print(torch.__version__, triton.__version__)"
-```
-
-```{ .yaml .no-copy title="Expected output" }
-2.8.0+cu128 3.7.1
-```
-
-#### 2. Download the Models
-
-Download Kev-4B and its base model into `$HF_HUB_CACHE` on scratch, about 17 GB. Both are public, so no Hugging Face token is needed:
-
-```bash title="Download the models to scratch"
-HF_HUB_OFFLINE=0 $KEV_HOME/kev/.venv/bin/hf download jaredpalmer/kev-4b --revision v1.0
-HF_HUB_OFFLINE=0 $KEV_HOME/kev/.venv/bin/hf download Qwen/Qwen3.5-4B-Base --revision main
-```
-
-When scratch is cleaned and the models are gone, run this step again, or `bash setup.sh`, which skips everything already in place.
-
-#### 3. Add the Data
-
-We prepared the labeled data for this guide. To train on your own task, put `train.jsonl`, `valid.jsonl` and `test1000.jsonl` in `$PROJECT/data` (see [Running It on Your Own Data](#running-it-on-your-own-data)). `setup.sh` reports any that are missing.
-
-#### 4. Merge Kev-4B into Full Weights
-
-Kev-4B is released as a LoRA adapter. A full fine-tune starts from full weights, so fold the adapter into its base model once. This runs as a batch job and writes about 8 GB to scratch:
+Kev-4B is released as a LoRA adapter, and a full fine-tune starts from full weights, so fold the adapter into its base model once. This runs as a batch job and writes about 8 GB to scratch:
 
 ```bash title="Merge Kev-4B's adapter into full weights"
 sbatch slurm/00_merge.slurm
