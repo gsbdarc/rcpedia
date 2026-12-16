@@ -32,20 +32,11 @@ The model reads the Item 5.02 text of one filing and answers three questions wit
 2. **Why.** If the CEO is leaving, why, judging only from the filing? There are eight options: died, illness, pushed out over performance, dismissed over legal or policy violations, retired, new job, other, or no reason given.
 3. **Future.** Was the change announced in advance? The answer is yes or no.
 
+For example, in a [Getty Realty 8-K filed in November 2015](https://www.sec.gov/Archives/edgar/data/1052752/000119312515370190/d37749d8k.htm){target="_blank"}, the CEO retires at the end of the year and later works for the company as a paid consultant. The answers are: status, the CEO gives up the title but stays at the company in another role (the consulting); why, retirement; and future, yes, since the retirement was announced about two months ahead. The same filing appears as a training record under [The Data](#the-data).
+
 ## System One Models
 
 Both models in this guide are **System One** models, a type of model defined by TypeSafe, the company that makes [**Jev**](https://docs.typesafe.ai/concepts/system-one){target="_blank"}. A System One model answers questions about a document by giving a probability for every possible answer, instead of writing a reply. You send it the document, called the **state**, and a set of questions with fixed answers.
-
-For example, take a state of one sentence, "Jane Smith will step down as chief executive officer on March 1 and remain chair of the board," and ask the status question. The answer is a probability for each option, which might look like this:
-
-| Option | Probability |
-|---|---|
-| becomes executive chair | 0.81 |
-| becomes non-executive chair | 0.15 |
-| leaves the company entirely | 0.02 |
-| the other five options | 0.02 in all |
-
-The filing says she stays as chair but not whether that role is executive, so the model splits its answer between the two chair options.
 
 Each question has a type:
 
