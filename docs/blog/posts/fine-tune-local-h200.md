@@ -163,14 +163,26 @@ This is the Xponential filing's record. `state` is the text the model reads, and
 
 ## Setup
 
-### Storage and Paths
+### Clone the Repository
+
+Start on an interactive Yen node, clone the repository into your [project directory](/_user_guide/storage/#project-directory){target="_blank"}, and point `PROJECT` at it. If you don't have one, request it with the [Project Space Request Form](https://darc.stanford.edu/yenstorage){target="_blank"}.
+
+```bash title="Clone the repository into your project directory"
+cd /yen/projects/students/<your-project-dir>
+git clone https://github.com/gsbdarc/local-finetune.git
+cd local-finetune
+export PROJECT=$PWD
+source env.sh
+```
+
+### Where Files Go
 
 Your home directory (`/home/users/$USER`) is limited to 80 GB. Kev's environment, the models and the training runs together are well over that, so this guide keeps its files in your faculty or student project space on the Yens and on scratch.
 
-- **[Faculty or student project space](/_user_guide/storage/#project-directory){target="_blank"}** (`/yen/projects/...`) is backed up and can be shared with collaborators, so it holds what is slow to rebuild or cannot be replaced: the environment, the data and the results. If you don't have one, request it with the [Project Space Request Form](https://darc.stanford.edu/yenstorage){target="_blank"}.
+- **[Faculty or student project space](/_user_guide/storage/#project-directory){target="_blank"}** (`/yen/projects/...`) is backed up and can be shared with collaborators, so it holds what is slow to rebuild or cannot be replaced: the environment, the data and the results.
 - **[Scratch](/_user_guide/storage/#per-user-scratch){target="_blank"}** (`/scratch/users/$USER`) has much more room but is not backed up, and files older than 90 days are deleted at each scheduled downtime. It holds what can be downloaded or made again: the models, the caches and the training runs.
 
-See [Storage on the Yens](/_user_guide/storage/){target="_blank"} for the details. In the repository, [gsbdarc/local-finetune](https://github.com/gsbdarc/local-finetune){target="_blank"}, the file [`env.sh`](https://github.com/gsbdarc/local-finetune/blob/main/env.sh){target="_blank"} sets every path and cache location, so each file goes here:
+See [Storage on the Yens](/_user_guide/storage/){target="_blank"} for the details. In the repository you cloned, [`env.sh`](https://github.com/gsbdarc/local-finetune/blob/main/env.sh){target="_blank"} sets every path and cache location, so each file goes here:
 
 | What | Where |
 |---|---|
@@ -183,16 +195,6 @@ See [Storage on the Yens](/_user_guide/storage/){target="_blank"} for the detail
 
 [Python environments](/_user_guide/python_envs/){target="_blank"} cannot be moved once built: the environment's scripts record the path they were built at. Build it where it will stay, in your project space.
 
-To set the paths, start on an interactive Yen node, clone the repository into your [project directory](/_user_guide/storage/#project-directory){target="_blank"}, and point `PROJECT` at it:
-
-```bash title="Clone the repository into your project directory"
-cd /yen/projects/students/<your-project-dir>
-git clone https://github.com/gsbdarc/local-finetune.git
-cd local-finetune
-export PROJECT=$PWD
-source env.sh
-```
-
 Notes on some of the settings in `env.sh`:
 
 - `UV_PYTHON_INSTALL_DIR` sits next to the environment because the environment's `python` is a link into it. If it were on scratch, cleaning scratch would break the environment.
@@ -203,7 +205,7 @@ Every job in the repository sources `env.sh` first.
 
 ### Run the Setup
 
-`setup.sh` runs steps 1 to 3 below in order and skips what is already there. They are listed here so you can see what it does. Source `env.sh` first in the same terminal.
+`setup.sh` runs steps 1 to 3 below in order and skips what is already there. They are listed here so you can see what it does. Run it in the same terminal where you sourced `env.sh`.
 
 ```bash title="Steps 1 to 3 at once"
 bash setup.sh
