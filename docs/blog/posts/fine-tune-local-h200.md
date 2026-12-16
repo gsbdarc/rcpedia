@@ -329,7 +329,7 @@ The released model was weakest when the CEO leaves the company entirely: it agre
 
 Most of the improvement happens in the first epoch, and epochs 2 and 3 add a few points. We picked epoch 3 by comparing the checkpoints on the validation filings, where it also scored best. On the test filings, epoch 3 agrees with Jev on 87% of CEO changes, up from 59% before training.
 
-On the [Xponential filing](#the-task) from the start of this guide, this is the probability each model gives to Jev's answer:
+For the [Xponential filing](#the-task) from the start of this guide, each row gives Jev's answer to one question and how much probability each model puts on that answer:
 
 | Question | Jev's answer | Jev | Kev-4B before training | Kev-4B after training |
 |---|---|---|---|---|
