@@ -124,6 +124,13 @@ The `gpu` partition allows at most 4,000 MB of memory per CPU, so 92 GB of memor
 
 ## Where Everything Lives
 
+!!! note "Home, project space and scratch"
+    - **Home** (`/home/users/$USER`) has a limit of 80 GB. Kev's environment, the models and the training runs together are well over that, so nothing large goes there. Many tools also put their caches in home by default, which is why `env.sh` moves them.
+    - **[Project space](/_user_guide/storage/#project-directory){target="_blank"}** (`/yen/projects/...`) is 1 TB for a faculty project and 200 GB for a student project. It is backed up and can be shared with collaborators, so it holds what is slow to rebuild or cannot be replaced: the environment, the data and the results.
+    - **[Scratch](/_user_guide/storage/#per-user-scratch){target="_blank"}** (`/scratch/users/$USER`) has much more room but is not backed up, and files older than 90 days are deleted at each scheduled downtime. It holds what can be downloaded or made again: the models, the caches and the training runs.
+
+    See [Storage on the Yens](/_user_guide/storage/){target="_blank"} for the details.
+
 Everything for this post is in one repository, [gsbdarc/local-finetune](https://github.com/gsbdarc/local-finetune){target="_blank"}. It splits files between two places on the Yens by how long they need to last:
 
 | What | Where | Why there |
@@ -134,8 +141,6 @@ Everything for this post is in one repository, [gsbdarc/local-finetune](https://
 | Model weights, about 17 GB | `/scratch/users/$USER` | downloaded again in a few minutes if scratch is cleaned |
 | Training runs and checkpoints, tens of GB | `/scratch/users/$USER` | large; copy the checkpoint you keep to your project directory |
 | Caches (Hugging Face, Triton, uv, CUDA) | `/scratch/users/$USER` | made again on the next run |
-
-Scratch is not backed up and is cleaned regularly. See [Storage on the Yens](/_user_guide/storage/){target="_blank"} for the limits on each.
 
 [Python environments](/_user_guide/python_envs/){target="_blank"} cannot be moved once built: the environment's scripts record the path they were built at. Build it where it will stay, in project space.
 
