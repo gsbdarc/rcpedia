@@ -13,7 +13,7 @@ description: "Run a full fine-tune of a 4-billion-parameter open model for sever
 
 This guide fine-tunes Kev-4B, a 4-billion-parameter open model, on one H200 GPU on the Yens. The example task is reading SEC 8-K filings about executive changes and deciding what happened to the company's CEO: whether the CEO left, why, and whether the change was announced in advance. The model trains for three full passes over 54,000 filings labeled by a much larger hosted model.
 
-Everything runs on Stanford systems, and no filing is sent to an outside service, so the same setup works for data whose license or data use agreement keeps it at Stanford. The training data stays in your [project space](/_user_guide/storage/#project-directory){target="_blank"} under `/yen/projects`, and the model weights are downloaded once to [scratch](/_user_guide/storage/#per-user-scratch){target="_blank"}.
+Everything runs on Stanford systems, and no filing is sent to an outside service, so the same setup works for data whose license or data use agreement keeps it at Stanford.
 
 <!-- more -->
 
@@ -124,21 +124,20 @@ The `gpu` partition allows at most 4,000 MB of memory per CPU, so 92 GB of memor
 
 ## Where Everything Lives
 
-!!! note "Home, project space and scratch"
-    - **Home** (`/home/users/$USER`) has a limit of 80 GB. Kev's environment, the models and the training runs together are well over that, so nothing large goes there. Many tools also put their caches in home by default, which is why `env.sh` moves them.
-    - **[Project space](/_user_guide/storage/#project-directory){target="_blank"}** (`/yen/projects/...`) is 1 TB for a faculty project and 200 GB for a student project. It is backed up and can be shared with collaborators, so it holds what is slow to rebuild or cannot be replaced: the environment, the data and the results.
-    - **[Scratch](/_user_guide/storage/#per-user-scratch){target="_blank"}** (`/scratch/users/$USER`) has much more room but is not backed up, and files older than 90 days are deleted at each scheduled downtime. It holds what can be downloaded or made again: the models, the caches and the training runs.
+You can keep files in your home directory, in a project space or on scratch:
 
-    See [Storage on the Yens](/_user_guide/storage/){target="_blank"} for the details.
+- **Home** (`/home/users/$USER`) has a limit of 80 GB. Kev's environment, the models and the training runs together are well over that, so nothing large goes there. Many tools also put their caches in home by default, which is why `env.sh` moves them.
+- **[Project space](/_user_guide/storage/#project-directory){target="_blank"}** (`/yen/projects/...`) is 1 TB for a faculty project and 200 GB for a student project. It is backed up and can be shared with collaborators, so it holds what is slow to rebuild or cannot be replaced: the environment, the data and the results.
+- **[Scratch](/_user_guide/storage/#per-user-scratch){target="_blank"}** (`/scratch/users/$USER`) has much more room but is not backed up, and files older than 90 days are deleted at each scheduled downtime. It holds what can be downloaded or made again: the models, the caches and the training runs.
 
-Everything for this post is in one repository, [gsbdarc/local-finetune](https://github.com/gsbdarc/local-finetune){target="_blank"}. It splits files between two places on the Yens by how long they need to last:
+See [Storage on the Yens](/_user_guide/storage/){target="_blank"} for the details. The repository, [gsbdarc/local-finetune](https://github.com/gsbdarc/local-finetune){target="_blank"}, keeps nothing in home and puts each file in project space or on scratch:
 
 | What | Where | Why there |
 |---|---|---|
-| Kev's code and Python environment, about 8 GB | your project directory | it takes a while to build and has to last |
-| Training, validation and test files | your project directory | your data, backed up |
-| Scored answers | your project directory | your results |
-| Model weights, about 17 GB | `/scratch/users/$USER` | downloaded again in a few minutes if scratch is cleaned |
+| Kev's code and Python environment, about 8 GB | your project directory | slow to rebuild |
+| Training, validation and test files | your project directory | cannot be replaced |
+| Scored answers | your project directory | cannot be replaced |
+| Model weights, about 17 GB | `/scratch/users/$USER` | downloaded again in minutes |
 | Training runs and checkpoints, tens of GB | `/scratch/users/$USER` | large; copy the checkpoint you keep to your project directory |
 | Caches (Hugging Face, Triton, uv, CUDA) | `/scratch/users/$USER` | made again on the next run |
 
