@@ -226,7 +226,7 @@ Training changes the model a little at a time, in thousands of small updates cal
 `slurm/01_train.slurm` trains for three epochs:
 
 ```bash title="slurm/01_train.slurm"
-#!/bin/bash -l
+#!/bin/bash
 #SBATCH -J train
 #SBATCH -p gpu
 #SBATCH -G 1
