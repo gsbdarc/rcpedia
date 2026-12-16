@@ -68,7 +68,7 @@ A probability near 100% means the model is sure. Lower ones point to the filings
 
 ## The Data
 
-The labels come from Jev, TypeSafe's hosted System One model, which answered the three questions for every Item 5.02 filing from 2004 to 2026, with a probability for each option. The model here trains on those probabilities, not only on Jev's top answer, so it also learns which filings are close calls. This technique is called [knowledge distillation](https://arxiv.org/abs/1503.02531){target="_blank"}: a smaller "student" model learns to copy a larger "teacher" model's probabilities.
+The labels come from Jev, TypeSafe's hosted System One model, which answered the three questions for every Item 5.02 filing from 2004 to 2026, with a probability for each option. The model here trains on those probabilities, not only on Jev's top answer, so it also learns which filings are close calls. This technique is called [knowledge distillation](https://arxiv.org/abs/1503.02531){target="_blank"}, and training on probabilities rather than single answers is soft-label distillation: Jev is the "teacher", and the smaller local model is the "student" that learns to copy the teacher's probabilities.
 
 The filings are split by year, so every test filing is later than anything the model trained on:
 
