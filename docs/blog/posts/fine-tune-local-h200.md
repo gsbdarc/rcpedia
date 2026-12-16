@@ -80,7 +80,7 @@ The filings are split by year, so every test filing is later than anything the m
 
 For Q1 (status), a CEO change is a rare class: most Item 5.02 filings are not about a CEO change. So we balanced the classes in the training data: in half of the training filings Jev's answer to Q1 is a CEO change, and in the other half it is *not a CEO change*.
 
-Each line of the training files is one filing. `state` is the text the model reads, and each question lists its options in `criteria` and Jev's probability for each option in `target`. In `criteria`, each option can carry a longer description for the model; `null` means it has none, because these options already say what they mean. This is the Xponential filing's record, from `test1000.jsonl` (the training files use the same format):
+Each line of the training files is one filing. `state` is the text the model reads, and each question lists its options in `criteria` and Jev's probability for each option in `target`. This is the Xponential filing's record, from `test1000.jsonl` (the training files use the same format):
 
 ```{ .json .no-copy title="The Xponential record in test1000.jsonl" }
 {
@@ -151,6 +151,8 @@ Each line of the training files is one filing. `state` is the text the model rea
   }
 }
 ```
+
+In `criteria`, each option is a key, and its value is an optional description that tells the model more about that option. A question about support tickets, for example, might use `"billing": "Payments and refunds"`, where the short option name needs explaining. Here every value is `null`, meaning no description, because each option is already a full sentence. The `future` question has no `criteria` at all: as a Noul question, its options are always true and false.
 
 ## The Model
 
