@@ -175,7 +175,7 @@ export PROJECT=$PWD
 source env.sh
 ```
 
-### Where Files Go
+### Storage
 
 Your home directory (`/home/users/$USER`) is limited to 80 GB. Kev's environment, the models and the training runs together are well over that, so this guide keeps its files in your faculty or student project space on the Yens and on scratch.
 
