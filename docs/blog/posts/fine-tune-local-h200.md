@@ -148,6 +148,7 @@ This is the Xponential filing's record. `state` is the text the model reads, and
 
 - **`criteria`:** each option is a key, and its value is an optional description that tells the model more about that option. Every value here is `null`, meaning no description, because each option is already a full sentence.
 - **`target`:** Jev's probability for every option. For `status`, Jev gives *leaving the company entirely* 0.94, *another role at the company* 0.03, and each of the other six options 0.01 or less. Kev's trainer trains against `target`, so the model learns from the whole distribution.
+- **`label`:** a single answer per question, such as Jev's top option. Training on labels alone is hard-label distillation: the student learns what the teacher picked but not how sure it was. This guide trains on `target` instead, so the record above leaves `label` out.
 - **`future`:** has no `criteria`, because as a Noul question its options are always true and false.
 
 ## The Model
