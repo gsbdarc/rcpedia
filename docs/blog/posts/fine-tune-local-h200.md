@@ -88,7 +88,7 @@ The filings are split by year, so every test filing is later than anything the m
 | `valid.jsonl` | 2,000 | 1,016 | 2019 to 2021 | choosing settings, such as how many epochs |
 | `test1000.jsonl` | 1,000 | 698 | 2022 to 2026 | reporting the final score |
 
-The CEO changes (Q1) column counts the filings where Jev's most likely answer to Q1 (status) is one of the seven options in which the CEO leaves or steps away from the role. Among all Item 5.02 filings, CEO changes are rare: about 13% of them. We balanced the classes for Q1 (status), so about half the training and validation filings are CEO changes, as the table shows. The test file has more, about 70%, so that the rarer kinds of CEO change have enough filings to score.
+The CEO changes (Q1) column counts the filings where Jev's most likely answer to Q1 (status) is one of the seven options in which the CEO leaves or steps away from the role. Among all Item 5.02 filings, CEO changes are rare: about 13% of them. We balanced the classes for Q1 (status), so about half the training and validation filings are CEO changes, as the table shows. The test file has more, about 70%, so that the rarer kinds of CEO change have enough filings to score. Training uses every training filing and all three questions, but the scores in [Results](#results) count only Q1 on the filings in this column.
 
 This is the Xponential filing's record. `state` is the text the model reads, and each question lists its options in `criteria` and Jev's probability for each option in `target`:
 
