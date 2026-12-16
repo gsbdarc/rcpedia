@@ -233,7 +233,7 @@ Training changes the model a little at a time, in thousands of small updates cal
 #SBATCH -C GPU_MODEL:H200
 #SBATCH -c 24
 #SBATCH --mem=92G
-#SBATCH -t 1-00:00:00
+#SBATCH -t 1-0
 #SBATCH -o logs/%x-%j.out
 
 set -euo pipefail
