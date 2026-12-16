@@ -20,8 +20,6 @@ Everything runs on Stanford systems, and no filing is sent to an outside service
 !!! warning "Check your data license"
     Many data licenses restrict machine learning use on their own terms. Review your data agreement before training a model on [licensed data](/_policies/security/#licensed-data){target="_blank"}, and contact the [DAG team at the Research Hub](https://gsbresearchhub.stanford.edu/support-units/data-acquisition-and-governance){target="_blank"} with licensing questions.
 
-We prepared the labeled data for this example. To train on your own task, keep the scripts and replace the three data files with your own labeled examples (see [Running It on Your Own Data](#running-it-on-your-own-data)).
-
 If you are new to fine-tuning, start with our earlier post, [Fine-Tuning Open Source Models](/blog/2025/11/07/fine-tuning-open-source-models/){target="_blank"}. It covers LoRA, data formats and when fine-tuning is worth it, using a cloud service for the training step. This guide runs the training on the Yens instead.
 
 ## The Task
