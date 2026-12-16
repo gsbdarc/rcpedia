@@ -78,7 +78,7 @@ The filings are split by year, so every test filing is later than anything the m
 | `valid.jsonl` | 2,000 | 2019 to 2021 | choosing settings, such as how many epochs |
 | `test1000.jsonl` | 1,000 | 2022 to 2026 | reporting the final score |
 
-Half of the training filings are CEO changes: filings where Jev's answer to Q1 (status) says the CEO is giving up or stepping away from the role. Among all Item 5.02 filings, CEO changes are much rarer, and a model trained on that mix could do well by nearly always answering "not a CEO change" while learning little about CEO changes.
+Most Item 5.02 filings are not about a CEO change. If the training data had that same mix, the model could be right most of the time by always answering *not a CEO change*, without learning anything about CEO changes. So we made half of the training filings CEO changes.
 
 Each line of the training files is one filing. `state` is the text the model reads, and each question lists its options in `criteria` and Jev's probability for each option in `target`. This is one record from `train.jsonl`, a 2015 Getty Realty filing:
 
