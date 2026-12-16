@@ -36,9 +36,9 @@ The model reads the Item 5.02 text of a filing like this one and answers three q
 
 For the Xponential filing, the answers are:
 
-- **Q1. Status.** The CEO leaves the company entirely: the CEO is giving up both the CEO role and the board seat.
-- **Q2. Why.** Illness: the filing says the CEO is retiring due to health reasons.
-- **Q3. Future.** Yes: the CEO stays on until a successor is found, so the change takes effect later.
+- **Q1. Status.** *Leaves the company entirely*, since the CEO is giving up both the CEO role and the board seat.
+- **Q2. Why.** *Illness*, since the filing says the CEO is retiring due to health reasons.
+- **Q3. Future.** *Yes*, since the CEO stays on until a successor is found.
 
 ## System One Models
 
