@@ -305,7 +305,13 @@ This is the training loss of our run, the same numbers the script sends to W&B. 
 
 ### Results
 
-The first row is the starting point: Kev-4B as released, before any of the training in this guide. The score is agreement with Jev on the status question, for the test filings where Jev says the CEO changed. These are the hard cases: most filings are not a CEO change, and a model can get those right without learning much.
+The score is **status agreement on CEO changes**:
+
+- **Which question:** only Q1 (status). Q2 (why) and Q3 (future) are not part of this score.
+- **Which filings:** the 698 of the 1,000 test filings where Jev's answer to Q1 is a CEO change. The other filings are easier: most filings are not a CEO change, and a model can get those right without learning much.
+- **What counts as right:** the option the model rates most likely is the same as Jev's. A score of 0.871 means the model agrees with Jev on 87.1% of those filings. Jev's answers stand in for the right answers here; there is no hand-checked answer key.
+
+The first row is the starting point: Kev-4B as released, before any of the training in this guide.
 
 | Run | Steps | Training time on one H200 | Status agreement on CEO changes |
 |---|---|---|---|
