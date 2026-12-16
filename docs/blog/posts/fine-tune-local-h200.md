@@ -115,6 +115,7 @@ This is the Xponential filing's record. `state` is the text the model reads, and
         "the CEO is leaving the company entirely (including death)": null,
         "an interim or acting CEO is stepping aside for a permanent one": null
       },
+      "label": "the CEO is leaving the company entirely (including death)",
       "target": {
         "the CEO is not leaving the CEO position (the filing is about someone else)": 0.01,
         "the CEO is stepping away temporarily (medical or other leave) and is expected to return": 0.01,
@@ -139,6 +140,7 @@ This is the Xponential filing's record. `state` is the text the model reads, and
         "other: interim CEO stepping aside, merger or acquisition, company closed, or not a real turnover": null,
         "the filing gives no reason for the departure": null
       },
+      "label": "the departing CEO left because of illness",
       "target": {
         "the departing CEO died in office": 0.0,
         "the departing CEO left because of illness": 0.82,
@@ -153,6 +155,7 @@ This is the Xponential filing's record. `state` is the text the model reads, and
     "future": {
       "type": "noul",
       "instructions": "Does the change to the CEO position take effect at a future date (announced in advance), rather than immediately or already?",
+      "label": true,
       "target": {
         "false": 0.24,
         "true": 0.76
@@ -164,7 +167,7 @@ This is the Xponential filing's record. `state` is the text the model reads, and
 
 - **`criteria`:** each option is a key, and its value is an optional description that tells the model more about that option. Every value here is `null`, meaning no description, because each option is already a full sentence.
 - **`target`:** Jev's probability for every option, the numbers listed above. Kev's trainer trains against `target`, so the model learns from the whole distribution.
-- **`label`:** a single answer per question, such as Jev's top option. Training on labels alone is hard-label distillation: the student learns what the teacher picked but not how sure it was. This guide trains on `target` instead. Our files still carry a `label`, set to Jev's top option, only because Kev's loader expects one; the record above leaves it out.
+- **`label`:** a single answer per question, such as Jev's top option. Training on labels alone is hard-label distillation: the student learns what the teacher picked but not how sure it was. This guide trains on `target` instead. The record still has a `label`, set to Jev's top option, because Kev's loader expects one on every question.
 - **`future`:** a Noul question, so its options are true and false.
 
 ## Setup
