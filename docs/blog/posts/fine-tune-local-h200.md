@@ -165,9 +165,9 @@ This is the Xponential filing's record. `state` is the text the model reads, and
 
 ### Where Everything Lives
 
-Your home directory (`/home/users/$USER`) is limited to 80 GB. Kev's environment, the models and the training runs together are well over that, so this guide keeps its files in project space and on scratch.
+Your home directory (`/home/users/$USER`) is limited to 80 GB. Kev's environment, the models and the training runs together are well over that, so this guide keeps its files in your faculty or student project space on the Yens and on scratch.
 
-- **[Project space](/_user_guide/storage/#project-directory){target="_blank"}** (`/yen/projects/...`) is backed up and can be shared with collaborators, so it holds what is slow to rebuild or cannot be replaced: the environment, the data and the results.
+- **[Faculty or student project space](/_user_guide/storage/#project-directory){target="_blank"}** (`/yen/projects/...`) is backed up and can be shared with collaborators, so it holds what is slow to rebuild or cannot be replaced: the environment, the data and the results.
 - **[Scratch](/_user_guide/storage/#per-user-scratch){target="_blank"}** (`/scratch/users/$USER`) has much more room but is not backed up, and files older than 90 days are deleted at each scheduled downtime. It holds what can be downloaded or made again: the models, the caches and the training runs.
 
 See [Storage on the Yens](/_user_guide/storage/){target="_blank"} for the details. In the repository, [gsbdarc/local-finetune](https://github.com/gsbdarc/local-finetune){target="_blank"}, the file [`env.sh`](https://github.com/gsbdarc/local-finetune/blob/main/env.sh){target="_blank"} sets every path and cache location, so each file goes here:
@@ -181,7 +181,7 @@ See [Storage on the Yens](/_user_guide/storage/){target="_blank"} for the detail
 | Training runs and checkpoints, tens of GB | `/scratch/users/$USER` (copy the checkpoint you keep to your project directory) |
 | Caches (Hugging Face, Triton, uv, CUDA) | `/scratch/users/$USER` |
 
-[Python environments](/_user_guide/python_envs/){target="_blank"} cannot be moved once built: the environment's scripts record the path they were built at. Build it where it will stay, in project space.
+[Python environments](/_user_guide/python_envs/){target="_blank"} cannot be moved once built: the environment's scripts record the path they were built at. Build it where it will stay, in your project space.
 
 To set the paths, start on an interactive Yen node, clone the repository into your [project directory](/_user_guide/storage/#project-directory){target="_blank"}, and point `PROJECT` at it:
 
