@@ -163,7 +163,7 @@ This guide does a **full fine-tune** starting from Kev-4B: every weight in the m
 
 ## How Training Works
 
-Training repeats one step many times. In each **optimizer step**, the model answers a few filings, the trainer measures how far its probabilities are from Jev's `target`, and the optimizer adjusts every weight to bring them closer. The trainer is Kev's own, `kev.train`: a PyTorch training loop built on Hugging Face Transformers, with the AdamW optimizer.
+Training changes the model a little at a time, in thousands of small updates called **optimizer steps**. In each step, the model answers a few filings, the trainer measures how far its probabilities are from Jev's `target`, and the optimizer adjusts every weight to bring them closer. The trainer is Kev's own, `kev.train`: a PyTorch training loop built on Hugging Face Transformers, with the AdamW optimizer.
 
 These are the choices the training job makes:
 
