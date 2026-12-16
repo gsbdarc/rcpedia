@@ -11,7 +11,7 @@ description: "Run a full fine-tune of a 4-billion-parameter open model for sever
 
 # Fine-Tuning a Local Model on One Yen H200
 
-This guide fine-tunes Kev-4B, a 4-billion-parameter open model, on one H200 GPU on the Yens. The example task is reading SEC 8-K filings about executive changes and deciding what happened to the company's CEO: whether the CEO left, why, and whether the change was announced in advance. The model trains for three full passes over 54,000 filings labeled by a much larger hosted model.
+This guide fine-tunes Kev-4B, a 4-billion-parameter open model, on one H200 GPU on the Yens. The example task is reading SEC 8-K filings about executive changes and deciding what happened to the company's CEO: whether the CEO left, why, and whether the change was announced in advance. The model trains for three full passes over more than 54,000 filings labeled by a much larger hosted model.
 
 Everything runs on Stanford systems, and no filing is sent to an outside service, so the same setup works for data whose license or data use agreement keeps it at Stanford.
 
