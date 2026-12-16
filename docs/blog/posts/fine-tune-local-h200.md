@@ -195,12 +195,6 @@ See [Storage on the Yens](/_user_guide/storage/){target="_blank"} for the detail
 
 [Python environments](/_user_guide/python_envs/){target="_blank"} cannot be moved once built: the environment's scripts record the path they were built at. Build it where it will stay, in your project space.
 
-Notes on some of the settings in `env.sh`:
-
-- `UV_PYTHON_INSTALL_DIR` sits next to the environment because the environment's `python` is a link into it. If it were on scratch, cleaning scratch would break the environment.
-- `HF_HUB_OFFLINE=1` stops jobs from contacting Hugging Face, so a training run never pauses to download a model. The download step below turns it off for that one command.
-- The Triton, TorchInductor and CUDA caches hold compiled GPU kernels. They default to your home directory and can grow to several GB, so `env.sh` moves them to scratch.
-
 Every job in the repository sources `env.sh` first.
 
 ### Run the Setup
