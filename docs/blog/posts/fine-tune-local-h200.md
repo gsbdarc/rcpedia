@@ -165,12 +165,12 @@ This is the Xponential filing's record. `state` is the text the model reads, and
 
 ### Where Everything Lives
 
-Your home directory (`/home/users/$USER`) is limited to 80 GB. Kev's environment, the models and the training runs together are well over that, so this guide keeps its files in project space and on scratch. Many tools put their caches in home by default, which is why `env.sh` moves them.
+Your home directory (`/home/users/$USER`) is limited to 80 GB. Kev's environment, the models and the training runs together are well over that, so this guide keeps its files in project space and on scratch.
 
 - **[Project space](/_user_guide/storage/#project-directory){target="_blank"}** (`/yen/projects/...`) is 1 TB for a faculty project and 200 GB for a student project. It is backed up and can be shared with collaborators, so it holds what is slow to rebuild or cannot be replaced: the environment, the data and the results.
 - **[Scratch](/_user_guide/storage/#per-user-scratch){target="_blank"}** (`/scratch/users/$USER`) has much more room but is not backed up, and files older than 90 days are deleted at each scheduled downtime. It holds what can be downloaded or made again: the models, the caches and the training runs.
 
-See [Storage on the Yens](/_user_guide/storage/){target="_blank"} for the details. The repository, [gsbdarc/local-finetune](https://github.com/gsbdarc/local-finetune){target="_blank"}, puts each file here:
+See [Storage on the Yens](/_user_guide/storage/){target="_blank"} for the details. In the repository, [gsbdarc/local-finetune](https://github.com/gsbdarc/local-finetune){target="_blank"}, the file [`env.sh`](https://github.com/gsbdarc/local-finetune/blob/main/env.sh){target="_blank"} sets every path and cache location, so each file goes here:
 
 | What | Where |
 |---|---|
@@ -183,9 +183,7 @@ See [Storage on the Yens](/_user_guide/storage/){target="_blank"} for the detail
 
 [Python environments](/_user_guide/python_envs/){target="_blank"} cannot be moved once built: the environment's scripts record the path they were built at. Build it where it will stay, in project space.
 
-### Set the Paths
-
-`env.sh` sets every path and cache location, so nothing large lands in your 80 GB home directory. Start on an interactive Yen node, clone the repository into your [project directory](/_user_guide/storage/#project-directory){target="_blank"}, and point `PROJECT` at it:
+To set the paths, start on an interactive Yen node, clone the repository into your [project directory](/_user_guide/storage/#project-directory){target="_blank"}, and point `PROJECT` at it:
 
 ```bash title="Clone the repository into your project directory"
 cd /yen/projects/students/<your-project-dir>
@@ -195,11 +193,11 @@ export PROJECT=$PWD
 source env.sh
 ```
 
-[`env.sh`](https://github.com/gsbdarc/local-finetune/blob/main/env.sh){target="_blank"} puts Kev's environment, the data and the results under `$PROJECT`, and the models, training runs and caches under `/scratch/users/$USER/local-finetune`. Notes on some of its settings:
+Notes on some of the settings in `env.sh`:
 
 - `UV_PYTHON_INSTALL_DIR` sits next to the environment because the environment's `python` is a link into it. If it were on scratch, cleaning scratch would break the environment.
 - `HF_HUB_OFFLINE=1` stops jobs from contacting Hugging Face, so a training run never pauses to download a model. The download step below turns it off for that one command.
-- The Triton, TorchInductor and CUDA caches hold compiled GPU kernels. They default to your home directory and can grow to several GB.
+- The Triton, TorchInductor and CUDA caches hold compiled GPU kernels. They default to your home directory and can grow to several GB, so `env.sh` moves them to scratch.
 
 Every job in the repository sources `env.sh` first.
 
