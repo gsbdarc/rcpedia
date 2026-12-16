@@ -80,24 +80,24 @@ The filings are split by year, so every test filing is later than anything the m
 
 For Q1 (status), a CEO change is a rare class: most Item 5.02 filings are not about a CEO change. So we balanced the classes in the training data: in half of the training filings Jev's answer to Q1 is a CEO change, and in the other half it is *not a CEO change*.
 
-Each line of the training files is one filing. `state` is the text the model reads, and each question lists its options in `criteria` and Jev's probability for each option in `target`. In `criteria`, each option can carry a longer description for the model; `null` means it has none, because these options already say what they mean. This is one record from `train.jsonl`, a 2015 Getty Realty filing:
+Each line of the training files is one filing. `state` is the text the model reads, and each question lists its options in `criteria` and Jev's probability for each option in `target`. In `criteria`, each option can carry a longer description for the model; `null` means it has none, because these options already say what they mean. This is the Xponential filing's record, from `test1000.jsonl` (the training files use the same format):
 
-```{ .json .no-copy title="One training record, shortened" }
+```{ .json .no-copy title="The Xponential record, shortened" }
 {
-  "state": "GETTY REALTY CORP /MD/\nForm 8-K filed 2015-11-06, Item 5.02\n\nOn November 4, 2015, Getty Realty Corp. ...",
+  "state": "Xponential Fitness, Inc.\nForm 8-K filed 2025-05-15, Item 5.02\n\nOn May 15, 2025, Xponential Fitness, Inc. ...",
   "questions": {
     "status": {
       "type": "choice",
       "instructions": "What happens to the company's chief executive officer, according to this filing?",
       "criteria": {
-        "the CEO is not leaving the CEO position (the filing is about someone else)": null,
+        "the CEO is leaving the company entirely (including death)": null,
         "the CEO gives up the CEO title but stays at the company in another executive or advisory role": null,
         ...
       },
-      "label": "the CEO gives up the CEO title but stays at the company in another executive or advisory role",
+      "label": "the CEO is leaving the company entirely (including death)",
       "target": {
-        "the CEO is not leaving the CEO position (the filing is about someone else)": 0.0,
-        "the CEO gives up the CEO title but stays at the company in another executive or advisory role": 1.0,
+        "the CEO is leaving the company entirely (including death)": 0.94,
+        "the CEO gives up the CEO title but stays at the company in another executive or advisory role": 0.03,
         ...
       }
     },
@@ -344,7 +344,7 @@ Add `valid` as a third argument to score on the 2,000 validation filings instead
 
 ## Running It on Your Own Data
 
-To fine-tune on your own task, put your own `train.jsonl`, `valid.jsonl` and `test1000.jsonl` in `$PROJECT/data`, one filing or document per line in the [record format above](#the-data). Each question needs its options in `criteria`, your answer in `label`, and a probability for each option in `target`. A hand label puts 1.0 on one option and 0.0 on the rest, as in the status question above.
+To fine-tune on your own task, put your own `train.jsonl`, `valid.jsonl` and `test1000.jsonl` in `$PROJECT/data`, one filing or document per line in the [record format above](#the-data). Each question needs its options in `criteria`, your answer in `label`, and a probability for each option in `target`. A hand label puts 1.0 on one option and 0.0 on the rest.
 
 ## More GPUs on Marlowe
 
