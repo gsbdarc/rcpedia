@@ -329,7 +329,7 @@ The released model was weakest when the CEO leaves the company entirely: it agre
 
 Most of the gain comes in the first epoch, and epochs 2 and 3 add a little more.
 
-To pick which checkpoint to keep, compare them on the validation filings. We compared epochs 2 and 3: on the 1,019 validation CEO changes, epoch 3 agreed with Jev more often (0.889 against 0.866). So we keep epoch 3, and its test score, 0.871, is the one to report.
+To pick which checkpoint to keep, compare them on the validation filings. Epoch 3 also scored best there, so it is the one we keep.
 
 On the [Xponential filing](#the-task) from the start of this guide, the answers before and after training look like this. Each cell is the answer the model rates most likely, with its probability:
 
