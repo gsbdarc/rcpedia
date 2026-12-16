@@ -32,7 +32,7 @@ The model reads the Item 5.02 text of one filing and answers three questions wit
 2. **Why.** If the CEO is leaving, why, judging only from the filing? There are eight options: died, illness, pushed out over performance, dismissed over legal or policy violations, retired, new job, other, or no reason given.
 3. **Future.** Was the change announced in advance? The answer is yes or no.
 
-For example, in a [Getty Realty 8-K filed in November 2015](https://www.sec.gov/Archives/edgar/data/1052752/000119312515370190/d37749d8k.htm){target="_blank"}, the CEO retires at the end of the year and later works for the company as a paid consultant. The answers are: status, the CEO gives up the title but stays at the company in another role (the consulting); why, retirement; and future, yes, since the retirement was announced about two months ahead. The same filing appears as a training record under [The Data](#the-data).
+For example, in a [Getty Realty 8-K filed in November 2015](https://www.sec.gov/Archives/edgar/data/1052752/000119312515370190/d37749d8k.htm){target="_blank"}, the CEO retires at the end of the year and later works for the company as a paid consultant. The retirement was announced about two months ahead.
 
 ## System One Models
 
@@ -43,6 +43,16 @@ Each question has a type:
 - **Choice** asks the model to pick one of a set of named options. Status (Q1) and why (Q2) are Choice questions.
 - **Noul** is a yes-or-no question, and the model gives the probability of yes. Future (Q3) is a Noul question.
 - **Score** places the document on ordered levels, such as low, medium and high. This guide does not use it.
+
+For the Getty Realty filing, the state is the filing's Item 5.02 text, and Jev answers the three questions like this:
+
+| Question | Type | Jev's answer |
+|---|---|---|
+| Status | Choice | 1.00 the CEO gives up the CEO title but stays at the company in another executive or advisory role; 0.00 for each of the other seven options |
+| Why | Choice | 0.99 the departing CEO retired voluntarily; 0.01 the filing gives no reason |
+| Future | Noul | 0.98 probability of yes |
+
+The consulting agreement is what puts this retirement under "stays at the company" rather than "leaves the company entirely". The same filing appears as a training record under [The Data](#the-data).
 
 The probabilities show how sure the model is, so you can check the filings it is unsure of by hand.
 
