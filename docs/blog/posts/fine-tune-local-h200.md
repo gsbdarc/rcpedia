@@ -307,7 +307,7 @@ This is the training loss of our run, the same numbers the script sends to W&B. 
 
 The score is **Q1 (status) agreement on CEO changes**:
 
-- **Which question:** only Q1 (status). Q2 (why) and Q3 (future) are not part of this score.
+- **Which question:** we present the fine-tuning results for Q1 (status).
 - **Which filings:** the 698 of the 1,000 test filings where Jev's answer to Q1 is a CEO change. The validation scores below count the 1,016 such filings among the 2,000 validation filings. The task is telling apart what happened to a CEO who changed, and only these filings measure that. The rest have Jev's answer *not a CEO change*, and their records carry only Q1, since Q2 and Q3 mean nothing when the CEO stays.
 - **What counts as right:** the option the model rates most likely is the same as Jev's. A score of 0.871 means the model agrees with Jev on 87.1% of those filings. Jev's answers stand in for the right answers here; there is no hand-checked answer key.
 
