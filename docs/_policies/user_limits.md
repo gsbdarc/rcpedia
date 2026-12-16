@@ -41,7 +41,7 @@ Jobs submitted to [Yen Slurm](/_user_guide/slurm/){target="_blank"} have the fol
 |  dev           |    2               |  48000                 | 46                    | 2 / 2                            | 2 hours (1 hour)      |
 |  gpu           |    no cap          |  no cap                | no cap                | 5 / 20                           | 1 day (2 hours)       |
 
-The `long` partition also caps all users combined at 1,200 CPUs and 5,500 GB of memory, so a `long` job can wait in the queue even when there are idle cores.
+The `long` partition also caps all users combined at 1,536 CPUs and 7,000 GB of memory, so a `long` job can wait in the queue even when there are idle cores.
 
 The `gpu` partition limits GPUs instead of CPUs and memory: each user can have up to 4 GPUs at once, and every job must request at least one GPU (`-G 1`).
 
