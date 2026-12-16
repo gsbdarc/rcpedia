@@ -30,15 +30,15 @@ For example, a [Xponential Fitness 8-K filed in May 2025](https://www.sec.gov/Ar
 
 The model reads the Item 5.02 text of a filing like this one and answers three questions with fixed answers:
 
-1. **Status.** What happens to the CEO? There are eight options: not a CEO change, temporary leave, becomes executive chair, becomes non-executive chair, stays as a director only, takes another role at the company, leaves the company entirely, or an interim CEO steps aside.
-2. **Why.** If the CEO is leaving, why, judging only from the filing? There are eight options: died, illness, pushed out over performance, dismissed over legal or policy violations, retired, new job, other, or no reason given.
-3. **Future.** Was the change announced in advance? The answer is yes or no.
+- **Q1. Status.** What happens to the CEO? There are eight options: not a CEO change, temporary leave, becomes executive chair, becomes non-executive chair, stays as a director only, takes another role at the company, leaves the company entirely, or an interim CEO steps aside.
+- **Q2. Why.** If the CEO is leaving, why, judging only from the filing? There are eight options: died, illness, pushed out over performance, dismissed over legal or policy violations, retired, new job, other, or no reason given.
+- **Q3. Future.** Was the change announced in advance? The answer is yes or no.
 
 For the Xponential filing, the answers are:
 
-1. **Status.** The CEO leaves the company entirely: the CEO is giving up both the CEO role and the board seat.
-2. **Why.** Illness: the filing says the CEO is retiring due to health reasons.
-3. **Future.** Yes: the CEO stays on until a successor is found, so the change takes effect later.
+- **Q1. Status.** The CEO leaves the company entirely: the CEO is giving up both the CEO role and the board seat.
+- **Q2. Why.** Illness: the filing says the CEO is retiring due to health reasons.
+- **Q3. Future.** Yes: the CEO stays on until a successor is found, so the change takes effect later.
 
 ## System One Models
 
@@ -46,8 +46,8 @@ Both models in this guide are **System One** models, a type of model defined by 
 
 Each question has a type:
 
-- **Choice** asks the model to pick one of a set of named options. Status (Q1) and why (Q2) are Choice questions.
-- **Noul** is a yes-or-no question, and the model gives the probability of yes. Future (Q3) is a Noul question.
+- **Choice** asks the model to pick one of a set of named options. Q1 (status) and Q2 (why) are Choice questions.
+- **Noul** is a yes-or-no question, and the model gives the probability of yes. Q3 (future) is a Noul question.
 - **Score** places the document on ordered levels, such as low, medium and high. This guide does not use it.
 
 For the Xponential filing, the state is its Item 5.02 text:
@@ -61,9 +61,9 @@ On May 15, 2025, Xponential Fitness, Inc. (the “Company”) announced that Mar
 
 Jev answers each question with probabilities:
 
-1. **Status.** 94% that the CEO leaves the company entirely, 3% that the CEO stays in another role, and the rest spread over the other options.
-2. **Why.** 82% illness and 18% voluntary retirement. The filing says both: the CEO intends to retire, due to health reasons.
-3. **Future.** 76% that the change was announced in advance.
+- **Q1. Status.** 94% that the CEO leaves the company entirely, 3% that the CEO stays in another role, and the rest spread over the other options.
+- **Q2. Why.** 82% illness and 18% voluntary retirement. The filing says both: the CEO intends to retire, due to health reasons.
+- **Q3. Future.** 76% that the change was announced in advance.
 
 A probability near 100% means the model is sure. Lower ones point to the filings worth checking by hand.
 
