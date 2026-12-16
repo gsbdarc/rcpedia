@@ -145,9 +145,6 @@ Each line of the training files is one filing. `state` is the text the model rea
         "true": 0.76
       }
     }
-  },
-  "_meta": {
-    "id": "0001193125-25-120372"
   }
 }
 ```
