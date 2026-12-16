@@ -309,7 +309,7 @@ This is the training loss of our run, the same numbers the script sends to W&B. 
 
 ### Results
 
-Each score is Q1 (status) agreement on CEO changes, described under [The Data](#the-data). The first row is the starting point: Kev-4B as released, before any of the training in this guide.
+Each score is Q1 (status) agreement on CEO changes, described under [The Data](#the-data). The first point is the starting point: Kev-4B as released, before any of the training in this guide.
 
 ![Q1 (status) agreement on CEO changes: 0.589 for Kev-4B as released, 0.841 after epoch 1, 0.850 after epoch 2 and 0.871 after epoch 3](/assets/images/fine-tune-local-agreement.png)
 
