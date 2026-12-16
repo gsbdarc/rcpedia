@@ -44,15 +44,37 @@ Each question has a type:
 - **Noul** is a yes-or-no question, and the model gives the probability of yes. Future (Q3) is a Noul question.
 - **Score** places the document on ordered levels, such as low, medium and high. This guide does not use it.
 
-For the Getty Realty filing, the state is the filing's Item 5.02 text, and Jev answers the three questions like this:
+For the Getty Realty filing, the state is the filing's Item 5.02 text. These are the three questions as they are sent, with Jev's probabilities for each answer, taken from the training data on the Yens:
 
-| Question | Type | Jev's answer |
-|---|---|---|
-| Status | Choice | 1.00 the CEO gives up the CEO title but stays at the company in another executive or advisory role; 0.00 for each of the other seven options |
-| Why | Choice | 0.99 the departing CEO retired voluntarily; 0.01 the filing gives no reason |
-| Future | Noul | 0.98 probability of yes |
+```{ .json .no-copy title="Jev's answers for the Getty Realty 8-K, shortened" }
+{
+  "status": {
+    "type": "choice",
+    "instructions": "What happens to the company's chief executive officer, according to this filing?",
+    "target": {
+      "the CEO gives up the CEO title but stays at the company in another executive or advisory role": 1.0,
+      "the CEO is leaving the company entirely (including death)": 0.0,
+      ...
+    }
+  },
+  "why": {
+    "type": "choice",
+    "instructions": "If the chief executive is leaving the CEO position, why, according to this filing? Judge only from what the filing says.",
+    "target": {
+      "the departing CEO retired voluntarily": 0.99,
+      "the filing gives no reason for the departure": 0.01,
+      ...
+    }
+  },
+  "future": {
+    "type": "noul",
+    "instructions": "Does the change to the CEO position take effect at a future date (announced in advance), rather than immediately or already?",
+    "target": {"true": 0.98, "false": 0.02}
+  }
+}
+```
 
-The consulting agreement is what puts this retirement under "stays at the company" rather than "leaves the company entirely". The same filing appears as a training record under [The Data](#the-data).
+The consulting agreement is what puts this retirement under "stays at the company" rather than "leaving the company entirely". The options left out (`...`) all have probability 0.0.
 
 The probabilities show how sure the model is, so you can check the filings it is unsure of by hand.
 
@@ -70,7 +92,7 @@ The filings are split by year, so every test filing is later than anything the m
 
 Most Item 5.02 filings are not about the CEO. To give the model enough CEO changes to learn from, half of the training filings are CEO changes. The test file also has more CEO changes than usual, so when we measure agreement with Jev on it, each filing is weighted to reflect how common its kind is among all Item 5.02 filings.
 
-Each line of the training files is one filing. `state` is the text the model reads, and each question lists its options in `criteria` and Jev's probability for each option in `target`:
+Each line of the training files is one filing. `state` is the text the model reads, and each question lists its options in `criteria` and Jev's probability for each option in `target`. This is the Getty filing as it appears in `train.jsonl`:
 
 ```{ .json .no-copy title="One training record, shortened" }
 {
