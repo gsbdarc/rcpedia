@@ -52,10 +52,11 @@ Each question has a type:
 
 For the Xponential filing, the state is its Item 5.02 text:
 
-> Xponential Fitness, Inc.  
-> Form 8-K filed 2025-05-15, Item 5.02
->
-> On May 15, 2025, Xponential Fitness, Inc. (the “Company”) announced that Mark King, the Company’s Chief Executive Officer (“CEO”) and a member of the Company’s board of directors (the “Board”), has informed the Company’s Board that he intends to retire as the Company’s CEO and as a Director due to health reasons. Mr. King will continue to serve as the Company’s CEO throughout the search process for a successor until his retirement.
+!!! example "The state"
+    Xponential Fitness, Inc.  
+    Form 8-K filed 2025-05-15, Item 5.02
+
+    On May 15, 2025, Xponential Fitness, Inc. (the “Company”) announced that Mark King, the Company’s Chief Executive Officer (“CEO”) and a member of the Company’s board of directors (the “Board”), has informed the Company’s Board that he intends to retire as the Company’s CEO and as a Director due to health reasons. Mr. King will continue to serve as the Company’s CEO throughout the search process for a successor until his retirement.
 
 Jev answers each question with probabilities:
 
