@@ -53,17 +53,13 @@ Form 8-K filed 2025-05-15, Item 5.02
 On May 15, 2025, Xponential Fitness, Inc. (the “Company”) announced that Mark King, the Company’s Chief Executive Officer (“CEO”) and a member of the Company’s board of directors (the “Board”), has informed the Company’s Board that he intends to retire as the Company’s CEO and as a Director due to health reasons. Mr. King will continue to serve as the Company’s CEO throughout the search process for a successor until his retirement.
 ```
 
-These are the actual answers from Jev, from Kev-4B as released, and from Kev-4B after the three epochs of training in this guide. Each cell is the model's top option and its probability:
+Jev answers each question with probabilities:
 
-| Question | Jev | Kev-4B as released | Kev-4B after training |
-|---|---|---|---|
-| Status | leaving the company entirely, 0.94 | not leaving the CEO position, 0.30 | leaving the company entirely, 0.63 |
-| Why | left because of illness, 0.82 | left because of illness, 0.59 | left because of illness, 0.85 |
-| Future (probability of yes) | 0.76 | 0.66 | 0.79 |
+- **Status:** 94% that the CEO leaves the company entirely, 3% that the CEO stays in another role, and the rest spread over the other options.
+- **Why:** 82% illness and 18% voluntary retirement. The filing says both: the CEO intends to retire, due to health reasons.
+- **Future:** 76% that the change was announced in advance.
 
-The released model gets the reason right but misses that the CEO is leaving at all. After training it agrees with Jev on all three questions.
-
-The probabilities show how sure the model is, so you can check the filings it is unsure of by hand.
+A probability near 100% means the model is sure. Lower ones point to the filings worth checking by hand.
 
 ## The Data
 
@@ -316,6 +312,16 @@ The first row is the starting point: Kev-4B as released, before any of the train
 | Epoch 3 | 10,206 | about 16.8 hours | 0.871 |
 
 Most of the gain comes in the first epoch. To choose a checkpoint, score the candidates on the 2,000 validation filings: there epoch 3 also beats epoch 2 (0.889 against 0.866), so epoch 3 is the checkpoint to keep, and 0.871 is its score to report.
+
+On the [Xponential filing](#the-task) from the start of this guide, the answers before and after training look like this. Each cell is the answer the model rates most likely, with its probability:
+
+| Question | Jev | Kev-4B before training | Kev-4B after training |
+|---|---|---|---|
+| What happens to the CEO? | Leaves the company (94%) | Not a CEO change (30%) | Leaves the company (63%) |
+| Why? | Illness (82%) | Illness (59%) | Illness (85%) |
+| Announced in advance? | Yes (76%) | Yes (66%) | Yes (79%) |
+
+Before training, Kev's most likely status answer is wrong, and it gives that answer only 30%, with the rest spread over the other options. After training, Kev gives the same answers as Jev on all three questions.
 
 `slurm/02_score.slurm` serves a model on one GPU, answers the filings with it, and scores the answers against Jev's. The end-of-epoch snapshots are in `$RUNS/epochs3-snapshots`:
 
