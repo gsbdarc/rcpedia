@@ -311,12 +311,7 @@ This is the training loss of our run, the same numbers the script sends to W&B. 
 
 Each score is Q1 (status) agreement on CEO changes, described under [The Data](#the-data). The first row is the starting point: Kev-4B as released, before any of the training in this guide.
 
-| Run | Steps | Training time on one H200 | Q1 (status) agreement on CEO changes |
-|---|---|---|---|
-| Starting point: Kev-4B as released | 0 | none | 0.589 |
-| Epoch 1 | 3,402 | about 5.5 hours | 0.841 |
-| Epoch 2 | 6,805 | about 11 hours | 0.850 |
-| Epoch 3 | 10,206 | about 16.8 hours | 0.871 |
+![Q1 (status) agreement on CEO changes: 0.589 for Kev-4B as released, 0.841 after epoch 1, 0.850 after epoch 2 and 0.871 after epoch 3](/assets/images/fine-tune-local-agreement.png)
 
 Most of the gain comes in the first epoch. To choose a checkpoint, score the candidates on the 2,000 validation filings: there epoch 3 also beats epoch 2 (0.889 against 0.866), so epoch 3 is the checkpoint to keep, and 0.871 is its score to report.
 
