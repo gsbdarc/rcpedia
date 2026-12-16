@@ -325,7 +325,7 @@ Agreement on each kind of CEO change, before training and after epoch 3:
 | Director only | 79 | 0.797 | 0.797 |
 | Interim CEO steps aside | 99 | 0.848 | 0.869 |
 
-The released model was weakest when the CEO leaves the company entirely: it agreed with Jev on only 1 in 5 of those filings, and training raised that to more than 9 in 10. After training, the hardest kinds are a temporary leave and a CEO who stays on only as a director. These are also among the smaller groups in the test file, so their scores move more from filing to filing.
+The released model was weakest when the CEO leaves the company entirely: it agreed with Jev on only 1 in 5 of those filings, and training raised that to more than 9 in 10. After training, the hardest kinds are a temporary leave and a CEO who stays on only as a director. These groups are small, 40 and 79 test filings, so their scores are less certain: with 40 filings, each one changes the score by 2.5 points.
 
 Most of the gain comes in the first epoch. To choose a checkpoint, score the candidates on the validation filings. We scored epochs 2 and 3: on the 1,019 validation CEO changes, epoch 3 also beats epoch 2 (0.889 against 0.866), so epoch 3 is the checkpoint to keep, and 0.871 is its score to report.
 
