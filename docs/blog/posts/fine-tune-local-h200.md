@@ -167,7 +167,7 @@ This is the Xponential filing's record. `state` is the text the model reads, and
 
 Your home directory (`/home/users/$USER`) is limited to 80 GB. Kev's environment, the models and the training runs together are well over that, so this guide keeps its files in your faculty or student project space on the Yens and on scratch.
 
-- **[Faculty or student project space](/_user_guide/storage/#project-directory){target="_blank"}** (`/yen/projects/...`) is backed up and can be shared with collaborators, so it holds what is slow to rebuild or cannot be replaced: the environment, the data and the results.
+- **[Faculty or student project space](/_user_guide/storage/#project-directory){target="_blank"}** (`/yen/projects/...`) is backed up and can be shared with collaborators, so it holds what is slow to rebuild or cannot be replaced: the environment, the data and the results. If you don't have one, request it with the [Project Space Request Form](https://darc.stanford.edu/yenstorage){target="_blank"}.
 - **[Scratch](/_user_guide/storage/#per-user-scratch){target="_blank"}** (`/scratch/users/$USER`) has much more room but is not backed up, and files older than 90 days are deleted at each scheduled downtime. It holds what can be downloaded or made again: the models, the caches and the training runs.
 
 See [Storage on the Yens](/_user_guide/storage/){target="_blank"} for the details. In the repository, [gsbdarc/local-finetune](https://github.com/gsbdarc/local-finetune){target="_blank"}, the file [`env.sh`](https://github.com/gsbdarc/local-finetune/blob/main/env.sh){target="_blank"} sets every path and cache location, so each file goes here:
