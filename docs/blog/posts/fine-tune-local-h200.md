@@ -82,7 +82,7 @@ For Q1 (status), a CEO change is a rare class: most Item 5.02 filings are not ab
 
 Each line of the training files is one filing. `state` is the text the model reads, and each question lists its options in `criteria` and Jev's probability for each option in `target`. This is the Xponential filing's record:
 
-```{ .json .no-copy title="The Xponential record" }
+```{ .json .no-copy .scroll-record title="The Xponential record" }
 {
   "state": "Xponential Fitness, Inc.\nForm 8-K filed 2025-05-15, Item 5.02\n\nOn May 15, 2025, Xponential Fitness, Inc. (the “Company”) announced that Mark King, the Company’s Chief Executive Officer (“CEO”) and a member of the Company’s board of directors (the “Board”), has informed the Company’s Board that he intends to retire as the Company’s CEO and as a Director due to health reasons. Mr. King will continue to serve as the Company’s CEO throughout the search process for a successor until his retirement.",
   "questions": {
@@ -99,7 +99,6 @@ Each line of the training files is one filing. `state` is the text the model rea
         "the CEO is leaving the company entirely (including death)": null,
         "an interim or acting CEO is stepping aside for a permanent one": null
       },
-      "label": "the CEO is leaving the company entirely (including death)",
       "target": {
         "the CEO is not leaving the CEO position (the filing is about someone else)": 0.01,
         "the CEO is stepping away temporarily (medical or other leave) and is expected to return": 0.01,
@@ -124,7 +123,6 @@ Each line of the training files is one filing. `state` is the text the model rea
         "other: interim CEO stepping aside, merger or acquisition, company closed, or not a real turnover": null,
         "the filing gives no reason for the departure": null
       },
-      "label": "the departing CEO left because of illness",
       "target": {
         "the departing CEO died in office": 0.0,
         "the departing CEO left because of illness": 0.82,
@@ -139,7 +137,6 @@ Each line of the training files is one filing. `state` is the text the model rea
     "future": {
       "type": "noul",
       "instructions": "Does the change to the CEO position take effect at a future date (announced in advance), rather than immediately or already?",
-      "label": true,
       "target": {
         "false": 0.24,
         "true": 0.76
@@ -149,7 +146,9 @@ Each line of the training files is one filing. `state` is the text the model rea
 }
 ```
 
-In `criteria`, each option is a key, and its value is an optional description that tells the model more about that option. Here every value is `null`, meaning no description, because each option is already a full sentence. Each question has both a `target` and a `label`. `target` lists Jev's probability for every option. For `status`, Jev gives *leaving the company entirely* a probability of 0.94 and *another role at the company* 0.03, and each of the other six options 0.01 or less. `label` is the single option with the highest probability, here *leaving the company entirely*. Kev's trainer trains against `target`, so the model learns from the whole distribution. The `future` question has no `criteria` at all: as a Noul question, its options are always true and false.
+- **`criteria`:** each option is a key, and its value is an optional description that tells the model more about that option. Every value here is `null`, meaning no description, because each option is already a full sentence.
+- **`target`:** Jev's probability for every option. For `status`, Jev gives *leaving the company entirely* 0.94, *another role at the company* 0.03, and each of the other six options 0.01 or less. Kev's trainer trains against `target`, so the model learns from the whole distribution.
+- **`future`:** has no `criteria`, because as a Noul question its options are always true and false.
 
 ## The Model
 

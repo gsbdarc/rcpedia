@@ -332,3 +332,9 @@ a.toclink {
 .md-typeset .admonition.state {
   font-size: 0.8rem;
 }
+
+/* Long example record in the fine-tuning blog post: scroll inside the box instead of filling the page */
+.md-typeset .scroll-record pre > code {
+  max-height: 24rem;
+  overflow: auto;
+}
