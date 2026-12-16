@@ -249,7 +249,7 @@ ARGS=(
   --init_from $SCRATCH/kev-4b-full/checkpoint    # start from Kev-4B, merged into full weights by 00_merge.slurm
   --full_ft 1                                    # train every weight, not only the adapter
   --weights_dtype bf16 --dtype bf16              # 16-bit weights and math on the GPU
-  --checkpointing 1                              # recompute activations instead of storing them, to save GPU memory
+  --checkpointing 1                              # use less GPU memory, at the cost of slower steps
   --device cuda
   --lr 2e-5                                      # learning rate, a tenth of Kev's default
   --batch 1 --accum 16                           # one filing at a time, 16 filings per optimizer step
