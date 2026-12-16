@@ -282,7 +282,7 @@ One H200 trains about 2.7 filings a second, so a step takes about 6 seconds, an 
 ### Watching the Job
 
 ```bash title="Check the job and follow its log"
-squeue -u $USER
+squeue --me
 tail -f logs/train-<jobid>.out
 ```
 
