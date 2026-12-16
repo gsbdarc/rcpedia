@@ -78,7 +78,7 @@ The filings are split by year, so every test filing is later than anything the m
 | `valid.jsonl` | 2,000 | 2019 to 2021 | choosing settings, such as how many epochs |
 | `test1000.jsonl` | 1,000 | 2022 to 2026 | reporting the final score |
 
-Most Item 5.02 filings are not about the CEO. To give the model enough CEO changes to learn from, half of the training filings are CEO changes. The test file also has more CEO changes than usual, so when we measure agreement with Jev on it, each filing is weighted to reflect how common its kind is among all Item 5.02 filings.
+Most Item 5.02 filings are about someone other than the CEO. A training file with that mix would show the model few CEO changes, and it could do well by almost always answering "not a CEO change". So we built the training file to be half CEO changes and half other filings. The test file also has extra CEO changes. When we measure agreement with Jev on it, each filing is weighted so the overall score reflects the real mix of filings, not the boosted one.
 
 Each line of the training files is one filing. `state` is the text the model reads, and each question lists its options in `criteria` and Jev's probability for each option in `target`. This is one record from `train.jsonl`, a 2015 Getty Realty filing:
 
