@@ -205,11 +205,10 @@ Every job in the repository sources `env.sh` first.
 bash setup.sh
 ```
 
-It does three things:
+It does two things:
 
 - **Builds Kev's Python environment** in your project space, about 8 GB. It installs [uv](https://docs.astral.sh/uv/){target="_blank"}, which is not on the Yens, clones Kev at a tested commit, and adds Triton 3.7.1, which Kev's model needs for its GPU kernels on the H200.
 - **Downloads Kev-4B and its base model**, Qwen3.5-4B-Base, to scratch, about 17 GB. Both are public, so no Hugging Face token is needed. When scratch is cleaned and the models are gone, run `bash setup.sh` again.
-- **Checks the data.** We prepared the labeled data for this guide. To train on your own task, put `train.jsonl`, `valid.jsonl` and `test1000.jsonl` in `$PROJECT/data` (see [Running It on Your Own Data](#running-it-on-your-own-data)). `setup.sh` reports any that are missing.
 
 At the end of the first step it prints the torch and Triton versions it loaded, which should be 2.8.0+cu128 and 3.7.1.
 
