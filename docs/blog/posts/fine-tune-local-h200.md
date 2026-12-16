@@ -152,7 +152,7 @@ Each line of the training files is one filing. `state` is the text the model rea
 }
 ```
 
-In `criteria`, each option is a key, and its value is an optional description that tells the model more about that option. A question about support tickets, for example, might use `"billing": "Payments and refunds"`, where the short option name needs explaining. Here every value is `null`, meaning no description, because each option is already a full sentence. The `future` question has no `criteria` at all: as a Noul question, its options are always true and false.
+In `criteria`, each option is a key, and its value is an optional description that tells the model more about that option. Here every value is `null`, meaning no description, because each option is already a full sentence. The `future` question has no `criteria` at all: as a Noul question, its options are always true and false.
 
 ## The Model
 
