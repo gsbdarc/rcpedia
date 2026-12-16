@@ -34,6 +34,12 @@ The model reads the Item 5.02 text of a filing like this one and answers three q
 2. **Why.** If the CEO is leaving, why, judging only from the filing? There are eight options: died, illness, pushed out over performance, dismissed over legal or policy violations, retired, new job, other, or no reason given.
 3. **Future.** Was the change announced in advance? The answer is yes or no.
 
+For the Xponential filing, the answers are:
+
+1. **Status.** The CEO leaves the company entirely: the CEO is giving up both the CEO role and the board seat.
+2. **Why.** Illness: the filing says the CEO is retiring due to health reasons.
+3. **Future.** Yes: the CEO stays on until a successor is found, so the change takes effect later.
+
 ## System One Models
 
 Both models in this guide are **System One** models, a type of model defined by TypeSafe, the company that makes [**Jev**](https://docs.typesafe.ai/concepts/system-one){target="_blank"}. A System One model answers questions about a document by giving a probability for every possible answer, instead of writing a reply. You send it the document, called the **state**, and a set of questions with fixed answers.
