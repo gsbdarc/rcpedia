@@ -207,10 +207,8 @@ bash setup.sh
 
 It does two things:
 
-- **Builds Kev's Python environment** in your project space, about 8 GB. It installs [uv](https://docs.astral.sh/uv/){target="_blank"}, which is not on the Yens, clones Kev at a tested commit, and adds Triton 3.7.1, which Kev's model needs for its GPU kernels on the H200.
+- **Builds Kev's Python environment** in your project space, about 8 GB. It installs [uv](https://docs.astral.sh/uv/){target="_blank"}, which is not on the Yens, clones Kev at a tested commit, and adds the newer Triton that Kev's model needs for its GPU kernels on the H200.
 - **Downloads Kev-4B and its base model**, Qwen3.5-4B-Base, to scratch, about 17 GB. Both are public, so no Hugging Face token is needed. When scratch is cleaned and the models are gone, run `bash setup.sh` again.
-
-At the end of the first step it prints the torch and Triton versions it loaded, which should be 2.8.0+cu128 and 3.7.1.
 
 Kev-4B is released as a LoRA adapter, and a full fine-tune starts from full weights, so fold the adapter into its base model once. This runs as a batch job and writes about 8 GB to scratch:
 
