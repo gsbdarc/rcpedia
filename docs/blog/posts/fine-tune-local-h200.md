@@ -297,6 +297,10 @@ $PY scripts/step_times.py $RUNS/epochs3
 
 To follow the loss and GPU use as charts, submit with `WANDB=1 sbatch slurm/01_train.slurm`. The job then also starts `scripts/wandb_watch.py`, which reads the loss from the training log and sends it to [Weights & Biases](https://wandb.ai){target="_blank"} (W&B), a website that records each training run and puts runs side by side. Because the script runs on the GPU node, W&B also records the GPUs' use and memory. It needs a free W&B account, with its key set once through `$KEV_HOME/kev/.venv/bin/wandb login`. Never commit the key to a repository.
 
+This is the training loss of our run, the same numbers the script sends to W&B. The loss falls fastest in the first epoch, and drops a little at the start of each later epoch, when the model sees the same filings again.
+
+![Training loss by optimizer step over three epochs, falling from about 0.35 to about 0.23](/assets/images/fine-tune-local-loss.png)
+
 ## After Training
 
 ### Results
