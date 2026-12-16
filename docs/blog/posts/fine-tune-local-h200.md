@@ -32,7 +32,7 @@ The model reads the Item 5.02 text of one filing and answers three questions wit
 2. **Why.** If the CEO is leaving, why, judging only from the filing? There are eight options: died, illness, pushed out over performance, dismissed over legal or policy violations, retired, new job, other, or no reason given.
 3. **Future.** Was the change announced in advance? The answer is yes or no.
 
-For example, in a [Xponential Fitness 8-K filed in May 2025](https://www.sec.gov/Archives/edgar/data/1802156/000119312525120372/d830201d8k.htm){target="_blank"}, the CEO plans to retire for health reasons and stays on until a successor is found. That filing is in the test set, so no model in this guide trained on it.
+For example, in a [Xponential Fitness 8-K filed in May 2025](https://www.sec.gov/Archives/edgar/data/1802156/000119312525120372/d830201d8k.htm){target="_blank"}, the CEO plans to retire for health reasons and stays on until a successor is found.
 
 ## System One Models
 
