@@ -32,7 +32,7 @@ The model reads the Item 5.02 text of one filing and answers three questions wit
 2. **Why.** If the CEO is leaving, why, judging only from the filing? There are eight options: died, illness, pushed out over performance, dismissed over legal or policy violations, retired, new job, other, or no reason given.
 3. **Future.** Was the change announced in advance? The answer is yes or no.
 
-For example, in a [Getty Realty 8-K filed in November 2015](https://www.sec.gov/Archives/edgar/data/1052752/000119312515370190/d37749d8k.htm){target="_blank"}, the CEO retires at the end of the year and later works for the company as a paid consultant. The retirement was announced about two months ahead.
+For example, in a [Xponential Fitness 8-K filed in May 2025](https://www.sec.gov/Archives/edgar/data/1802156/000119312525120372/d830201d8k.htm){target="_blank"}, the CEO plans to retire for health reasons and stays on until a successor is found. That filing is in the test set, so no model in this guide trained on it.
 
 ## System One Models
 
@@ -44,37 +44,24 @@ Each question has a type:
 - **Noul** is a yes-or-no question, and the model gives the probability of yes. Future (Q3) is a Noul question.
 - **Score** places the document on ordered levels, such as low, medium and high. This guide does not use it.
 
-For the Getty Realty filing, the state is the filing's Item 5.02 text. These are the three questions as they are sent, with Jev's probabilities for each answer, taken from the training data on the Yens:
+For the Xponential filing, the state is its Item 5.02 text:
 
-```{ .json .no-copy title="Jev's answers for the Getty Realty 8-K, shortened" }
-{
-  "status": {
-    "type": "choice",
-    "instructions": "What happens to the company's chief executive officer, according to this filing?",
-    "target": {
-      "the CEO gives up the CEO title but stays at the company in another executive or advisory role": 1.0,
-      "the CEO is leaving the company entirely (including death)": 0.0,
-      ...
-    }
-  },
-  "why": {
-    "type": "choice",
-    "instructions": "If the chief executive is leaving the CEO position, why, according to this filing? Judge only from what the filing says.",
-    "target": {
-      "the departing CEO retired voluntarily": 0.99,
-      "the filing gives no reason for the departure": 0.01,
-      ...
-    }
-  },
-  "future": {
-    "type": "noul",
-    "instructions": "Does the change to the CEO position take effect at a future date (announced in advance), rather than immediately or already?",
-    "target": {"true": 0.98, "false": 0.02}
-  }
-}
+```{ .text .no-copy title="The state" }
+Xponential Fitness, Inc.
+Form 8-K filed 2025-05-15, Item 5.02
+
+On May 15, 2025, Xponential Fitness, Inc. (the “Company”) announced that Mark King, the Company’s Chief Executive Officer (“CEO”) and a member of the Company’s board of directors (the “Board”), has informed the Company’s Board that he intends to retire as the Company’s CEO and as a Director due to health reasons. Mr. King will continue to serve as the Company’s CEO throughout the search process for a successor until his retirement.
 ```
 
-The consulting agreement is what puts this retirement under "stays at the company" rather than "leaving the company entirely". The options left out (`...`) all have probability 0.0.
+These are the actual answers from Jev, from Kev-4B as released, and from Kev-4B after the three epochs of training in this guide. Each cell is the model's top option and its probability:
+
+| Question | Jev | Kev-4B as released | Kev-4B after training |
+|---|---|---|---|
+| Status | leaving the company entirely, 0.94 | not leaving the CEO position, 0.30 | leaving the company entirely, 0.63 |
+| Why | left because of illness, 0.82 | left because of illness, 0.59 | left because of illness, 0.85 |
+| Future (probability of yes) | 0.76 | 0.66 | 0.79 |
+
+The released model gets the reason right but misses that the CEO is leaving at all. After training it agrees with Jev on all three questions.
 
 The probabilities show how sure the model is, so you can check the filings it is unsure of by hand.
 
@@ -92,7 +79,7 @@ The filings are split by year, so every test filing is later than anything the m
 
 Most Item 5.02 filings are not about the CEO. To give the model enough CEO changes to learn from, half of the training filings are CEO changes. The test file also has more CEO changes than usual, so when we measure agreement with Jev on it, each filing is weighted to reflect how common its kind is among all Item 5.02 filings.
 
-Each line of the training files is one filing. `state` is the text the model reads, and each question lists its options in `criteria` and Jev's probability for each option in `target`. This is the Getty filing as it appears in `train.jsonl`:
+Each line of the training files is one filing. `state` is the text the model reads, and each question lists its options in `criteria` and Jev's probability for each option in `target`. This is one record from `train.jsonl`, a 2015 Getty Realty filing:
 
 ```{ .json .no-copy title="One training record, shortened" }
 {
