@@ -348,7 +348,7 @@ ls $RUNS/epochs3-snapshots
 sbatch slurm/02_score.slurm $RUNS/epochs3-snapshots/step-<N>/checkpoint epoch1
 ```
 
-Add `valid` as a third argument to score on the 2,000 validation filings instead.
+By default the job answers all 1,000 test filings, and the score counts the 700 CEO changes among them. Add `valid` as a third argument to answer the 2,000 validation filings instead, where the score counts the 1,019 CEO changes.
 
 !!! important "Choose on validation, report on test"
     Pick the number of epochs by the scores on the 2,000 validation filings, then report that one checkpoint's score on the test filings. Choosing the epoch by its test score overstates how well the model will do on new filings.
