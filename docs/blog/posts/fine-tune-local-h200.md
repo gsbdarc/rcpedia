@@ -80,8 +80,6 @@ The filings are split by year, so every test filing is later than anything the m
 
 Most Item 5.02 filings are not about a CEO change: they report a new director, a CFO who retires, or a change in pay. That is a problem for training. A model learns from the examples it sees, so if the training data had that same mix, it would see many filings with the answer *not a CEO change* and few of anything else.
 
-To see why that matters, suppose only 1 filing in 10 were a CEO change. A model that always answered *not a CEO change* would be right 9 times in 10, and training would have little reason to push it further. It would also see too few CEO changes to learn the difference between a CEO who becomes executive chair and one who leaves the company, which is the part of the task we care about.
-
 So we built the training file to be half CEO changes and half other filings. The model then sees thousands of examples of each kind of CEO change, and answering *not a CEO change* every time would be wrong half the time.
 
 Each line of the training files is one filing. `state` is the text the model reads, and each question lists its options in `criteria` and Jev's probability for each option in `target`. This is one record from `train.jsonl`, a 2015 Getty Realty filing:
