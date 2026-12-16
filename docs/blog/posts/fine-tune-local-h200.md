@@ -164,7 +164,7 @@ This is the Xponential filing's record. `state` is the text the model reads, and
 
 - **`criteria`:** each option is a key, and its value is an optional description that tells the model more about that option. Every value here is `null`, meaning no description, because each option is already a full sentence.
 - **`target`:** Jev's probability for every option, the numbers listed above. Kev's trainer trains against `target`, so the model learns from the whole distribution.
-- **`label`:** a single answer per question, such as Jev's top option. Training on labels alone is hard-label distillation: the student learns what the teacher picked but not how sure it was. This guide trains on `target` instead, so the record above leaves `label` out.
+- **`label`:** a single answer per question, such as Jev's top option. Training on labels alone is hard-label distillation: the student learns what the teacher picked but not how sure it was. This guide trains on `target` instead. Our files still carry a `label`, set to Jev's top option, only because Kev's loader expects one; the record above leaves it out.
 - **`future`:** a Noul question, so its options are true and false.
 
 ## Setup
@@ -355,7 +355,7 @@ By default the job answers all 1,000 test filings, and the score counts the 700 
 
 ## Running It on Your Own Data
 
-To fine-tune on your own task, put your own `train.jsonl`, `valid.jsonl` and `test1000.jsonl` in `$PROJECT/data`, one filing or document per line in the [record format above](#the-data). Each question needs its options in `criteria`, your answer in `label`, and a probability for each option in `target`. A hand label puts 1.0 on one option and 0.0 on the rest.
+To fine-tune on your own task, put your own `train.jsonl`, `valid.jsonl` and `test1000.jsonl` in `$PROJECT/data`, one filing or document per line in the [record format above](#the-data). Each question needs its options in `criteria` and a probability for each option in `target`; a hand label puts 1.0 on one option and 0.0 on the rest. Kev's loader also expects a `label` on each question, so set it to the option with the highest probability. Training does not use it.
 
 ## Scaling
 
