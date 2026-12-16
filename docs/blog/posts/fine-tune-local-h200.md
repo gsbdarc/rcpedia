@@ -26,13 +26,13 @@ If you are new to fine-tuning, start with our earlier post, [Fine-Tuning Open So
 
 When a public company's CEO changes, the company reports it in a Form 8-K under **Item 5.02**, the item for departures and appointments of directors and officers. Most Item 5.02 filings are about someone else, such as a new director, a CFO who retires, or a change in pay, and the ones about the CEO rarely say why the CEO left.
 
-The model reads the Item 5.02 text of one filing and answers three questions with fixed answers:
+For example, a [Xponential Fitness 8-K filed in May 2025](https://www.sec.gov/Archives/edgar/data/1802156/000119312525120372/d830201d8k.htm){target="_blank"} reports that the CEO plans to retire for health reasons and will stay on until a successor is found.
+
+The model reads the Item 5.02 text of a filing like this one and answers three questions with fixed answers:
 
 1. **Status.** What happens to the CEO? There are eight options: not a CEO change, temporary leave, becomes executive chair, becomes non-executive chair, stays as a director only, takes another role at the company, leaves the company entirely, or an interim CEO steps aside.
 2. **Why.** If the CEO is leaving, why, judging only from the filing? There are eight options: died, illness, pushed out over performance, dismissed over legal or policy violations, retired, new job, other, or no reason given.
 3. **Future.** Was the change announced in advance? The answer is yes or no.
-
-For example, in a [Xponential Fitness 8-K filed in May 2025](https://www.sec.gov/Archives/edgar/data/1802156/000119312525120372/d830201d8k.htm){target="_blank"}, the CEO plans to retire for health reasons and stays on until a successor is found.
 
 ## System One Models
 
