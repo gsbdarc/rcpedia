@@ -50,6 +50,12 @@ Each question has a type:
 - **Noul** is a yes-or-no question, and the model gives the probability of yes. Q3 (future) is a Noul question.
 - **Score** places the document on ordered levels, such as low, medium and high. This guide does not use it.
 
+A probability near 100% means the model is sure. Lower ones point to the filings worth checking by hand.
+
+## The Data
+
+The labels come from Jev, which answered the three questions for every Item 5.02 filing from 2004 to 2026. This is [knowledge distillation](https://arxiv.org/abs/2402.13116){target="_blank"}: a large model teaches a smaller one a specific task, with Jev as the teacher and the local model as the student. The student trains on Jev's probability for every option, not only its top answer, so it also learns which filings are close calls, a variant called soft-label distillation.
+
 For the Xponential filing, the state is its Item 5.02 text:
 
 !!! quote state "The state"
@@ -58,17 +64,11 @@ For the Xponential filing, the state is its Item 5.02 text:
 
     On May 15, 2025, Xponential Fitness, Inc. (the “Company”) announced that Mark King, the Company’s Chief Executive Officer (“CEO”) and a member of the Company’s board of directors (the “Board”), has informed the Company’s Board that he intends to retire as the Company’s CEO and as a Director due to health reasons. Mr. King will continue to serve as the Company’s CEO throughout the search process for a successor until his retirement.
 
-Jev answers each question with probabilities:
+Jev labeled it with these probabilities:
 
 - **Q1. Status.** 94% that the CEO leaves the company entirely, 3% that the CEO stays in another role, and the rest spread over the other options.
 - **Q2. Why.** 82% illness and 18% voluntary retirement. The filing says both: the CEO intends to retire, due to health reasons.
 - **Q3. Future.** 76% that the change was announced in advance.
-
-A probability near 100% means the model is sure. Lower ones point to the filings worth checking by hand.
-
-## The Data
-
-The labels come from Jev, which answered the three questions for every Item 5.02 filing from 2004 to 2026. This is [knowledge distillation](https://arxiv.org/abs/2402.13116){target="_blank"}: a large model teaches a smaller one a specific task, with Jev as the teacher and the local model as the student. The student trains on Jev's probability for every option, not only its top answer, so it also learns which filings are close calls, a variant called soft-label distillation.
 
 The filings are split by year, so every test filing is later than anything the model trained on:
 
@@ -147,7 +147,7 @@ This is the Xponential filing's record. `state` is the text the model reads, and
 ```
 
 - **`criteria`:** each option is a key, and its value is an optional description that tells the model more about that option. Every value here is `null`, meaning no description, because each option is already a full sentence.
-- **`target`:** Jev's probability for every option. For `status`, Jev gives *leaving the company entirely* 0.94, *another role at the company* 0.03, and each of the other six options 0.01 or less. Kev's trainer trains against `target`, so the model learns from the whole distribution.
+- **`target`:** Jev's probability for every option, the numbers listed above. Kev's trainer trains against `target`, so the model learns from the whole distribution.
 - **`label`:** a single answer per question, such as Jev's top option. Training on labels alone is hard-label distillation: the student learns what the teacher picked but not how sure it was. This guide trains on `target` instead, so the record above leaves `label` out.
 - **`future`:** a Noul question, so its options are true and false.
 
