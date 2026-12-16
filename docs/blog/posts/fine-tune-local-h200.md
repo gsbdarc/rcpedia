@@ -82,27 +82,72 @@ For Q1 (status), a CEO change is a rare class: most Item 5.02 filings are not ab
 
 Each line of the training files is one filing. `state` is the text the model reads, and each question lists its options in `criteria` and Jev's probability for each option in `target`. In `criteria`, each option can carry a longer description for the model; `null` means it has none, because these options already say what they mean. This is the Xponential filing's record, from `test1000.jsonl` (the training files use the same format):
 
-```{ .json .no-copy title="The Xponential record, shortened" }
+```{ .json .no-copy title="The Xponential record in test1000.jsonl" }
 {
-  "state": "Xponential Fitness, Inc.\nForm 8-K filed 2025-05-15, Item 5.02\n\nOn May 15, 2025, Xponential Fitness, Inc. ...",
+  "state": "Xponential Fitness, Inc.\nForm 8-K filed 2025-05-15, Item 5.02\n\nOn May 15, 2025, Xponential Fitness, Inc. (the “Company”) announced that Mark King, the Company’s Chief Executive Officer (“CEO”) and a member of the Company’s board of directors (the “Board”), has informed the Company’s Board that he intends to retire as the Company’s CEO and as a Director due to health reasons. Mr. King will continue to serve as the Company’s CEO throughout the search process for a successor until his retirement.",
   "questions": {
     "status": {
       "type": "choice",
       "instructions": "What happens to the company's chief executive officer, according to this filing?",
       "criteria": {
-        "the CEO is leaving the company entirely (including death)": null,
+        "the CEO is not leaving the CEO position (the filing is about someone else)": null,
+        "the CEO is stepping away temporarily (medical or other leave) and is expected to return": null,
+        "the CEO gives up the CEO title and becomes executive chair": null,
+        "the CEO gives up the CEO title and becomes non-executive (independent) chair": null,
+        "the CEO gives up the CEO title and stays only as a board member (not chair)": null,
         "the CEO gives up the CEO title but stays at the company in another executive or advisory role": null,
-        ...
+        "the CEO is leaving the company entirely (including death)": null,
+        "an interim or acting CEO is stepping aside for a permanent one": null
       },
       "label": "the CEO is leaving the company entirely (including death)",
       "target": {
-        "the CEO is leaving the company entirely (including death)": 0.94,
+        "the CEO is not leaving the CEO position (the filing is about someone else)": 0.01,
+        "the CEO is stepping away temporarily (medical or other leave) and is expected to return": 0.01,
+        "the CEO gives up the CEO title and becomes executive chair": 0.0,
+        "the CEO gives up the CEO title and becomes non-executive (independent) chair": 0.0,
+        "the CEO gives up the CEO title and stays only as a board member (not chair)": 0.01,
         "the CEO gives up the CEO title but stays at the company in another executive or advisory role": 0.03,
-        ...
+        "the CEO is leaving the company entirely (including death)": 0.94,
+        "an interim or acting CEO is stepping aside for a permanent one": 0.0
       }
     },
-    "why": { ... },
-    "future": { ... }
+    "why": {
+      "type": "choice",
+      "instructions": "If the chief executive is leaving the CEO position, why, according to this filing? Judge only from what the filing says.",
+      "criteria": {
+        "the departing CEO died in office": null,
+        "the departing CEO left because of illness": null,
+        "the departing CEO was pushed out over job performance": null,
+        "the departing CEO was dismissed over legal or policy violations": null,
+        "the departing CEO retired voluntarily": null,
+        "the departing CEO left for a new job or venture": null,
+        "other: interim CEO stepping aside, merger or acquisition, company closed, or not a real turnover": null,
+        "the filing gives no reason for the departure": null
+      },
+      "label": "the departing CEO left because of illness",
+      "target": {
+        "the departing CEO died in office": 0.0,
+        "the departing CEO left because of illness": 0.82,
+        "the departing CEO was pushed out over job performance": 0.0,
+        "the departing CEO was dismissed over legal or policy violations": 0.0,
+        "the departing CEO retired voluntarily": 0.18,
+        "the departing CEO left for a new job or venture": 0.0,
+        "other: interim CEO stepping aside, merger or acquisition, company closed, or not a real turnover": 0.0,
+        "the filing gives no reason for the departure": 0.0
+      }
+    },
+    "future": {
+      "type": "noul",
+      "instructions": "Does the change to the CEO position take effect at a future date (announced in advance), rather than immediately or already?",
+      "label": true,
+      "target": {
+        "false": 0.24,
+        "true": 0.76
+      }
+    }
+  },
+  "_meta": {
+    "id": "0001193125-25-120372"
   }
 }
 ```
