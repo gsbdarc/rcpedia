@@ -329,15 +329,15 @@ The released model was weakest when the CEO leaves the company entirely: it agre
 
 Most of the improvement happens in the first epoch, and epochs 2 and 3 add a few points. We picked epoch 3 by comparing the checkpoints on the validation filings, where it also scored best. On the test filings, epoch 3 agrees with Jev on 87% of CEO changes, up from 59% before training.
 
-On the [Xponential filing](#the-task) from the start of this guide, the answers before and after training look like this. Each cell is the answer the model rates most likely, with its probability:
+On the [Xponential filing](#the-task) from the start of this guide, this is the probability each model gives to Jev's answer:
 
-| Question | Jev | Kev-4B before training | Kev-4B after training |
-|---|---|---|---|
-| Q1. Status | Leaves the company (94%) | Not a CEO change (30%) | Leaves the company (63%) |
-| Q2. Why | Illness (82%) | Illness (59%) | Illness (85%) |
-| Q3. Future | Yes (76%) | Yes (66%) | Yes (79%) |
+| Question | Jev's answer | Jev | Kev-4B before training | Kev-4B after training |
+|---|---|---|---|---|
+| Q1. Status | Leaves the company entirely | 94% | 6% | 63% |
+| Q2. Why | Illness | 82% | 59% | 85% |
+| Q3. Future | Yes | 76% | 66% | 79% |
 
-Before training, Kev's most likely Q1 answer is wrong, and it gives that answer only 30%, with the rest spread over the other options. After training, Kev gives the same answers as Jev on Q1, Q2 and Q3.
+Before training, Kev-4B already got the reason and the timing, but gave leaving the company its lowest probability of the eight Q1 options. After training, it is the option Kev-4B rates most likely, as Jev does.
 
 `slurm/02_score.slurm` serves a model on one GPU, answers the filings with it, and scores the answers against Jev's. The end-of-epoch snapshots are in `$RUNS/epochs3-snapshots`:
 
