@@ -30,9 +30,9 @@ For example, a [Xponential Fitness 8-K filed in May 2025](https://www.sec.gov/Ar
 
 The model reads the Item 5.02 text of a filing like this one and answers three questions with fixed answers:
 
-1. **Status.** What happens to the CEO? There are eight options: not a CEO change, temporary leave, becomes executive chair, becomes non-executive chair, stays as a director only, takes another role at the company, leaves the company entirely, or an interim CEO steps aside.
-2. **Why.** If the CEO is leaving, why, judging only from the filing? There are eight options: died, illness, pushed out over performance, dismissed over legal or policy violations, retired, new job, other, or no reason given.
-3. **Future.** Was the change announced in advance? The answer is yes or no.
+1. **Status.** What happens to the CEO? There are eight options: not a CEO change, temporary leave, becomes executive chair, becomes non-executive chair, stays as a director only, takes another role at the company, leaves the company entirely, or an interim CEO steps aside. For Xponential: the CEO leaves the company entirely.
+2. **Why.** If the CEO is leaving, why, judging only from the filing? There are eight options: died, illness, pushed out over performance, dismissed over legal or policy violations, retired, new job, other, or no reason given. For Xponential: illness.
+3. **Future.** Was the change announced in advance? The answer is yes or no. For Xponential: yes, since the CEO stays on until a successor is found.
 
 ## System One Models
 
