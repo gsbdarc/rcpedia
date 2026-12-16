@@ -165,13 +165,12 @@ This is the Xponential filing's record. `state` is the text the model reads, and
 
 ### Where Everything Lives
 
-You can keep files in your home directory, in a project space or on scratch:
+Your home directory (`/home/users/$USER`) is limited to 80 GB. Kev's environment, the models and the training runs together are well over that, so this guide keeps its files in project space and on scratch. Many tools put their caches in home by default, which is why `env.sh` moves them.
 
-- **Home** (`/home/users/$USER`) has a limit of 80 GB. Kev's environment, the models and the training runs together are well over that, so nothing large goes there. Many tools also put their caches in home by default, which is why `env.sh` moves them.
 - **[Project space](/_user_guide/storage/#project-directory){target="_blank"}** (`/yen/projects/...`) is 1 TB for a faculty project and 200 GB for a student project. It is backed up and can be shared with collaborators, so it holds what is slow to rebuild or cannot be replaced: the environment, the data and the results.
 - **[Scratch](/_user_guide/storage/#per-user-scratch){target="_blank"}** (`/scratch/users/$USER`) has much more room but is not backed up, and files older than 90 days are deleted at each scheduled downtime. It holds what can be downloaded or made again: the models, the caches and the training runs.
 
-See [Storage on the Yens](/_user_guide/storage/){target="_blank"} for the details. The repository, [gsbdarc/local-finetune](https://github.com/gsbdarc/local-finetune){target="_blank"}, keeps nothing in home and puts each file in project space or on scratch:
+See [Storage on the Yens](/_user_guide/storage/){target="_blank"} for the details. The repository, [gsbdarc/local-finetune](https://github.com/gsbdarc/local-finetune){target="_blank"}, puts each file here:
 
 | What | Where |
 |---|---|
