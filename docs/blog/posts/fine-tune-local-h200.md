@@ -165,7 +165,7 @@ This guide does a **full fine-tune** starting from Kev-4B: every weight in the m
 
 Training changes the model a little at a time, in thousands of small updates called **optimizer steps**. In each step, the model answers a few filings, the trainer measures how far its probabilities are from Jev's `target`, and the optimizer adjusts every weight to bring them closer. The trainer is Kev's own, `kev.train`: a PyTorch training loop built on Hugging Face Transformers, with the AdamW optimizer.
 
-These are the choices we made for the training job. They are not tuned or optimal, only reasonable starting points; the validation filings are where you would compare others:
+These are the choices we made for the training job. They are not tuned or optimal, only reasonable starting points. To try other settings, train with them and compare the scores on the validation filings:
 
 - **16 filings per step.** Each update adds up the gradients from 16 filings (`--accum 16`), which points the weights in a steadier direction than a single filing would. The model reads those 16 one at a time (`--batch 1`), because the filings range from a median of 385 tokens to about 11,000, and batching long and short filings together wastes GPU memory on padding.
 - **A learning rate of `2e-5`.** This sets how far each step moves the weights. It is a tenth of Kev's default, which is meant for training the adapter alone: a full fine-tune changes every weight, and large steps can undo what the backbone already knows. Kev's trainer raises the rate over the first 10% of steps and then lowers it toward zero.
