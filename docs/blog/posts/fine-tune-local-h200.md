@@ -275,19 +275,9 @@ These are the choices we made for the training job. They are not tuned or optima
 - **A learning rate of 2e-5** (`--lr 2e-5`). The learning rate sets how big each update to the weights is. Kev's default, `2e-4`, is ten times larger, a size that is common when only a small adapter trains. In a full fine-tune every weight in the model changes, and updates that large could erase what the model already learned, so we use a smaller rate. The rate also changes during training: it starts low, climbs to `2e-5` over the first 10% of steps, then falls back toward zero by the end.
 - **Three epochs** (`--epochs 3`). An **epoch** is one pass over all 54,426 training filings, which at 16 filings per step is about 3,400 steps. More epochs let the model learn more from the same data, but past some point it starts to memorize the training filings and does worse on new ones. `--snapshot_fractions 0.333333,0.666667` keeps a full, loadable copy of the model at one third and two thirds of the way through training, which is after epochs 1 and 2. These go in `$RUNS/epochs3-snapshots`, and the final model goes in `$RUNS/epochs3`, so you can score all three on the validation filings and see where that point is.
 - **Every filing** (`--max_state 11008`). It sets the longest filing, in tokens, that the trainer keeps. Kev's default is 384 tokens, which would drop about half the filings. The longest training filing is 10,815 tokens, so 11,008 keeps all of them.
-- **A resume point each epoch** (`--save_every_steps 3402`). One epoch is 3,402 steps, and the resume point lets a run that hits the time limit continue.
+- **A resume point each epoch** (`--save_every_steps 3402`). One epoch is 3,402 steps. Jobs on the `gpu` partition stop after one day (`-t 1-0`). Three epochs of this data fit in that, but more data or more epochs may not. If a run hits the limit, submit `sbatch slurm/01_train.slurm` again with the same settings, and it continues from the last resume point in `$RUNS/epochs3/resume`. Training done since that point is lost.
 
 One H200 trains about 2.7 filings a second, so a step takes about 6 seconds, an epoch about 5.5 hours, and the three epochs about 17 hours.
-
-### The Time Limit
-
-Jobs on the `gpu` partition stop after one day. Three epochs of this data fit in that, but more data or more epochs may not. If a run hits the limit, submit the same command again and it continues from the last resume point in `$RUNS/epochs3/resume`. Training done since that point is lost.
-
-```bash title="Continue a run that hit the time limit"
-sbatch slurm/01_train.slurm
-```
-
-Keep the settings the same when you resubmit. A resume point continues only a run with the same training arguments.
 
 ### Watching the Job
 
