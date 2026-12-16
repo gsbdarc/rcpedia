@@ -327,7 +327,7 @@ Agreement on each kind of CEO change, before training and after epoch 3:
 
 The released model was weakest when the CEO leaves the company entirely: it agreed with Jev on only 1 in 5 of those filings, and training raised that to more than 9 in 10. After training, the hardest kinds are a temporary leave and a CEO who stays on only as a director. These are also among the smaller groups in the test file, so their scores move more from filing to filing.
 
-Most of the gain comes in the first epoch. To choose a checkpoint, score the candidates on the 2,000 validation filings: there epoch 3 also beats epoch 2 (0.889 against 0.866), so epoch 3 is the checkpoint to keep, and 0.871 is its score to report.
+Most of the gain comes in the first epoch. To choose a checkpoint, score the candidates on the validation filings. We scored the two best, epochs 2 and 3: on the 1,019 validation CEO changes, epoch 3 also beats epoch 2 (0.889 against 0.866), so epoch 3 is the checkpoint to keep, and 0.871 is its score to report.
 
 On the [Xponential filing](#the-task) from the start of this guide, the answers before and after training look like this. Each cell is the answer the model rates most likely, with its probability:
 
