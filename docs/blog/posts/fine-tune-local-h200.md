@@ -80,7 +80,7 @@ The filings are split by year, so every test filing is later than anything the m
 
 For Q1 (status), a CEO change is a rare class: most Item 5.02 filings are not about a CEO change. So we balanced the classes in the training data: in half of the training filings Jev's answer to Q1 is a CEO change, and in the other half it is *not a CEO change*.
 
-Each line of the training files is one filing. `state` is the text the model reads, and each question lists its options in `criteria` and Jev's probability for each option in `target`. This is the Xponential filing's record:
+This is the Xponential filing's record. `state` is the text the model reads, and each question lists its options in `criteria` and Jev's probability for each option in `target`:
 
 ```{ .json .no-copy .scroll-record title="The Xponential record" }
 {
