@@ -82,11 +82,11 @@ Jev labeled it with these probabilities:
 
 The filings are split by year, so every test filing is later than anything the model trained on:
 
-| File | Filings | Filing years | Used for |
-|---|---|---|---|
-| `train.jsonl` | 54,426 | 2004 to 2018 | training |
-| `valid.jsonl` | 2,000 | 2019 to 2021 | choosing settings, such as how many epochs |
-| `test1000.jsonl` | 1,000 | 2022 to 2026 | reporting the final score |
+| File | Filings | CEO changes (Q1) | Filing years | Used for |
+|---|---|---|---|---|
+| `train.jsonl` | 54,426 | 27,154 | 2004 to 2018 | training |
+| `valid.jsonl` | 2,000 | 1,016 | 2019 to 2021 | choosing settings, such as how many epochs |
+| `test1000.jsonl` | 1,000 | 698 | 2022 to 2026 | reporting the final score |
 
 For Q1 (status), a CEO change is a rare class: most Item 5.02 filings are not about a CEO change. So we balanced the classes in the training data: in half of the training filings Jev's answer to Q1 is a CEO change, and in the other half it is *not a CEO change*.
 
@@ -308,7 +308,7 @@ This is the training loss of our run, the same numbers the script sends to W&B. 
 The score is **Q1 (status) agreement on CEO changes**:
 
 - **Which question:** we present the fine-tuning results for Q1 (status).
-- **Which filings:** the 698 of the 1,000 test filings where Jev's answer to Q1 is a CEO change. The validation scores below count the 1,016 such filings among the 2,000 validation filings. The task is telling apart what happened to a CEO who changed, and only these filings measure that. The rest have Jev's answer *not a CEO change*, and their records carry only Q1, since Q2 and Q3 mean nothing when the CEO stays.
+- **Which filings:** the test filings where Jev's answer to Q1 is a CEO change, counted in the CEO changes column of the [table above](#the-data). The validation scores below count the same kind of filings among the validation filings. The task is telling apart what happened to a CEO who changed, and only these filings measure that. The rest have Jev's answer *not a CEO change*, and their records carry only Q1, since Q2 and Q3 mean nothing when the CEO stays.
 - **What counts as right:** the option the model rates most likely is the same as Jev's. A score of 0.871 means the model agrees with Jev on 87.1% of those filings. Jev's answers stand in for the right answers here; there is no hand-checked answer key.
 
 The first row is the starting point: Kev-4B as released, before any of the training in this guide.
