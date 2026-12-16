@@ -171,6 +171,7 @@ Start on an interactive Yen node, clone the repository into your [project direct
 cd /yen/projects/students/<your-project-dir>
 git clone https://github.com/gsbdarc/local-finetune.git
 cd local-finetune
+mkdir -p logs        # Slurm writes job logs here, so it must exist before sbatch
 export PROJECT=$PWD
 source env.sh
 ```
@@ -236,23 +237,29 @@ Training changes the model a little at a time, in thousands of small updates cal
 #SBATCH -o logs/%x-%j.out
 
 set -euo pipefail
-source env.sh
-mkdir -p logs
-if [ "${WANDB:-0}" = 1 ]; then
+source env.sh                        # paths and caches; see env.sh
+if [ "${WANDB:-0}" = 1 ]; then       # WANDB=1 sbatch ... also sends the loss to Weights & Biases
   WANDB_MODE=online $PY scripts/wandb_watch.py --log logs/train-$SLURM_JOB_ID.out --name epochs3 &
 fi
 
 cd $KEV_HOME/kev
-$PY -m kev.train \
-  --data $CLASS_DATA/train.jsonl \
-  --base Qwen/Qwen3.5-4B-Base \
-  --init_from $SCRATCH/kev-4b-full/checkpoint \
-  --full_ft 1 --weights_dtype bf16 --dtype bf16 --checkpointing 1 --device cuda \
-  --lr 2e-5 --batch 1 --accum 16 --max_state 11008 \
-  --epochs 3 \
-  --out $RUNS/epochs3 \
-  --resume 1 --save_every_steps 3402 \
-  --snapshot_fractions 0.333333,0.666667
+ARGS=(
+  --data $CLASS_DATA/train.jsonl                 # the training filings
+  --base Qwen/Qwen3.5-4B-Base                    # the backbone Kev-4B is built on
+  --init_from $SCRATCH/kev-4b-full/checkpoint    # start from Kev-4B, merged into full weights by 00_merge.slurm
+  --full_ft 1                                    # train every weight, not only the adapter
+  --weights_dtype bf16 --dtype bf16              # 16-bit weights and math on the GPU
+  --checkpointing 1                              # recompute activations instead of storing them, to save GPU memory
+  --device cuda
+  --lr 2e-5                                      # learning rate, a tenth of Kev's default
+  --batch 1 --accum 16                           # one filing at a time, 16 filings per optimizer step
+  --max_state 11008                              # longest filing kept, in tokens; fits all of them
+  --epochs 3                                     # three passes over the training filings
+  --out $RUNS/epochs3                            # where the final model goes
+  --resume 1 --save_every_steps 3402             # write a resume point every epoch (54,426 / 16 = 3,402 steps)
+  --snapshot_fractions 0.333333,0.666667         # also keep a loadable checkpoint after epochs 1 and 2
+)
+$PY -m kev.train "${ARGS[@]}"
 ```
 
 ```bash title="Submit the training job"
@@ -265,7 +272,7 @@ These are the choices we made for the training job. They are not tuned or optima
 - **24 CPUs and 92 GB of memory** (`-c 24 --mem=92G`). A full fine-tune on one GPU keeps the bf16 weights on the GPU and the fp32 master weights and optimizer state in the node's main memory. The run peaked at 70 GB of host memory and 22 GB of GPU memory, and 92 GB leaves room above that. The `gpu` partition allows at most 4,000 MB of memory per CPU, so 92 GB takes 24 CPUs.
 - **16 filings per step** (`--batch 1 --accum 16`). Each update adds up the gradients from 16 filings (`--accum 16`), which points the weights in a steadier direction than a single filing would. The model reads those 16 one at a time (`--batch 1`), so there is no padding. The filings range from a median of 385 tokens to about 11,000, and reading several at once would mean padding each short filing to the length of the longest one, which wastes GPU memory.
 - **A learning rate of 2e-5** (`--lr 2e-5`). The learning rate sets how big each update to the weights is. Kev's default, `2e-4`, is ten times larger, a size that is common when only a small adapter trains. In a full fine-tune every weight in the model changes, and updates that large could erase what the model already learned, so we use a smaller rate. The rate also changes during training: it starts low, climbs to `2e-5` over the first 10% of steps, then falls back toward zero by the end.
-- **Three epochs** (`--epochs 3`). An **epoch** is one pass over all 54,426 training filings, which at 16 filings per step is about 3,400 steps. More epochs let the model learn more from the same data, but past some point it starts to memorize the training filings and does worse on new ones. `--snapshot_fractions` keeps a loadable checkpoint after the first and second epochs, and the final one is always written, so you can score each on the validation filings and see where that point is.
+- **Three epochs** (`--epochs 3`). An **epoch** is one pass over all 54,426 training filings, which at 16 filings per step is about 3,400 steps. More epochs let the model learn more from the same data, but past some point it starts to memorize the training filings and does worse on new ones. `--snapshot_fractions 0.333333,0.666667` keeps a full, loadable copy of the model at one third and two thirds of the way through training, which is after epochs 1 and 2. These go in `$RUNS/epochs3-snapshots`, and the final model goes in `$RUNS/epochs3`, so you can score all three on the validation filings and see where that point is.
 - **Every filing** (`--max_state 11008`). It sets the longest filing, in tokens, that the trainer keeps. Kev's default is 384 tokens, which would drop about half the filings. The longest training filing is 10,815 tokens, so 11,008 keeps all of them.
 - **A resume point each epoch** (`--save_every_steps 3402`). One epoch is 3,402 steps, and the resume point lets a run that hits the time limit continue.
 
