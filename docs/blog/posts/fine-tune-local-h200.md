@@ -22,7 +22,9 @@ Everything runs on Stanford systems, and no filing is sent to an outside service
 
 If you are new to fine-tuning, start with our earlier post, [Fine-Tuning Open Source Models](/blog/2025/11/07/fine-tuning-open-source-models/){target="_blank"}. It covers LoRA, data formats and when fine-tuning is worth it, using a cloud service for the training step. This guide runs the training on the Yens instead.
 
-## The Task
+## Background
+
+### The Task
 
 When a public company's CEO changes, the company reports it in a Form 8-K under **Item 5.02**, the item for departures and appointments of directors and officers. Most Item 5.02 filings are about someone else, such as a new director, a CFO who retires, or a change in pay, and the ones about the CEO rarely say why the CEO left.
 
@@ -40,7 +42,7 @@ For the Xponential filing, the answers are:
 - **Q2. Why.** *Illness*, since the filing says the CEO is retiring due to health reasons.
 - **Q3. Future.** *Yes*, since the CEO stays on until a successor is found.
 
-## System One Models
+### The Models
 
 Both models in this guide are **System One** models, a type of model defined by TypeSafe, the company that makes [**Jev**](https://docs.typesafe.ai/concepts/system-one){target="_blank"}. A System One model answers questions about a document by giving a probability for every possible answer, instead of writing a reply. You send it the document, called the **state**, and a set of questions with fixed answers.
 
@@ -52,7 +54,15 @@ Each question has a type:
 
 A probability near 100% means the model is sure. Lower ones point to the filings worth checking by hand.
 
-## The Data
+The model this guide trains is [Kev-4B](https://huggingface.co/jaredpalmer/kev-4b){target="_blank"}, an open System One model that you can run yourself. Code written to send requests to Jev can send them to Kev unchanged. It has three parts:
+
+- a backbone, [Qwen3.5-4B-Base](https://huggingface.co/Qwen/Qwen3.5-4B-Base){target="_blank"}, with 4.2 billion weights,
+- a LoRA adapter trained on top of the backbone,
+- a small answer head that scores each option.
+
+This guide does a **full fine-tune** starting from Kev-4B: every weight in the model trains, not only the adapter.
+
+### The Data
 
 The labels come from Jev, which answered the three questions for every Item 5.02 filing from 2004 to 2026. This is [knowledge distillation](https://arxiv.org/abs/2402.13116){target="_blank"}: a large model teaches a smaller one a specific task, with Jev as the teacher and the local model as the student. The student trains on Jev's probability for every option, not only its top answer, so it also learns which filings are close calls, a variant called soft-label distillation.
 
@@ -151,35 +161,9 @@ This is the Xponential filing's record. `state` is the text the model reads, and
 - **`label`:** a single answer per question, such as Jev's top option. Training on labels alone is hard-label distillation: the student learns what the teacher picked but not how sure it was. This guide trains on `target` instead, so the record above leaves `label` out.
 - **`future`:** a Noul question, so its options are true and false.
 
-## The Model
+## Setup
 
-The model is [Kev-4B](https://huggingface.co/jaredpalmer/kev-4b){target="_blank"}, an open System One model that you can run yourself. Code written to send requests to Jev can send them to Kev unchanged. It has three parts:
-
-- a backbone, [Qwen3.5-4B-Base](https://huggingface.co/Qwen/Qwen3.5-4B-Base){target="_blank"}, with 4.2 billion weights,
-- a LoRA adapter trained on top of the backbone,
-- a small answer head that scores each option.
-
-This guide does a **full fine-tune** starting from Kev-4B: every weight in the model trains, not only the adapter.
-
-## How Training Works
-
-Training changes the model a little at a time, in thousands of small updates called **optimizer steps**. In each step, the model answers a few filings, the trainer measures how far its probabilities are from Jev's `target`, and the optimizer adjusts every weight to bring them closer. The trainer is Kev's own, `kev.train`: a PyTorch training loop built on Hugging Face Transformers, with the AdamW optimizer.
-
-These are the choices we made for the training job. They are not tuned or optimal, only reasonable starting points. To try other settings, train with them and compare the scores on the validation filings. Trying many settings this way and keeping the best is called hyperparameter optimization; here each try is a full training run of about 17 hours. Our choices:
-
-- **16 filings per step.** Each update adds up the gradients from 16 filings (`--accum 16`), which points the weights in a steadier direction than a single filing would. The model reads those 16 one at a time (`--batch 1`), so there is no padding. The filings range from a median of 385 tokens to about 11,000, and reading several at once would mean padding each short filing to the length of the longest one, which wastes GPU memory.
-- **A learning rate of `2e-5`.** The learning rate sets how big each update to the weights is. Kev's default, `2e-4`, is ten times larger, a size that is common when only a small adapter trains. In a full fine-tune every weight in the model changes, and updates that large could erase what the model already learned, so we use a smaller rate. The rate also changes during training: it starts low, climbs to `2e-5` over the first 10% of steps, then falls back toward zero by the end.
-- **Three epochs.** An **epoch** is one pass over all 54,426 training filings, which at 16 filings per step is about 3,400 steps. More epochs let the model learn more from the same data, but past some point it starts to memorize the training filings and does worse on new ones. The job keeps a checkpoint at the end of each epoch, so you can score each one on the validation filings and see where that point is.
-
-One H200 trains about 2.7 filings a second, so a step takes about 6 seconds, an epoch about 5.5 hours, and the three epochs about 17 hours.
-
-## Memory and CPUs
-
-The training job asks Slurm for one H200, 24 CPUs and 92 GB of memory. A full fine-tune on one GPU keeps the bf16 weights on the GPU and the fp32 master weights and optimizer state in the node's main memory. The three-epoch run peaked at 70 GB of host memory and 22 GB of GPU memory.
-
-The `gpu` partition allows at most 4,000 MB of memory per CPU, so 92 GB of memory takes 24 CPUs. The job asks for 92 GB to leave room above the 70 GB peak.
-
-## Where Everything Lives
+### Where Everything Lives
 
 You can keep files in your home directory, in a project space or on scratch:
 
@@ -189,18 +173,18 @@ You can keep files in your home directory, in a project space or on scratch:
 
 See [Storage on the Yens](/_user_guide/storage/){target="_blank"} for the details. The repository, [gsbdarc/local-finetune](https://github.com/gsbdarc/local-finetune){target="_blank"}, keeps nothing in home and puts each file in project space or on scratch:
 
-| What | Where | Why there |
-|---|---|---|
-| Kev's code and Python environment, about 8 GB | your project directory | slow to rebuild |
-| Training, validation and test files | your project directory | cannot be replaced |
-| Scored answers | your project directory | cannot be replaced |
-| Model weights, about 17 GB | `/scratch/users/$USER` | downloaded again in minutes |
-| Training runs and checkpoints, tens of GB | `/scratch/users/$USER` | large; copy the checkpoint you keep to your project directory |
-| Caches (Hugging Face, Triton, uv, CUDA) | `/scratch/users/$USER` | made again on the next run |
+| What | Where |
+|---|---|
+| Kev's code and Python environment, about 8 GB | your project directory |
+| Training, validation and test files | your project directory |
+| Scored answers | your project directory |
+| Model weights, about 17 GB | `/scratch/users/$USER` |
+| Training runs and checkpoints, tens of GB | `/scratch/users/$USER` (copy the checkpoint you keep to your project directory) |
+| Caches (Hugging Face, Triton, uv, CUDA) | `/scratch/users/$USER` |
 
 [Python environments](/_user_guide/python_envs/){target="_blank"} cannot be moved once built: the environment's scripts record the path they were built at. Build it where it will stay, in project space.
 
-## Set the Paths
+### Set the Paths
 
 `env.sh` sets every path and cache location, so nothing large lands in your 80 GB home directory. Start on an interactive Yen node, clone the repository into your [project directory](/_user_guide/storage/#project-directory){target="_blank"}, and point `PROJECT` at it:
 
@@ -220,7 +204,7 @@ source env.sh
 
 Every job in the repository sources `env.sh` first.
 
-## Setup
+### Run the Setup
 
 `setup.sh` runs steps 1 to 3 below in order and skips what is already there. They are listed here so you can see what it does. Source `env.sh` first in the same terminal.
 
@@ -228,7 +212,7 @@ Every job in the repository sources `env.sh` first.
 bash setup.sh
 ```
 
-### 1. Build Kev's Python Environment
+#### 1. Build Kev's Python Environment
 
 [uv](https://docs.astral.sh/uv/){target="_blank"} is not installed on the Yens, so install it into `$KEV_HOME` first. Then clone Kev at a tested commit and build its environment, which takes a few minutes and about 8 GB:
 
@@ -260,7 +244,7 @@ $PY -c "import torch, triton, kev; print(torch.__version__, triton.__version__)"
 2.8.0+cu128 3.7.1
 ```
 
-### 2. Download the Models
+#### 2. Download the Models
 
 Download Kev-4B and its base model into `$HF_HUB_CACHE` on scratch, about 17 GB. Both are public, so no Hugging Face token is needed:
 
@@ -271,11 +255,11 @@ HF_HUB_OFFLINE=0 $KEV_HOME/kev/.venv/bin/hf download Qwen/Qwen3.5-4B-Base --revi
 
 When scratch is cleaned and the models are gone, run this step again, or `bash setup.sh`, which skips everything already in place.
 
-### 3. Add the Data
+#### 3. Add the Data
 
 We prepared the labeled data for this guide. To train on your own task, put `train.jsonl`, `valid.jsonl` and `test1000.jsonl` in `$PROJECT/data` (see [Running It on Your Own Data](#running-it-on-your-own-data)). `setup.sh` reports any that are missing.
 
-### 4. Merge Kev-4B into Full Weights
+#### 4. Merge Kev-4B into Full Weights
 
 Kev-4B is released as a LoRA adapter. A full fine-tune starts from full weights, so fold the adapter into its base model once. This runs as a batch job and writes about 8 GB to scratch:
 
@@ -283,7 +267,11 @@ Kev-4B is released as a LoRA adapter. A full fine-tune starts from full weights,
 sbatch slurm/00_merge.slurm
 ```
 
-## The Training Job
+## Training
+
+### The Training Job
+
+Training changes the model a little at a time, in thousands of small updates called **optimizer steps**. In each step, the model answers a few filings, the trainer measures how far its probabilities are from Jev's `target`, and the optimizer adjusts every weight to bring them closer. The trainer is Kev's own, `kev.train`: a PyTorch training loop built on Hugging Face Transformers, with the AdamW optimizer.
 
 `slurm/01_train.slurm` trains for three epochs:
 
@@ -322,14 +310,21 @@ $PY -m kev.train \
 sbatch slurm/01_train.slurm
 ```
 
-- `-C GPU_MODEL:H200` sends the job to `yen-gpu4`, the only Yen node with H200s. The job uses one of its two GPUs: they are not connected by NVLink, and copying gradients between them over PCIe at every step would be too slow. One H200 has 141 GB of GPU memory, which is enough for this model. See [Using GPUs on the Yens](/_user_guide/using_gpu/){target="_blank"} for the other GPU types and the [Slurm partition limits](/_user_guide/slurm/){target="_blank"} for the `gpu` partition.
-- `--max_state 11008` is the longest filing, in tokens, that the trainer keeps. Kev's default is 384 tokens, which would drop about half the filings. The longest training filing is 10,815 tokens, so 11,008 keeps all of them.
-- `--save_every_steps 3402` writes a resume point at the end of each epoch (3,402 steps).
-- `--snapshot_fractions` keeps a loadable checkpoint after the first and second epochs, so each one can be scored. The final checkpoint is always written.
+These are the choices we made for the training job. They are not tuned or optimal, only reasonable starting points. To try other settings, train with them and compare the scores on the validation filings. Trying many settings this way and keeping the best is called hyperparameter optimization; here each try is a full training run of about 17 hours. Our choices:
 
-## The Time Limit
+- **One H200** (`-C GPU_MODEL:H200`). This sends the job to `yen-gpu4`, the only Yen node with H200s. The job uses one of its two GPUs: they are not connected by NVLink, and copying gradients between them over PCIe at every step would be too slow. One H200 has 141 GB of GPU memory, which is enough for this model. See [Using GPUs on the Yens](/_user_guide/using_gpu/){target="_blank"} for the other GPU types and the [Slurm partition limits](/_user_guide/slurm/){target="_blank"} for the `gpu` partition.
+- **24 CPUs and 92 GB of memory** (`-c 24 --mem=92G`). A full fine-tune on one GPU keeps the bf16 weights on the GPU and the fp32 master weights and optimizer state in the node's main memory. The run peaked at 70 GB of host memory and 22 GB of GPU memory, and 92 GB leaves room above that. The `gpu` partition allows at most 4,000 MB of memory per CPU, so 92 GB takes 24 CPUs.
+- **16 filings per step** (`--batch 1 --accum 16`). Each update adds up the gradients from 16 filings (`--accum 16`), which points the weights in a steadier direction than a single filing would. The model reads those 16 one at a time (`--batch 1`), so there is no padding. The filings range from a median of 385 tokens to about 11,000, and reading several at once would mean padding each short filing to the length of the longest one, which wastes GPU memory.
+- **A learning rate of 2e-5** (`--lr 2e-5`). The learning rate sets how big each update to the weights is. Kev's default, `2e-4`, is ten times larger, a size that is common when only a small adapter trains. In a full fine-tune every weight in the model changes, and updates that large could erase what the model already learned, so we use a smaller rate. The rate also changes during training: it starts low, climbs to `2e-5` over the first 10% of steps, then falls back toward zero by the end.
+- **Three epochs** (`--epochs 3`). An **epoch** is one pass over all 54,426 training filings, which at 16 filings per step is about 3,400 steps. More epochs let the model learn more from the same data, but past some point it starts to memorize the training filings and does worse on new ones. `--snapshot_fractions` keeps a loadable checkpoint after the first and second epochs, and the final one is always written, so you can score each on the validation filings and see where that point is.
+- **Every filing** (`--max_state 11008`). It sets the longest filing, in tokens, that the trainer keeps. Kev's default is 384 tokens, which would drop about half the filings. The longest training filing is 10,815 tokens, so 11,008 keeps all of them.
+- **A resume point each epoch** (`--save_every_steps 3402`). One epoch is 3,402 steps, and the resume point lets a run that hits the time limit continue.
 
-Jobs on the `gpu` partition stop after one day. Three epochs of this data fit in that, but more data or more epochs may not. The training job writes a resume point to `$RUNS/epochs3/resume` at the end of each epoch. If a run hits the limit, submit the same command again and it continues from the last resume point. Training done since that point is lost.
+One H200 trains about 2.7 filings a second, so a step takes about 6 seconds, an epoch about 5.5 hours, and the three epochs about 17 hours.
+
+### The Time Limit
+
+Jobs on the `gpu` partition stop after one day. Three epochs of this data fit in that, but more data or more epochs may not. If a run hits the limit, submit the same command again and it continues from the last resume point in `$RUNS/epochs3/resume`. Training done since that point is lost.
 
 ```bash title="Continue a run that hit the time limit"
 sbatch slurm/01_train.slurm
@@ -337,7 +332,7 @@ sbatch slurm/01_train.slurm
 
 Keep the settings the same when you resubmit. A resume point continues only a run with the same training arguments.
 
-## Watching the Job
+### Watching the Job
 
 ```bash title="Check the job and follow its log"
 squeue -u $USER
@@ -353,7 +348,9 @@ $PY scripts/step_times.py $RUNS/epochs3
 
 To follow the loss and GPU use as charts, submit with `WANDB=1 sbatch slurm/01_train.slurm`. The job then also starts `scripts/wandb_watch.py`, which reads the loss from the training log and sends it to [Weights & Biases](https://wandb.ai){target="_blank"} (W&B), a website that records each training run and puts runs side by side. Because the script runs on the GPU node, W&B also records the GPUs' use and memory. It needs a free W&B account, with its key set once through `$KEV_HOME/kev/.venv/bin/wandb login`. Never commit the key to a repository.
 
-## Results
+## After Training
+
+### Results
 
 The first row is the starting point: Kev-4B as released, before any of the training in this guide. The score is agreement with Jev on the status question, for the test filings where Jev says the CEO changed. These are the hard cases: most filings are not a CEO change, and a model can get those right without learning much.
 
@@ -390,11 +387,11 @@ Add `valid` as a third argument to score on the 2,000 validation filings instead
 !!! important "Choose on validation, report on test"
     Pick the number of epochs by the scores on the 2,000 validation filings, then report that one checkpoint's score on the test filings. Choosing the epoch by its test score overstates how well the model will do on new filings.
 
-## Running It on Your Own Data
+### Running It on Your Own Data
 
 To fine-tune on your own task, put your own `train.jsonl`, `valid.jsonl` and `test1000.jsonl` in `$PROJECT/data`, one filing or document per line in the [record format above](#the-data). Each question needs its options in `criteria`, your answer in `label`, and a probability for each option in `target`. A hand label puts 1.0 on one option and 0.0 on the rest.
 
-## More GPUs on Marlowe
+### More GPUs on Marlowe
 
 To train across several GPUs or several nodes, use [Marlowe](https://docs.marlowe.stanford.edu/){target="_blank"}, which has nodes of eight H100s connected with NVLink. The [Marlowe GPU hackathon](https://gsbdarc.github.io/marlowe-hackathon/){target="_blank"} has Slurm jobs for the same full fine-tune on Marlowe:
 
