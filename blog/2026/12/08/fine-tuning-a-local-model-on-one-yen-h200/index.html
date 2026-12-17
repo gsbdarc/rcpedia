@@ -1,0 +1,3764 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Run a full fine-tune of a 4-billion-parameter open model for several epochs on one Yen H200 GPU, with the training data kept on Stanford systems.">
+      
+      
+      
+        <link rel="canonical" href="https://rcpedia.stanford.edu/blog/2026/12/08/fine-tuning-a-local-model-on-one-yen-h200/">
+      
+      
+        <link rel="prev" href="../../../07/14/llm-benchmarks-for-researchers/">
+      
+      
+      
+      <link rel="icon" href="../../../../../assets/images/stanford-favicon.png">
+      <meta name="generator" content="mkdocs-1.6.0, mkdocs-material-9.5.27">
+    
+    
+      
+        <title>Fine-Tuning a Local Model on One Yen H200 - Research Computing Resources</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../../../../assets/stylesheets/main.6543a935.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Source+Sans+Pro:300,300i,400,400i,700,700i%7CSource+Code+Pro:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Source Sans Pro";--md-code-font:"Source Code Pro"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../../../../stylesheets/custom.css">
+    
+      <link rel="stylesheet" href="../../../../../stylesheets/wrapped-season.css">
+    
+    <script>__md_scope=new URL("../../../../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+    
+  </head>
+  
+  
+    <body dir="ltr">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#fine-tuning-a-local-model-on-one-yen-h200" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      <!-- CUSTOMIZATION -- Custom Announcement Bar -->
+<div class="announcement-banner-container">
+  <div id="announcement-banner" class="md-grid">
+  </div>
+</div>
+
+<!-- CUSTOMIZATION -- Stanford Identity Bar -->
+<div class="identity-bar-container">
+  <div class="identity-bar-fw-background"></div>
+  <div class="identity-bar md-grid">
+    <a id="identity-bar-logo" class="logo hocus:no-underline text-white hocus:text-white text-20 leading-none" href="https://www.stanford.edu">
+      Stanford University
+    </a>
+  </div>
+</div>
+
+<!-- Determine classes -->
+
+
+  
+
+
+<!-- Header -->
+<header class="md-header md-header--shadow md-header--lifted" data-md-component="header">
+  
+  <nav
+    class="md-header__inner md-grid"
+    aria-label="Header"
+  >
+  
+
+    <!-- Link to home -->
+    <a
+      href="../../../../.."
+      title="Research Computing Resources"
+      class="md-header__button md-logo"
+      aria-label="Research Computing Resources"
+      data-md-component="logo"
+    >
+      
+  <img src="../../../../../assets/images/gsb-logo-color.png" alt="logo">
+
+    </a>
+
+    <!-- Button to open drawer -->
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3V6m0 5h18v2H3v-2m0 5h18v2H3v-2Z"/></svg>
+    </label>
+
+    <!-- CUSTOMIZATION -- Vertical Line -->
+    <div id="header-vertical-line"></div>
+
+
+    <!-- Site title -->
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <div class="md-ellipsis">
+            Research Computing Resources
+          </div>
+          <!-- CUSTOMIZATION -- Subtitle -->
+          <div class="md-ellipsis-sub">
+            Research Hub
+          </div>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Fine-Tuning a Local Model on One Yen H200
+            
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Color palette toggle -->
+    
+
+    <!-- User preference: color palette -->
+    
+      <script>var media,input,key,value,palette=__md_get("__palette");if(palette&&palette.color){"(prefers-color-scheme)"===palette.color.media&&(media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']"),palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent"));for([key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+
+    <!-- Site language selector -->
+    
+
+    <!-- Button to open search modal -->
+    
+      <label class="md-header__button md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.516 6.516 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5Z"/></svg>
+      </label>
+
+      <!-- Search interface -->
+      <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.516 6.516 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5Z"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11h12Z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+          <a href="javascript:void(0)" class="md-search__icon md-icon" title="Share" aria-label="Share" data-clipboard data-clipboard-text="" data-md-component="search-share" tabindex="-1">
+            
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7 0-.24-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9a3 3 0 0 0-3 3 3 3 0 0 0 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.15c-.05.21-.08.43-.08.66 0 1.61 1.31 2.91 2.92 2.91 1.61 0 2.92-1.3 2.92-2.91A2.92 2.92 0 0 0 18 16.08Z"/></svg>
+          </a>
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12 19 6.41Z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+    
+
+    <!-- Repository information -->
+    
+  </nav>
+
+  <!-- Navigation tabs (sticky) -->
+  
+    
+      
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../../../../status/" class="md-tabs__link">
+        
+  
+    
+  
+  Status
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../../../_getting_started/yen-servers/" class="md-tabs__link">
+          
+  
+    
+  
+  Getting Started
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../../../_policies/darc/" class="md-tabs__link">
+          
+  
+    
+  
+  Policies
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../../../_user_guide/" class="md-tabs__link">
+          
+  
+    
+  
+  User Guide
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../../../../" class="md-tabs__link">
+          
+  
+    
+  
+  Blog
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="/wrapped/" class="md-tabs__link">
+        
+  
+    
+  
+  Wrapped
+
+      </a>
+    </li>
+  
+
+      
+    </ul>
+  </div>
+</nav>
+    
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+                
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" hidden>
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../../../../.." title="Research Computing Resources" class="md-nav__button md-logo" aria-label="Research Computing Resources" data-md-component="logo">
+      
+  <img src="../../../../../assets/images/gsb-logo-color.png" alt="logo">
+
+    </a>
+    Research Computing Resources
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../../status/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Status
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  <span class="md-ellipsis">
+    Getting Started
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            Getting Started
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../../_getting_started/yen-servers/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Yen Servers
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../../_getting_started/how_access_yens/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Access the Yens
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../../_getting_started/jupyter/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Jupyter
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../../_getting_started/modules/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Modules
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  <span class="md-ellipsis">
+    Policies
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            Policies
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../../_policies/darc/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Services
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../../_policies/user_limits/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    User Limits
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../../_policies/collaborators/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Collaborators
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../../_policies/workgroups/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Workgroups
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../../_policies/security/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Security
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../../_policies/humanSubjectsResearch/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Human Subjects Research
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../../_policies/acknowledgements/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Acknowledgements
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../../_policies/leavingGSB/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Leaving GSB
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../../../_user_guide/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    User Guide
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_4" id="__nav_4_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            User Guide
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_2" id="__nav_4_2_label" tabindex="0">
+            
+  
+  <span class="md-ellipsis">
+    General Practices
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_2">
+            <span class="md-nav__icon md-icon"></span>
+            General Practices
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../../_user_guide/archiving/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Archive
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../../_user_guide/file_management/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    File Management
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../../_user_guide/monitor_usage/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Monitor Resource Usage
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../../_user_guide/using_gui/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    GUI
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../../_user_guide/screen/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    screen
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_3" id="__nav_4_3_label" tabindex="0">
+            
+  
+  <span class="md-ellipsis">
+    Slurm
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_3">
+            <span class="md-nav__icon md-icon"></span>
+            Slurm
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../../_user_guide/slurm/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Slurm
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../../_user_guide/migrating_from_jupyter/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Migrating From JupyterHub
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../../_user_guide/job_arrays/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Job Arrays
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../../_user_guide/using_gpu/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    GPU Slurm Jobs
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_4" id="__nav_4_4_label" tabindex="0">
+            
+  
+  <span class="md-ellipsis">
+    Python
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_4">
+            <span class="md-nav__icon md-icon"></span>
+            Python
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../../_user_guide/python/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Running Python Interactively
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../../_user_guide/python_envs/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Python Virtual Environments
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../../_user_guide/parallel_processing_python/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Parallel Processing Python
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_5" id="__nav_4_5_label" tabindex="0">
+            
+  
+  <span class="md-ellipsis">
+    R
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_5">
+            <span class="md-nav__icon md-icon"></span>
+            R
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../../_user_guide/r/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Running R Interactively
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../../_user_guide/rstudio/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    RStudio
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../../_user_guide/parallel_processing_r/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Best Practices in R
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../../_user_guide/ai_agents/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    AI Coding Agents
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../../_user_guide/matlab_interactive/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Matlab
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../../_user_guide/julia/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Julia
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../../_user_guide/sas/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    SAS
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../../_user_guide/stata/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Stata
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../../_user_guide/optimization/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Optimization Software
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_12" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_12" id="__nav_4_12_label" tabindex="0">
+            
+  
+  <span class="md-ellipsis">
+    Data
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_12_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_12">
+            <span class="md-nav__icon md-icon"></span>
+            Data
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../../_user_guide/storage/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Storage
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../../_user_guide/data_transfer/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Data Transfer
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_13" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_13" id="__nav_4_13_label" tabindex="0">
+            
+  
+  <span class="md-ellipsis">
+    Troubleshooting
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_13_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_13">
+            <span class="md-nav__icon md-icon"></span>
+            Troubleshooting
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../../_user_guide/jupyter_does_not_work/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Why isn't JupyterHub Working?
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../../_user_guide/man_in_middle/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Man-in-the-Middle Warning
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../../_user_guide/julia_on_jupyter/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Julia on Jupyter
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_14" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_14" id="__nav_4_14_label" tabindex="0">
+            
+  
+  <span class="md-ellipsis">
+    Beyond the Yens
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_14_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_14">
+            <span class="md-nav__icon md-icon"></span>
+            Beyond the Yens
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../../_user_guide/sherlock/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Sherlock
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../../_user_guide/redivis/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Redivis
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" checked>
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../../" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Blog
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_5" id="__nav_5_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            Blog
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_5_2" id="__nav_5_2_label" tabindex="0">
+            
+  
+  <span class="md-ellipsis">
+    Archive
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_2">
+            <span class="md-nav__icon md-icon"></span>
+            Archive
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+    
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../archive/2026/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    2026
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+    
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../archive/2025/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    2025
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+    
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../archive/2024/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    2024
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+    
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../archive/2023/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    2023
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+    
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../archive/2022/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    2022
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+    
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../archive/2021/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    2021
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+    
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../archive/2020/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    2020
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_5_3" id="__nav_5_3_label" tabindex="0">
+            
+  
+  <span class="md-ellipsis">
+    Categories
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_3">
+            <span class="md-nav__icon md-icon"></span>
+            Categories
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+    
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../category/bert/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    BERT
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+    
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../category/code-optimization-tips/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Code Optimization Tips
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+    
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../category/colab/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Colab
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+    
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../category/dask/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Dask
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+    
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../category/downloading/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Downloading
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+    
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../category/edgar/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    EDGAR
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+    
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../category/environments/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Environments
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+    
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../category/file-editing/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    File Editing
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+    
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../category/file-transfer/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    File Transfer
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+    
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../category/file-transferring/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    File Transferring
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+    
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../category/gpu/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    GPU
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+    
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../category/google-drive/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Google Drive
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+    
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../category/llm/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    LLM
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+    
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../category/machine-learning/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Machine Learning
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+    
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../category/merging-data-sets/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Merging data sets
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+    
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../category/parallelization/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Parallelization
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+    
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../category/performant-code/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Performant Code
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+    
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../category/python/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Python
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+    
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../category/r/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    R
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+    
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../category/reproducibility/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Reproducibility
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+    
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../category/research/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Research
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+    
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../category/sec-filings/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    SEC Filings
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+    
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../category/scraping/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Scraping
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+    
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../category/sentiment-analysis/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Sentiment Analysis
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+    
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../category/software/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Software
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+    
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../category/twitter/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Twitter
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+    
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../category/yen/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Yen
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+    
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../category/big-data/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    big data
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+    
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../category/data/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    data
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+    
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../category/rclone/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    rclone
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+    
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../category/redivis/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    redivis
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+    
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../category/text-data/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    text data
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+    
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../category/zip/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    zip
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="/wrapped/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Wrapped
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+                
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#background" class="md-nav__link">
+    <span class="md-ellipsis">
+      Background
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Background">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#the-task" class="md-nav__link">
+    <span class="md-ellipsis">
+      The Task
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#the-models" class="md-nav__link">
+    <span class="md-ellipsis">
+      The Models
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#the-data" class="md-nav__link">
+    <span class="md-ellipsis">
+      The Data
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#setup" class="md-nav__link">
+    <span class="md-ellipsis">
+      Setup
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Setup">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#clone-the-repository" class="md-nav__link">
+    <span class="md-ellipsis">
+      Clone the Repository
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#storage" class="md-nav__link">
+    <span class="md-ellipsis">
+      Storage
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#run-the-setup" class="md-nav__link">
+    <span class="md-ellipsis">
+      Run the Setup
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#training" class="md-nav__link">
+    <span class="md-ellipsis">
+      Training
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Training">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#the-training-job" class="md-nav__link">
+    <span class="md-ellipsis">
+      The Training Job
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#watching-the-job" class="md-nav__link">
+    <span class="md-ellipsis">
+      Watching the Job
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#results" class="md-nav__link">
+    <span class="md-ellipsis">
+      Results
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#running-it-on-your-own-data" class="md-nav__link">
+    <span class="md-ellipsis">
+      Running It on Your Own Data
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#scaling" class="md-nav__link">
+    <span class="md-ellipsis">
+      Scaling
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+  <div class="md-content md-content--post" data-md-component="content">
+    <div class="md-sidebar md-sidebar--post" data-md-component="sidebar" data-md-type="navigation">
+      <div class="md-sidebar__scrollwrap">
+        <div class="md-sidebar__inner md-post">
+          <nav class="md-nav md-nav--primary">
+            <div class="md-post__back">
+              <div class="md-nav__title md-nav__container">
+                <a href="../../../../" class="md-nav__link">
+                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11h12Z"/></svg>
+                  <span class="md-ellipsis">
+                    Back to index
+                  </span>
+                </a>
+              </div>
+            </div>
+            
+              <div class="md-post__authors md-typeset">
+                
+                  <div class="md-profile md-post__profile">
+                    <span class="md-author md-author--long">
+                      <img src="https://github.com/natalya-patrikeeva.png" alt="Natalya Rapstine">
+                    </span>
+                    <span class="md-profile__description">
+                      <strong>
+                        
+                          <a href="https://github.com/natalya-patrikeeva">Natalya Rapstine</a>
+                        
+                      </strong>
+                      <br>
+                      🦄 Research Computing Specialist @DARC GSB Team
+                    </span>
+                  </div>
+                
+              </div>
+            
+            <ul class="md-post__meta md-nav__list">
+              <li class="md-nav__item md-nav__item--section">
+                <div class="md-post__title">
+                  <span class="md-ellipsis">
+                    Metadata
+                  </span>
+                </div>
+                <nav class="md-nav">
+                  <ul class="md-nav__list">
+                    <li class="md-nav__item">
+                      <div class="md-nav__link">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 19H5V8h14m-3-7v2H8V1H6v2H5c-1.11 0-2 .89-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2h-1V1m-1 11h-5v5h5v-5Z"/></svg>
+                        <time datetime="2026-12-08 00:00:00" class="md-ellipsis">December 8, 2026</time>
+                      </div>
+                    </li>
+                    
+                    
+                      <li class="md-nav__item">
+                        <div class="md-nav__link">
+                          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9 3v15h3V3H9m3 2 4 13 3-1-4-13-3 1M5 5v13h3V5H5M3 19v2h18v-2H3Z"/></svg>
+                          <span class="md-ellipsis">
+                            in
+                            
+                              <a href="../../../../category/llm/">LLM</a></span>
+                        </div>
+                      </li>
+                    
+                    
+                      
+                      <li class="md-nav__item">
+                        <div class="md-nav__link">
+                          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 20a8 8 0 0 0 8-8 8 8 0 0 0-8-8 8 8 0 0 0-8 8 8 8 0 0 0 8 8m0-18a10 10 0 0 1 10 10 10 10 0 0 1-10 10C6.47 22 2 17.5 2 12A10 10 0 0 1 12 2m.5 5v5.25l4.5 2.67-.75 1.23L11 13V7h1.5Z"/></svg>
+                          <span class="md-ellipsis">
+                            
+                              18 min read
+                            
+                          </span>
+                        </div>
+                      </li>
+                    
+                  </ul>
+                </nav>
+              </li>
+            </ul>
+          </nav>
+          
+        </div>
+      </div>
+    </div>
+    <article class="md-content__inner md-typeset">
+      
+        
+
+
+<h1 id="fine-tuning-a-local-model-on-one-yen-h200">Fine-Tuning a Local Model on One Yen H200</h1>
+<p>This guide fine-tunes Kev-4B, a 4-billion-parameter open model, on one <a href="/_user_guide/using_gpu/" target="_blank">H200 GPU on the Yens</a>. The example task is reading SEC 8-K filings about executive changes and deciding what happened to the company's CEO: whether the CEO left, why, and whether the change was announced in advance. The model trains for three full passes over more than 54,000 filings labeled by a much larger hosted model.</p>
+<p>Everything runs on Stanford systems, and no filing is sent to an outside service, so the same setup works for data whose license or data use agreement keeps it at Stanford.</p>
+<!-- more -->
+
+<div class="admonition warning">
+<p class="admonition-title">Check your data license</p>
+<p>Many data licenses restrict machine learning use on their own terms. Review your data agreement before training a model on <a href="/_policies/security/#licensed-data" target="_blank">licensed data</a>, and contact the <a href="https://gsbresearchhub.stanford.edu/support-units/data-acquisition-and-governance" target="_blank">DAG team at the Research Hub</a> with licensing questions.</p>
+</div>
+<p>If you are new to fine-tuning, start with our earlier post, <a href="/blog/2025/11/07/fine-tuning-open-source-models/" target="_blank">Fine-Tuning Open Source Models</a>. It covers LoRA, data formats and when fine-tuning is worth it, using a cloud service for the training step. This guide runs the training on the Yens instead.</p>
+<h2 id="background">Background</h2>
+<h3 id="the-task">The Task</h3>
+<p>When a public company's CEO changes, the company reports it in a Form 8-K under <strong>Item 5.02</strong>, the item for departures and appointments of directors and officers. Most Item 5.02 filings are about someone else, such as a new director, a CFO who retires, or a change in pay, and the ones about the CEO rarely say why the CEO left.</p>
+<p>For example, a <a href="https://www.sec.gov/Archives/edgar/data/1802156/000119312525120372/d830201d8k.htm" target="_blank">Xponential Fitness 8-K filed in May 2025</a> reports that the CEO plans to retire for health reasons and will stay on until a successor is found.</p>
+<p>The model reads the Item 5.02 text of a filing like this one and answers three questions with fixed answers:</p>
+<ul>
+<li><strong>Q1. Status.</strong> What happens to the CEO? There are eight options: not a CEO change, temporary leave, becomes executive chair, becomes non-executive chair, stays as a director only, takes another role at the company, leaves the company entirely, or an interim CEO steps aside.</li>
+<li><strong>Q2. Why.</strong> If the CEO is leaving, why, judging only from the filing? There are eight options: died, illness, pushed out over performance, dismissed over legal or policy violations, retired, new job, other, or no reason given.</li>
+<li><strong>Q3. Future.</strong> Was the change announced in advance? The answer is yes or no.</li>
+</ul>
+<p>For the Xponential filing, the answers are:</p>
+<ul>
+<li><strong>Q1. Status.</strong> <em>Leaves the company entirely</em>, since the CEO is giving up both the CEO role and the board seat.</li>
+<li><strong>Q2. Why.</strong> <em>Illness</em>, since the filing says the CEO is retiring due to health reasons.</li>
+<li><strong>Q3. Future.</strong> <em>Yes</em>, since the CEO stays on until a successor is found.</li>
+</ul>
+<h3 id="the-models">The Models</h3>
+<p>Both models in this guide are <strong>System One</strong> models, a type of model defined by TypeSafe, the company that makes <a href="https://docs.typesafe.ai/concepts/system-one" target="_blank"><strong>Jev</strong></a>. A System One model answers questions about a document by giving a probability for every possible answer, instead of writing a reply. You send it the document, called the <strong>state</strong>, and a set of questions with fixed answers.</p>
+<p>Each question has a type:</p>
+<ul>
+<li><strong>Choice</strong> asks the model to pick one of a set of named options. Q1 (status) and Q2 (why) are Choice questions.</li>
+<li><strong>Noul</strong> is a yes-or-no question, and the model gives the probability of yes. Q3 (future) is a Noul question.</li>
+<li><strong>Score</strong> places the document on ordered levels, such as low, medium and high. This guide does not use it.</li>
+</ul>
+<p>A probability near 100% means the model is sure. Lower ones point to the filings worth checking by hand.</p>
+<p>The model this guide trains is <a href="https://huggingface.co/jaredpalmer/kev-4b" target="_blank">Kev-4B</a>, an open System One model that you can run yourself. Code written to send requests to Jev can send them to Kev unchanged. It has three parts:</p>
+<ul>
+<li>a backbone, <a href="https://huggingface.co/Qwen/Qwen3.5-4B-Base" target="_blank">Qwen3.5-4B-Base</a>, with 4.2 billion weights,</li>
+<li>a LoRA adapter trained on top of the backbone,</li>
+<li>a small answer head that scores each option.</li>
+</ul>
+<p>This guide does a <strong>full fine-tune</strong> starting from Kev-4B: every weight in the model trains, not only the adapter.</p>
+<h3 id="the-data">The Data</h3>
+<p>The labels come from Jev, which answered the three questions for every Item 5.02 filing from 2004 to 2026. This is <a href="https://arxiv.org/abs/2402.13116" target="_blank">knowledge distillation</a>: a large model teaches a smaller one a specific task, with Jev as the teacher and the local model as the student. The student trains on Jev's probability for every option, not only its top answer, so it also learns which filings are close calls, a variant called soft-label distillation.</p>
+<p>For the Xponential filing, the state is its Item 5.02 text:</p>
+<div class="admonition quote state">
+<p class="admonition-title">The state</p>
+<p>Xponential Fitness, Inc.<br />
+Form 8-K filed 2025-05-15, Item 5.02</p>
+<p>On May 15, 2025, Xponential Fitness, Inc. (the “Company”) announced that Mark King, the Company’s Chief Executive Officer (“CEO”) and a member of the Company’s board of directors (the “Board”), has informed the Company’s Board that he intends to retire as the Company’s CEO and as a Director due to health reasons. Mr. King will continue to serve as the Company’s CEO throughout the search process for a successor until his retirement.</p>
+</div>
+<p>Jev labeled it with these probabilities:</p>
+<ul>
+<li><strong>Q1. Status.</strong> 94% that the CEO leaves the company entirely, 3% that the CEO stays in another role, and the rest spread over the other options.</li>
+<li><strong>Q2. Why.</strong> 82% illness and 18% voluntary retirement. The filing says both: the CEO intends to retire, due to health reasons.</li>
+<li><strong>Q3. Future.</strong> 76% that the change was announced in advance.</li>
+</ul>
+<p>The filings are split by year, so every test filing is later than anything the model trained on:</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Filings</th>
+<th>CEO changes (Q1)</th>
+<th>Filing years</th>
+<th>Used for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>train.jsonl</code></td>
+<td>54,426</td>
+<td>27,213</td>
+<td>2004 to 2018</td>
+<td>training</td>
+</tr>
+<tr>
+<td><code>valid.jsonl</code></td>
+<td>2,000</td>
+<td>1,019</td>
+<td>2019 to 2021</td>
+<td>choosing settings, such as how many epochs</td>
+</tr>
+<tr>
+<td><code>test1000.jsonl</code></td>
+<td>1,000</td>
+<td>700</td>
+<td>2022 to 2026</td>
+<td>reporting the final score</td>
+</tr>
+</tbody>
+</table>
+<p>The CEO changes (Q1) column counts the filings where Jev's answer to Q1 (status) is one of the seven options in which the CEO leaves or steps away from the role. Among all Item 5.02 filings, CEO changes are rare: about 13% of them. We balanced the classes for Q1 (status), so half the training filings and about half the validation filings are CEO changes, as the table shows. The test file has more, about 70%, so that the rarer kinds of CEO change have enough filings to score. Training uses every training filing and all three questions.</p>
+<p>The scores in <a href="#results">Results</a> are <strong>Q1 (status) agreement on CEO changes</strong>:</p>
+<ul>
+<li><strong>Which question:</strong> we present the fine-tuning results for Q1 (status), the hardest of the three questions. Before any training, Kev-4B already agreed with Jev on most CEO changes for Q2 (why, 83%) and Q3 (future, 89%), but on only 59% for Q1, so Q1 is where fine-tuning has the most to add. Models, large ones especially, often do well on a task without fine-tuning, and it pays off where they fall short.</li>
+<li><strong>Which filings:</strong> the filings in the CEO changes column: the test filings for the reported score, and the validation filings for choosing a checkpoint. The task is telling apart what happened to a CEO who changed, and only these filings measure that. The rest have Jev's answer <em>not a CEO change</em>, and their records carry only Q1, since Q2 and Q3 mean nothing when the CEO stays.</li>
+<li><strong>What counts as right:</strong> the option the model rates most likely is the same as Jev's. A score of 0.87 means the model agrees with Jev on 87% of those filings. Jev's answers stand in for the right answers here; there is no hand-checked answer key.</li>
+</ul>
+<p>This is the Xponential filing's record. <code>state</code> is the text the model reads, and each question lists its options in <code>criteria</code> and Jev's probability for each option in <code>target</code>:</p>
+<div class="no-copy scroll-record highlight"><span class="filename">The Xponential record</span><pre><span></span><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">&quot;state&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Xponential Fitness, Inc.\nForm 8-K filed 2025-05-15, Item 5.02\n\nOn May 15, 2025, Xponential Fitness, Inc. (the “Company”) announced that Mark King, the Company’s Chief Executive Officer (“CEO”) and a member of the Company’s board of directors (the “Board”), has informed the Company’s Board that he intends to retire as the Company’s CEO and as a Director due to health reasons. Mr. King will continue to serve as the Company’s CEO throughout the search process for a successor until his retirement.&quot;</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">&quot;questions&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">&quot;status&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="nt">&quot;type&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;choice&quot;</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">&quot;instructions&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;What happens to the company&#39;s chief executive officer, according to this filing?&quot;</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">&quot;criteria&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="nt">&quot;the CEO is not leaving the CEO position (the filing is about someone else)&quot;</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">&quot;the CEO is stepping away temporarily (medical or other leave) and is expected to return&quot;</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">&quot;the CEO gives up the CEO title and becomes executive chair&quot;</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">&quot;the CEO gives up the CEO title and becomes non-executive (independent) chair&quot;</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">&quot;the CEO gives up the CEO title and stays only as a board member (not chair)&quot;</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">&quot;the CEO gives up the CEO title but stays at the company in another executive or advisory role&quot;</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">&quot;the CEO is leaving the company entirely (including death)&quot;</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">&quot;an interim or acting CEO is stepping aside for a permanent one&quot;</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span>
+<span class="w">      </span><span class="p">},</span>
+<span class="w">      </span><span class="nt">&quot;label&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;the CEO is leaving the company entirely (including death)&quot;</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">&quot;target&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="nt">&quot;the CEO is not leaving the CEO position (the filing is about someone else)&quot;</span><span class="p">:</span><span class="w"> </span><span class="mf">0.01</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">&quot;the CEO is stepping away temporarily (medical or other leave) and is expected to return&quot;</span><span class="p">:</span><span class="w"> </span><span class="mf">0.01</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">&quot;the CEO gives up the CEO title and becomes executive chair&quot;</span><span class="p">:</span><span class="w"> </span><span class="mf">0.0</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">&quot;the CEO gives up the CEO title and becomes non-executive (independent) chair&quot;</span><span class="p">:</span><span class="w"> </span><span class="mf">0.0</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">&quot;the CEO gives up the CEO title and stays only as a board member (not chair)&quot;</span><span class="p">:</span><span class="w"> </span><span class="mf">0.01</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">&quot;the CEO gives up the CEO title but stays at the company in another executive or advisory role&quot;</span><span class="p">:</span><span class="w"> </span><span class="mf">0.03</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">&quot;the CEO is leaving the company entirely (including death)&quot;</span><span class="p">:</span><span class="w"> </span><span class="mf">0.94</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">&quot;an interim or acting CEO is stepping aside for a permanent one&quot;</span><span class="p">:</span><span class="w"> </span><span class="mf">0.0</span>
+<span class="w">      </span><span class="p">}</span>
+<span class="w">    </span><span class="p">},</span>
+<span class="w">    </span><span class="nt">&quot;why&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="nt">&quot;type&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;choice&quot;</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">&quot;instructions&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;If the chief executive is leaving the CEO position, why, according to this filing? Judge only from what the filing says.&quot;</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">&quot;criteria&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="nt">&quot;the departing CEO died in office&quot;</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">&quot;the departing CEO left because of illness&quot;</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">&quot;the departing CEO was pushed out over job performance&quot;</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">&quot;the departing CEO was dismissed over legal or policy violations&quot;</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">&quot;the departing CEO retired voluntarily&quot;</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">&quot;the departing CEO left for a new job or venture&quot;</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">&quot;other: interim CEO stepping aside, merger or acquisition, company closed, or not a real turnover&quot;</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">&quot;the filing gives no reason for the departure&quot;</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span>
+<span class="w">      </span><span class="p">},</span>
+<span class="w">      </span><span class="nt">&quot;label&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;the departing CEO left because of illness&quot;</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">&quot;target&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="nt">&quot;the departing CEO died in office&quot;</span><span class="p">:</span><span class="w"> </span><span class="mf">0.0</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">&quot;the departing CEO left because of illness&quot;</span><span class="p">:</span><span class="w"> </span><span class="mf">0.82</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">&quot;the departing CEO was pushed out over job performance&quot;</span><span class="p">:</span><span class="w"> </span><span class="mf">0.0</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">&quot;the departing CEO was dismissed over legal or policy violations&quot;</span><span class="p">:</span><span class="w"> </span><span class="mf">0.0</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">&quot;the departing CEO retired voluntarily&quot;</span><span class="p">:</span><span class="w"> </span><span class="mf">0.18</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">&quot;the departing CEO left for a new job or venture&quot;</span><span class="p">:</span><span class="w"> </span><span class="mf">0.0</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">&quot;other: interim CEO stepping aside, merger or acquisition, company closed, or not a real turnover&quot;</span><span class="p">:</span><span class="w"> </span><span class="mf">0.0</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">&quot;the filing gives no reason for the departure&quot;</span><span class="p">:</span><span class="w"> </span><span class="mf">0.0</span>
+<span class="w">      </span><span class="p">}</span>
+<span class="w">    </span><span class="p">},</span>
+<span class="w">    </span><span class="nt">&quot;future&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="nt">&quot;type&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;noul&quot;</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">&quot;instructions&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Does the change to the CEO position take effect at a future date (announced in advance), rather than immediately or already?&quot;</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">&quot;label&quot;</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">&quot;target&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="nt">&quot;false&quot;</span><span class="p">:</span><span class="w"> </span><span class="mf">0.24</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">&quot;true&quot;</span><span class="p">:</span><span class="w"> </span><span class="mf">0.76</span>
+<span class="w">      </span><span class="p">}</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+<ul>
+<li><strong><code>criteria</code>:</strong> each option is a key, and its value is an optional description that tells the model more about that option. Every value here is <code>null</code>, meaning no description, because each option is already a full sentence.</li>
+<li><strong><code>target</code>:</strong> Jev's probability for every option, the numbers listed above. Kev's trainer trains against <code>target</code>, so the model learns from the whole distribution.</li>
+<li><strong><code>label</code>:</strong> a single answer per question, such as Jev's top option. Training on labels alone is hard-label distillation: the student learns what the teacher picked but not how sure it was. This guide trains on <code>target</code> instead. The record still has a <code>label</code>, set to Jev's top option, because Kev's loader expects one on every question.</li>
+<li><strong><code>future</code>:</strong> a Noul question, so its options are true and false.</li>
+</ul>
+<h2 id="setup">Setup</h2>
+<h3 id="clone-the-repository">Clone the Repository</h3>
+<p>Start on an interactive Yen node, clone the repository into your <a href="/_user_guide/storage/#project-directory" target="_blank">project directory</a>, and point <code>PROJECT</code> at it. If you don't have one, request it with the <a href="https://darc.stanford.edu/yenstorage" target="_blank">Project Space Request Form</a>.</p>
+<div class="highlight"><span class="filename">Clone the repository into your project directory</span><pre><span></span><code><span class="nb">cd</span><span class="w"> </span>/yen/projects/students/&lt;your-project-dir&gt;
+git<span class="w"> </span>clone<span class="w"> </span>https://github.com/gsbdarc/local-finetune.git
+<span class="nb">cd</span><span class="w"> </span>local-finetune
+mkdir<span class="w"> </span>-p<span class="w"> </span>logs<span class="w">        </span><span class="c1"># Slurm writes job logs here, so it must exist before sbatch</span>
+<span class="nb">export</span><span class="w"> </span><span class="nv">PROJECT</span><span class="o">=</span><span class="nv">$PWD</span>
+<span class="nb">source</span><span class="w"> </span>env.sh
+</code></pre></div>
+<h3 id="storage">Storage</h3>
+<p>Your home directory (<code>/home/users/$USER</code>) is limited to 80 GB. Kev's environment, the models and the training runs together are well over that, so this guide keeps its files in your faculty or student project space on the Yens and on scratch.</p>
+<ul>
+<li><strong><a href="/_user_guide/storage/#project-directory" target="_blank">Faculty or student project space</a></strong> (<code>/yen/projects/...</code>) is backed up and can be shared with collaborators, so it holds what is slow to rebuild or cannot be replaced: the environment, the data and the results.</li>
+<li><strong><a href="/_user_guide/storage/#per-user-scratch" target="_blank">Scratch</a></strong> (<code>/scratch/users/$USER</code>) has much more room but is not backed up, and files older than 90 days are deleted at each scheduled downtime. It holds what can be downloaded or made again: the models, the caches and the training runs.</li>
+</ul>
+<p>See <a href="/_user_guide/storage/" target="_blank">Storage on the Yens</a> for the details. In the repository you cloned, <a href="https://github.com/gsbdarc/local-finetune/blob/main/env.sh" target="_blank"><code>env.sh</code></a> sets every path and cache location, so each file goes here:</p>
+<table>
+<thead>
+<tr>
+<th>What</th>
+<th>Where</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Kev's code and Python environment, about 8 GB</td>
+<td>your project directory</td>
+</tr>
+<tr>
+<td>Training, validation and test files</td>
+<td>your project directory</td>
+</tr>
+<tr>
+<td>Scored answers</td>
+<td>your project directory</td>
+</tr>
+<tr>
+<td>Model weights, about 17 GB</td>
+<td><code>/scratch/users/$USER</code></td>
+</tr>
+<tr>
+<td>Training runs and checkpoints, tens of GB</td>
+<td><code>/scratch/users/$USER</code> (copy the checkpoint you keep to your project directory)</td>
+</tr>
+<tr>
+<td>Caches (Hugging Face, Triton, uv, CUDA)</td>
+<td><code>/scratch/users/$USER</code></td>
+</tr>
+</tbody>
+</table>
+<p><a href="/_user_guide/python_envs/" target="_blank">Python environments</a> cannot be moved once built: the environment's scripts record the path they were built at. Build it where it will stay, in your project space.</p>
+<p>Every job in the repository sources <code>env.sh</code> first.</p>
+<h3 id="run-the-setup">Run the Setup</h3>
+<p><a href="https://github.com/gsbdarc/local-finetune/blob/main/setup.sh" target="_blank"><code>setup.sh</code></a> does the one-time setup and skips anything already in place. Run it in the same terminal where you sourced <code>env.sh</code>:</p>
+<div class="highlight"><span class="filename">Build the environment and download the models</span><pre><span></span><code>bash<span class="w"> </span>setup.sh
+</code></pre></div>
+<p>It does two things:</p>
+<ul>
+<li><strong>Builds Kev's Python environment</strong> in your project space, about 8 GB. It installs <a href="https://docs.astral.sh/uv/" target="_blank">uv</a>, which is not on the Yens, and clones Kev at a tested commit.</li>
+<li><strong>Downloads Kev-4B and its base model</strong>, Qwen3.5-4B-Base, to scratch, about 17 GB. Both are public, so no Hugging Face token is needed. When scratch is cleaned and the models are gone, run <code>bash setup.sh</code> again.</li>
+</ul>
+<p>Kev-4B is released as a LoRA adapter, and a full fine-tune starts from full weights, so fold the adapter into its base model once. This runs as a batch job and writes about 8 GB to scratch:</p>
+<div class="highlight"><span class="filename">Merge Kev-4B's adapter into full weights</span><pre><span></span><code>sbatch<span class="w"> </span>slurm/00_merge.slurm
+</code></pre></div>
+<h2 id="training">Training</h2>
+<h3 id="the-training-job">The Training Job</h3>
+<p>Training changes the model a little at a time, in thousands of small updates called <strong>optimizer steps</strong>. In each step, the model answers a few filings, the trainer measures how far its probabilities are from Jev's <code>target</code>, and the optimizer adjusts every weight to bring them closer. The trainer is Kev's own, <code>kev.train</code>: a PyTorch training loop built on Hugging Face Transformers, with the AdamW optimizer.</p>
+<p><code>slurm/01_train.slurm</code> trains for three epochs:</p>
+<div class="highlight"><span class="filename">slurm/01_train.slurm</span><pre><span></span><code><span class="ch">#!/bin/bash</span>
+<span class="c1">#SBATCH -J train</span>
+<span class="c1">#SBATCH -p gpu</span>
+<span class="c1">#SBATCH -G 1</span>
+<span class="c1">#SBATCH -C GPU_MODEL:H200</span>
+<span class="c1">#SBATCH -c 24</span>
+<span class="c1">#SBATCH --mem=92G</span>
+<span class="c1">#SBATCH -t 1-0</span>
+<span class="c1">#SBATCH -o logs/%x-%j.out</span>
+
+<span class="nb">set</span><span class="w"> </span>-euo<span class="w"> </span>pipefail
+<span class="nb">source</span><span class="w"> </span>env.sh<span class="w">                        </span><span class="c1"># paths and caches; see env.sh</span>
+<span class="k">if</span><span class="w"> </span><span class="o">[</span><span class="w"> </span><span class="s2">&quot;</span><span class="si">${</span><span class="nv">WANDB</span><span class="k">:-</span><span class="nv">0</span><span class="si">}</span><span class="s2">&quot;</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="m">1</span><span class="w"> </span><span class="o">]</span><span class="p">;</span><span class="w"> </span><span class="k">then</span><span class="w">       </span><span class="c1"># WANDB=1 sbatch ... also sends the loss to Weights &amp; Biases</span>
+<span class="w">  </span><span class="nv">WANDB_MODE</span><span class="o">=</span>online<span class="w"> </span><span class="nv">$PY</span><span class="w"> </span>scripts/wandb_watch.py<span class="w"> </span>--log<span class="w"> </span>logs/train-<span class="nv">$SLURM_JOB_ID</span>.out<span class="w"> </span>--name<span class="w"> </span>epochs3<span class="w"> </span><span class="p">&amp;</span>
+<span class="k">fi</span>
+
+<span class="nb">cd</span><span class="w"> </span><span class="nv">$KEV_HOME</span>/kev
+<span class="nv">ARGS</span><span class="o">=(</span>
+<span class="w">  </span>--data<span class="w"> </span><span class="nv">$CLASS_DATA</span>/train.jsonl<span class="w">                 </span><span class="c1"># the training filings</span>
+<span class="w">  </span>--base<span class="w"> </span>Qwen/Qwen3.5-4B-Base<span class="w">                    </span><span class="c1"># the backbone Kev-4B is built on</span>
+<span class="w">  </span>--init_from<span class="w"> </span><span class="nv">$SCRATCH</span>/kev-4b-full/checkpoint<span class="w">    </span><span class="c1"># start from Kev-4B, merged into full weights by 00_merge.slurm</span>
+<span class="w">  </span>--full_ft<span class="w"> </span><span class="m">1</span><span class="w">                                    </span><span class="c1"># train every weight, not only the adapter</span>
+<span class="w">  </span>--weights_dtype<span class="w"> </span>bf16<span class="w"> </span>--dtype<span class="w"> </span>bf16<span class="w">              </span><span class="c1"># 16-bit weights and math on the GPU</span>
+<span class="w">  </span>--checkpointing<span class="w"> </span><span class="m">1</span><span class="w">                              </span><span class="c1"># use less GPU memory, at the cost of slower steps</span>
+<span class="w">  </span>--device<span class="w"> </span>cuda
+<span class="w">  </span>--lr<span class="w"> </span>2e-5<span class="w">                                      </span><span class="c1"># learning rate, a tenth of Kev&#39;s default</span>
+<span class="w">  </span>--batch<span class="w"> </span><span class="m">1</span><span class="w"> </span>--accum<span class="w"> </span><span class="m">16</span><span class="w">                           </span><span class="c1"># one filing at a time, 16 filings per optimizer step</span>
+<span class="w">  </span>--max_state<span class="w"> </span><span class="m">11008</span><span class="w">                              </span><span class="c1"># longest filing kept, in tokens; fits all of them</span>
+<span class="w">  </span>--epochs<span class="w"> </span><span class="m">3</span><span class="w">                                     </span><span class="c1"># three passes over the training filings</span>
+<span class="w">  </span>--out<span class="w"> </span><span class="nv">$RUNS</span>/epochs3<span class="w">                            </span><span class="c1"># where the final model goes</span>
+<span class="w">  </span>--resume<span class="w"> </span><span class="m">1</span><span class="w"> </span>--save_every_steps<span class="w"> </span><span class="m">3402</span><span class="w">             </span><span class="c1"># write a resume point every epoch (54,426 / 16 = 3,402 steps)</span>
+<span class="w">  </span>--snapshot_fractions<span class="w"> </span><span class="m">0</span>.333333,0.666667<span class="w">         </span><span class="c1"># also keep a loadable checkpoint after epochs 1 and 2</span>
+<span class="o">)</span>
+<span class="nv">$PY</span><span class="w"> </span>-m<span class="w"> </span>kev.train<span class="w"> </span><span class="s2">&quot;</span><span class="si">${</span><span class="nv">ARGS</span><span class="p">[@]</span><span class="si">}</span><span class="s2">&quot;</span>
+</code></pre></div>
+<div class="highlight"><span class="filename">Submit the training job</span><pre><span></span><code>sbatch<span class="w"> </span>slurm/01_train.slurm
+</code></pre></div>
+<p>These are the choices we made for the training job. They are not tuned or optimal, only reasonable starting points. To try other settings, train with them and compare the scores on the validation filings. Trying many settings this way and keeping the best is called hyperparameter optimization; here each try is a full training run of about 17 hours. Our choices:</p>
+<ul>
+<li><strong>One H200</strong> (<code>-C GPU_MODEL:H200</code>). This sends the job to <code>yen-gpu4</code>, the only Yen node with H200s. The job uses one of its two GPUs: they are not connected by NVLink, and copying gradients between them over PCIe at every step would be too slow. One H200 has 141 GB of GPU memory, which is enough for this model. See <a href="/_user_guide/using_gpu/" target="_blank">Using GPUs on the Yens</a> for the other GPU types and the <a href="/_user_guide/slurm/" target="_blank">Slurm partition limits</a> for the <code>gpu</code> partition.</li>
+<li><strong>24 CPUs and 92 GB of memory</strong> (<code>-c 24 --mem=92G</code>). A full fine-tune on one GPU keeps the bf16 weights on the GPU and the fp32 master weights and optimizer state in the node's main memory. The run peaked at 70 GB of host memory and 22 GB of GPU memory, and 92 GB leaves room above that. The <code>gpu</code> partition allows at most 4,000 MB of memory per CPU, so 92 GB takes 24 CPUs.</li>
+<li><strong>16 filings per step</strong> (<code>--batch 1 --accum 16</code>). Each update adds up the gradients from 16 filings (<code>--accum 16</code>), which points the weights in a steadier direction than a single filing would. The model reads those 16 one at a time (<code>--batch 1</code>), so there is no padding. The filings range from a median of 385 tokens to about 11,000, and reading several at once would mean padding each short filing to the length of the longest one, which wastes GPU memory.</li>
+<li><strong>Less GPU memory, slower steps</strong> (<code>--checkpointing 1</code>). To work out each update, the trainer needs the intermediate results from every layer of the model. By default it keeps all of them in GPU memory. With this setting it keeps only some and works the rest out again when it needs them, which uses much less GPU memory but makes each step slower, typically by 20 to 30 percent. We kept it from setups written for 80 GB GPUs. On the H200 this run used 22 GB of its 141 GB, so it may train faster with <code>--checkpointing 0</code>.</li>
+<li><strong>A learning rate of 2e-5</strong> (<code>--lr 2e-5</code>). The learning rate sets how big each update to the weights is. Kev's default, <code>2e-4</code>, is ten times larger, a size that is common when only a small adapter trains. In a full fine-tune every weight in the model changes, and updates that large could erase what the model already learned, so we use a smaller rate. The rate also changes during training: it starts low, climbs to <code>2e-5</code> over the first 10% of steps, then falls back toward zero by the end.</li>
+<li><strong>Three epochs</strong> (<code>--epochs 3</code>). An <strong>epoch</strong> is one pass over all 54,426 training filings, which at 16 filings per step is about 3,400 steps. More epochs let the model learn more from the same data, but past some point it starts to memorize the training filings and does worse on new ones. <code>--snapshot_fractions 0.333333,0.666667</code> keeps a full, loadable copy of the model at one third and two thirds of the way through training, which is after epochs 1 and 2. These go in <code>$RUNS/epochs3-snapshots</code>, and the final model goes in <code>$RUNS/epochs3</code>, so you can score all three on the validation filings and see where that point is.</li>
+<li><strong>Every filing</strong> (<code>--max_state 11008</code>). It sets the longest filing, in tokens, that the trainer keeps. Kev's default is 384 tokens, which would drop about half the filings. The longest training filing is 10,815 tokens, so 11,008 keeps all of them.</li>
+<li><strong>A resume point each epoch</strong> (<code>--save_every_steps 3402</code>). One epoch is 3,402 steps, and the resume point lets a run that hits the time limit continue.</li>
+</ul>
+<p>One H200 trains about 2.7 filings a second, so a step takes about 6 seconds, an epoch about 5.5 hours, and the three epochs about 17 hours.</p>
+<p>Jobs on the <code>gpu</code> partition stop after one day (<code>-t 1-0</code>). Three epochs of this data fit in that, but more data or more epochs may not. If a run hits the limit, submit <code>sbatch slurm/01_train.slurm</code> again with the same settings, and it continues from the last resume point in <code>$RUNS/epochs3/resume</code>. Training done since that point is lost.</p>
+<h3 id="watching-the-job">Watching the Job</h3>
+<div class="highlight"><span class="filename">Check the job and follow its log</span><pre><span></span><code>squeue<span class="w"> </span>--me
+tail<span class="w"> </span>-f<span class="w"> </span>logs/train-&lt;jobid&gt;.out
+</code></pre></div>
+<p>To see the seconds per step and the projected hours per epoch, run <code>step_times.py</code> on the run folder:</p>
+<div class="highlight"><span class="filename">Seconds per step and hours per epoch</span><pre><span></span><code><span class="nb">source</span><span class="w"> </span>env.sh
+<span class="nv">$PY</span><span class="w"> </span>scripts/step_times.py<span class="w"> </span><span class="nv">$RUNS</span>/epochs3
+</code></pre></div>
+<p>To follow the loss and GPU use as charts, submit with <code>WANDB=1 sbatch slurm/01_train.slurm</code>. The job then also starts <code>scripts/wandb_watch.py</code>, which reads the loss from the training log and sends it to <a href="https://wandb.ai" target="_blank">Weights &amp; Biases</a> (W&amp;B), a website that records each training run and puts runs side by side. Because the script runs on the GPU node, W&amp;B also records the GPUs' use and memory. It needs a free W&amp;B account, with its key set once through <code>$KEV_HOME/kev/.venv/bin/wandb login</code>. Never commit the key to a repository.</p>
+<p>This is the training loss of our run, the same numbers the script sends to W&amp;B. The loss falls fastest in the first epoch, and drops a little at the start of each later epoch, when the model sees the same filings again.</p>
+<p><img alt="Training loss by optimizer step over three epochs, falling from about 0.35 to about 0.23" src="/assets/images/fine-tune-local-loss.png" /></p>
+<h3 id="results">Results</h3>
+<p>Each score is Q1 (status) agreement on CEO changes, described under <a href="#the-data">The Data</a>. The first point is the starting point: Kev-4B as released, before any of the training in this guide.</p>
+<p><img alt="Q1 (status) agreement on CEO changes: 0.589 for Kev-4B as released, 0.841 after epoch 1, 0.850 after epoch 2 and 0.871 after epoch 3" src="/assets/images/fine-tune-local-agreement.png" /></p>
+<p>Agreement on each kind of CEO change, before training and after epoch 3:</p>
+<table>
+<thead>
+<tr>
+<th>Jev's answer to Q1</th>
+<th>Test filings</th>
+<th>Kev-4B as released</th>
+<th>After epoch 3</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Leaves the company entirely</td>
+<td>206</td>
+<td>0.204</td>
+<td>0.917</td>
+</tr>
+<tr>
+<td>Becomes non-executive chair</td>
+<td>48</td>
+<td>0.583</td>
+<td>0.833</td>
+</tr>
+<tr>
+<td>Temporary leave</td>
+<td>40</td>
+<td>0.700</td>
+<td>0.775</td>
+</tr>
+<tr>
+<td>Other role at the company</td>
+<td>142</td>
+<td>0.718</td>
+<td>0.852</td>
+</tr>
+<tr>
+<td>Becomes executive chair</td>
+<td>86</td>
+<td>0.756</td>
+<td>0.930</td>
+</tr>
+<tr>
+<td>Director only</td>
+<td>79</td>
+<td>0.797</td>
+<td>0.797</td>
+</tr>
+<tr>
+<td>Interim CEO steps aside</td>
+<td>99</td>
+<td>0.848</td>
+<td>0.869</td>
+</tr>
+</tbody>
+</table>
+<p>The released model was weakest when the CEO leaves the company entirely: it agreed with Jev on only 1 in 5 of those filings, and training raised that to more than 9 in 10. After training, the hardest kinds are a temporary leave and a CEO who stays on only as a director.</p>
+<p>Most of the improvement happens in the first epoch, and epochs 2 and 3 add a few points. We picked epoch 3 by comparing the checkpoints on the validation filings, where it also scored best. On the test filings, epoch 3 agrees with Jev on 87% of CEO changes, up from 59% before training.</p>
+<p>For the <a href="#the-task">Xponential filing</a> from the start of this guide, each row takes the option Jev rated most likely for one question, and shows how much probability each model gives that option:</p>
+<table>
+<thead>
+<tr>
+<th>Question</th>
+<th>Jev's top option</th>
+<th>Jev</th>
+<th>Kev-4B before training</th>
+<th>Kev-4B after training</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Q1. Status</td>
+<td>Leaves the company entirely</td>
+<td>94%</td>
+<td>6%</td>
+<td>63%</td>
+</tr>
+<tr>
+<td>Q2. Why</td>
+<td>Illness</td>
+<td>82%</td>
+<td>59%</td>
+<td>85%</td>
+</tr>
+<tr>
+<td>Q3. Future</td>
+<td>Yes</td>
+<td>76%</td>
+<td>66%</td>
+<td>79%</td>
+</tr>
+</tbody>
+</table>
+<p>Before training, Kev-4B already got the reason and the timing, but gave leaving the company its lowest probability of the eight Q1 options. After training, it is the option Kev-4B rates most likely, as Jev does.</p>
+<p><code>slurm/02_score.slurm</code> serves a model on one GPU, answers the filings with it, and scores the answers against Jev's. The end-of-epoch snapshots are in <code>$RUNS/epochs3-snapshots</code>:</p>
+<div class="highlight"><span class="filename">Score Kev-4B as released, the final checkpoint, and each epoch</span><pre><span></span><code>sbatch<span class="w"> </span>slurm/02_score.slurm<span class="w"> </span>jaredpalmer/kev-4b@v1.0<span class="w"> </span>released
+sbatch<span class="w"> </span>slurm/02_score.slurm<span class="w"> </span><span class="nv">$RUNS</span>/epochs3<span class="w"> </span>epochs3
+ls<span class="w"> </span><span class="nv">$RUNS</span>/epochs3-snapshots
+sbatch<span class="w"> </span>slurm/02_score.slurm<span class="w"> </span><span class="nv">$RUNS</span>/epochs3-snapshots/step-&lt;N&gt;/checkpoint<span class="w"> </span>epoch1
+</code></pre></div>
+<p>The job scores the test filings. To score the validation filings instead, add <code>valid</code> as a third argument.</p>
+<div class="admonition important">
+<p class="admonition-title">Choose on validation, report on test</p>
+<p>Pick the checkpoint by its validation score, then report its test score. Picking by test score makes the model look better on new filings than it will be.</p>
+</div>
+<h2 id="running-it-on-your-own-data">Running It on Your Own Data</h2>
+<p>To fine-tune on your own task, put your own <code>train.jsonl</code>, <code>valid.jsonl</code> and <code>test1000.jsonl</code> in <code>$PROJECT/data</code>, one filing or document per line in the <a href="#the-data">record format above</a>. Each question needs its options in <code>criteria</code> and a probability for each option in <code>target</code>; a hand label puts 1.0 on one option and 0.0 on the rest. Kev's loader also expects a <code>label</code> on each question, so set it to the option with the highest probability. When a question has a <code>target</code>, Kev's trainer learns from the <code>target</code> and ignores the <code>label</code>.</p>
+<h2 id="scaling">Scaling</h2>
+<p>To train across several GPUs or several nodes, use <a href="https://docs.marlowe.stanford.edu/" target="_blank">Marlowe</a>, which has nodes of eight H100s connected with NVLink. The <a href="https://gsbdarc.github.io/marlowe-hackathon/" target="_blank">Marlowe GPU hackathon</a> has Slurm jobs for the same full fine-tune on Marlowe:</p>
+<ul>
+<li><a href="https://github.com/gsbdarc/marlowe-hackathon/blob/main/slurm/marlowe/03_train_1gpu.slurm" target="_blank"><code>03_train_1gpu.slurm</code></a>: one H100</li>
+<li><a href="https://github.com/gsbdarc/marlowe-hackathon/blob/main/slurm/marlowe/04_train_8gpu.slurm" target="_blank"><code>04_train_8gpu.slurm</code></a>: all eight H100s on one node, sharded with FSDP2</li>
+<li><a href="https://github.com/gsbdarc/marlowe-hackathon/blob/main/slurm/marlowe/05_train_2node.slurm" target="_blank"><code>05_train_2node.slurm</code></a>: 16 H100s across two nodes, with resume points</li>
+</ul>
+
+
+
+
+
+
+
+  
+  
+
+
+
+
+  
+
+
+
+      
+    </article>
+  </div>
+
+          
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var tab,labels=set.querySelector(".tabbed-labels");for(tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12Z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <custom-su-local-footer id="custom-su-local-footer">
+    <!-- the html that goes inside this element is in the local-footer-inner-html file -->
+</custom-su-local-footer>
+<custom-su-global-footer id="custom-su-local-footer">
+    <!-- the html that goes inside this element is in the global-footer-inner-html file -->
+</custom-su-global-footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    <script id="__config" type="application/json">{"base": "../../../../..", "features": ["content.code.annotate", "content.code.select", "content.code.copy", "content.tabs.link", "navigation.indexes", "navigation.top", "navigation.tabs", "navigation.tabs.sticky", "navigation.path", "navigation.tracking", "content.code.select", "content.code.copy", "search.highlight", "search.share", "search.suggest"], "search": "../../../../../assets/javascripts/workers/search.b8dbb3d2.min.js", "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}}</script>
+    
+    
+      <script src="../../../../../assets/javascripts/bundle.ad660dcc.min.js"></script>
+      
+        <script src="../../../../../js/announcement-banner.js"></script>
+      
+        <script src="../../../../../js/wrapped-season.js"></script>
+      
+        <script src="../../../../../js/footer.js"></script>
+      
+    
+  </body>
+</html>

@@ -1,0 +1,390 @@
+/* One shared stylesheet for Wrapped. Header rules are defined once below. */
+:root{--rc-red:#8c1515;--rc-dark:#651010;--rc-ink:#292929;--rc-muted:#606060;--rc-line:#ddd;--rc-width:1200px;color-scheme:light}
+body{margin:0;background:#fff;color:var(--rc-ink);font:16px/1.6 Arial,Helvetica,sans-serif}
+*{box-sizing:border-box}
+a{color:var(--rc-red);text-underline-offset:3px}
+a:focus-visible,button:focus-visible{outline:3px solid #007c92;outline-offset:4px}
+.rc-width{max-width:var(--rc-width);margin:0 auto;padding-left:32px;padding-right:32px}
+.rc-context{display:flex;align-items:center;justify-content:space-between;gap:20px;min-height:68px;font:13px/1.5 Arial,Helvetica,sans-serif}
+.rc-context a{color:#555;text-decoration:none}
+.rc-context span{padding:0 12px;color:#999}
+.rc-context form{margin:0}
+.rc-signout button{background:transparent;color:var(--rc-red);border:1px solid #b7b7b7;border-radius:3px;padding:6px 14px;font:600 13px/1.5 Arial,Helvetica,sans-serif;cursor:pointer}
+.rc-signout button:hover{background:#f6eeee}
+.rc-landing{max-width:850px;min-height:46vh;margin:24px auto 80px;padding:40px 32px}
+.rc-landing h1{font-size:clamp(32px,5vw,48px);line-height:1.15;letter-spacing:-1px;margin:18px 0 24px}
+.rc-landing p{max-width:650px}
+.rc-landing .eyebrow{font-size:12px;font-weight:700;letter-spacing:2px;color:var(--rc-red)}
+.rc-landing .button,.rc-landing button{display:inline-block;background:var(--rc-red);color:#fff;border:0;border-radius:3px;padding:12px 20px;font:600 16px/1.5 Arial,Helvetica,sans-serif;text-decoration:none;cursor:pointer}
+.rc-landing button.secondary{background:#f1f1f1;color:var(--rc-ink)}
+.rc-landing .note{font-size:13px;color:var(--rc-muted)}
+/* The report page brings its own layout (yen-wrapped's web.html.j2, scoped to .yw). */
+.wrapped-report{background:#fff}
+.rc-footer{border-top:1px solid var(--rc-line);padding:32px 0;background:#f6f6f6;color:var(--rc-muted);font:14px/1.6 Arial,Helvetica,sans-serif}
+.rc-footer p{margin:8px 0}
+.rc-footer strong{font-size:15px;color:var(--rc-ink)}
+.rc-footer .rc-fine{font-size:12px}
+.rc-skip{position:absolute;left:16px;top:-100px;z-index:10;background:white;color:var(--rc-red);padding:10px 20px}
+.rc-skip:focus{top:12px}
+@media(max-width:680px){.rc-width{padding-left:20px;padding-right:20px}
+.rc-context{min-height:62px}
+.rc-landing{margin:0 auto 36px;padding:28px 20px}
+.rc-footer{padding:24px 0}}
+
+
+/* RCpedia header: common spacing and type across signed-in and signed-out pages. */
+@font-face{font-family:Stanford;src:url('https://www-media.stanford.edu/assets/fonts/stanford.woff') format('woff');font-weight:300;font-display:swap}
+.rc-header{--header-title-font:'Source Sans Pro',Arial,sans-serif;--header-nav-font:'Source Sans 3',Arial,sans-serif;margin:0;padding:0;border:0;background:#fff;color:#000;box-shadow:0 5px 10px rgba(36,36,36,.08);font-family:var(--header-nav-font);font-weight:400;letter-spacing:normal}
+.rc-header .rc-width{width:calc(100% - 60px);max-width:1476px;margin:0 0 0 30px;padding-left:0;padding-right:0}
+.rc-university{height:27px;background:#8c1515;padding:3px 0 0;margin:0}
+.rc-university a{font-family:Stanford,Georgia,serif;font-size:20px;line-height:21px;font-weight:300;color:#fff;text-decoration:none}
+.rc-masthead{height:70px;display:flex;align-items:center;gap:0;padding-top:8px;padding-bottom:0}
+.rc-logo{display:block;flex:0 0 169px;line-height:0;margin:0;padding:0 18px 0 0}
+.rc-logo img{width:150px;height:auto;display:block;border:0;margin:0;padding:0}
+.rc-heading{flex:1;min-width:0;border-left:1px solid #3e3e3e;height:45px;padding:0 0 0 22px;margin:0}
+.rc-title{display:block;font-family:var(--header-title-font);font-size:29px;line-height:31px;font-weight:400;letter-spacing:0;text-decoration:none;color:#000;white-space:nowrap}
+.rc-hub{display:block;font-family:var(--header-title-font);font-size:20px;line-height:22px;font-weight:400;text-decoration:none;color:#000;margin:2px 0 0}
+.rc-search{display:flex;align-items:center;flex:0 0 260px;height:42px;margin:0 0 0 24px;padding:0;background:#fff;border:1px solid #dedede;border-radius:24px;overflow:hidden}
+.rc-search:hover{background:#f6f6f6}.rc-search:focus-within{outline:2px solid #b1040e;outline-offset:2px}
+.rc-search button{display:grid;place-items:center;flex:0 0 46px;width:46px;height:40px;margin:0;padding:0;border:0;border-radius:0;background:transparent;color:#b1040e;cursor:pointer}
+.rc-search svg{display:block;width:24px;height:24px;fill:none}
+.rc-search input{min-width:0;width:100%;height:40px;border:0;outline:0;background:transparent;color:#333;padding:0 12px 0 2px;margin:0;font:400 18px/1.4 var(--header-nav-font)}
+.rc-search input::placeholder{color:gray;opacity:1}
+.rc-nav{background:#fff;padding:0;margin:0;height:40px}
+.rc-header .rc-links{height:40px;display:flex;justify-content:flex-end;align-items:center;gap:36px;padding-right:10px}
+.rc-links a{display:block;white-space:nowrap;font-family:var(--header-nav-font);font-size:18px;font-weight:400;line-height:23px;letter-spacing:0;padding:0 0 5px;margin:0;border:0;color:#444;text-decoration:none}
+.rc-links a:hover,.rc-links a:focus-visible,.rc-links a[aria-current]{color:#b1050e}
+.rc-context{font-family:'Source Sans 3',Arial,sans-serif}
+@media(min-width:1700px){.rc-header .rc-width{margin-left:auto;margin-right:auto}}
+@media(max-width:1220px){.rc-heading{border-left:0;padding-left:8px;height:auto}.rc-hub{display:none}.rc-title{font-size:27px}.rc-search{flex-basis:230px}.rc-header .rc-links{gap:26px}}
+@media(max-width:900px){.rc-header .rc-width{width:calc(100% - 40px);margin-left:20px}.rc-masthead{height:auto;min-height:70px;flex-wrap:wrap;row-gap:14px;padding-top:15px;padding-bottom:12px}.rc-logo{flex-basis:132px;padding-right:12px}.rc-logo img{width:120px}.rc-title{font-size:24px;line-height:28px;white-space:normal}.rc-search{flex:0 0 100%;margin:0;height:40px}.rc-nav{height:auto}.rc-header .rc-links{height:auto;min-height:40px;justify-content:flex-start;flex-wrap:wrap;gap:0 24px;padding-right:0}.rc-links a{font-size:17px;padding:8px 0}.rc-heading{padding-left:8px}}
+@media(max-width:420px){.rc-logo{flex-basis:117px}.rc-logo img{width:105px}.rc-title{font-size:21px;line-height:24px}.rc-header .rc-links{gap:0 20px}}
+@media print{.rc-header{display:none}}
+/* Center the header container like the main RCpedia site. */
+.rc-header .rc-width {
+    margin-left: auto;
+    margin-right: auto;
+}
+/* Sign-in, not-available and error pages: a plain RCpedia card with one
+   button. The red panel belongs to the report hero (yen-wrapped's
+   web.html.j2), so signing in visibly changes the page. */
+.wrapped-login {
+    max-width: 760px;
+    margin: 48px auto 88px;
+    padding: 0 30px;
+    font-family: "Source Sans 3", Arial, sans-serif;
+    color: var(--rc-ink);
+}
+
+.wrapped-login-box {
+    padding: 40px 44px 36px;
+    border: 1px solid var(--rc-line);
+    border-top: 4px solid var(--rc-red);
+    background: #fff;
+}
+
+.wrapped-login-label {
+    margin: 0 0 12px;
+    color: var(--rc-red);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 2px;
+}
+
+.wrapped-login-copy h1 {
+    margin: 0 0 16px;
+    font-size: clamp(30px, 3vw, 40px);
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -.5px;
+}
+
+.wrapped-login-copy > p:not(.wrapped-login-label),
+.wrapped-login-action > p {
+    margin: 0 0 16px;
+    font-size: 18px;
+    line-height: 1.6;
+}
+
+.wrapped-login-action {
+    margin-top: 8px;
+}
+
+.wrapped-login-action h2 {
+    margin: 24px 0 8px;
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1.25;
+}
+
+.wrapped-login-action form {
+    margin: 0;
+}
+
+.wrapped-login-action .wrapped-login-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 14px;
+    margin-top: 8px;
+    border: 0;
+    border-radius: 3px;
+    padding: 12px 22px;
+    background: var(--rc-red);
+    color: #fff;
+    font: 600 18px/1.4 "Source Sans 3", Arial, sans-serif;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.wrapped-login-button:hover {
+    background: var(--rc-dark);
+}
+
+.wrapped-login-action .wrapped-login-note {
+    margin: 20px 0 0;
+    color: var(--rc-muted);
+    font-size: 14px;
+}
+
+@media (max-width: 760px) {
+    .wrapped-login {
+        margin: 24px auto 48px;
+        padding: 0 18px;
+    }
+
+    .wrapped-login-box {
+        padding: 28px 24px;
+    }
+
+    .wrapped-login-label {
+        font-size: 11px;
+        letter-spacing: 1px;
+    }
+}
+
+/* Landing page for the Wrapped season: a cardinal hero with falling snow,
+   then what's in a report and the cluster by year. The snow is pure CSS
+   (the portal's CSP allows no scripts) and stops under reduced motion. */
+/* The context bar above holds Sign out when signed in; empty, it would leave a gap over the hero. */
+.rc-context:has(+ .wrapped-landing) {
+    min-height: 0;
+}
+
+.wrapped-landing {
+    font-family: "Source Sans 3", Arial, sans-serif;
+    color: var(--rc-ink);
+}
+
+.wrapped-season-hero {
+    position: relative;
+    overflow: hidden;
+    padding: 72px 30px 64px;
+    background: linear-gradient(160deg, #8c1515 0%, #651010 55%, #3d0a0a 100%);
+    color: #fff;
+}
+
+.wrapped-season-hero::after {
+    content: "❄";
+    position: absolute;
+    right: 6%;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: clamp(120px, 18vw, 260px);
+    line-height: 1;
+    color: rgba(255, 255, 255, .08);
+    pointer-events: none;
+}
+
+.wrapped-snow,
+.wrapped-snow::before {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image:
+        radial-gradient(3px 3px at 20px 30px, #fff 50%, transparent 52%),
+        radial-gradient(4px 4px at 90px 120px, rgba(255, 255, 255, .95) 50%, transparent 52%),
+        radial-gradient(3px 3px at 160px 70px, #fff 50%, transparent 52%),
+        radial-gradient(5px 5px at 230px 180px, rgba(255, 255, 255, .8) 50%, transparent 52%),
+        radial-gradient(3px 3px at 280px 20px, #fff 50%, transparent 52%),
+        radial-gradient(4px 4px at 50px 200px, rgba(255, 255, 255, .85) 50%, transparent 52%),
+        radial-gradient(2px 2px at 200px 110px, #fff 50%, transparent 52%);
+    background-size: 300px 240px;
+    opacity: .9;
+}
+
+/* A second, larger and slower layer, so the snow has depth. */
+.wrapped-snow::before {
+    content: "";
+    background-size: 460px 380px;
+    background-position: 140px 60px;
+    opacity: .55;
+    filter: blur(.5px);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .wrapped-snow { animation: wrapped-snowfall 5s linear infinite; }
+    .wrapped-snow::before { animation: wrapped-snowfall-slow 9s linear infinite; }
+    /* Each loop moves exactly one tile, so the pattern never jumps. */
+    @keyframes wrapped-snowfall { to { background-position: 60px 240px; } }
+    @keyframes wrapped-snowfall-slow { to { background-position: 140px 440px; } }
+    .wrapped-season-hero::after { animation: wrapped-flake-turn 40s linear infinite; }
+    @keyframes wrapped-flake-turn { to { transform: translateY(-50%) rotate(360deg); } }
+}
+
+.wrapped-season-inner {
+    position: relative;
+    z-index: 1;
+    max-width: 760px;
+    margin: 0 auto;
+}
+
+.wrapped-season-label {
+    margin: 0 0 14px;
+    color: #fedd5c;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+}
+
+.wrapped-season-hero h1 {
+    margin: 0 0 16px;
+    font-size: clamp(34px, 4vw, 52px);
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -.5px;
+}
+
+.wrapped-season-lede {
+    margin: 0 0 24px;
+    max-width: 620px;
+    font-size: 19px;
+    line-height: 1.6;
+}
+
+.wrapped-season-action form { margin: 0; }
+
+.wrapped-season-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 14px;
+    border: 0;
+    border-radius: 999px;
+    padding: 13px 26px;
+    background: #fff;
+    color: #8c1515;
+    font: 700 18px/1.4 "Source Sans 3", Arial, sans-serif;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.wrapped-season-button:hover,
+.wrapped-season-button:focus-visible {
+    background: #fedd5c;
+    color: #2e2d29;
+}
+
+.wrapped-season-button:focus-visible {
+    outline: 3px solid #fff;
+    outline-offset: 3px;
+}
+
+.wrapped-season-note {
+    margin: 18px 0 0;
+    font-size: 15px;
+    color: rgba(255, 255, 255, .85);
+}
+
+.wrapped-info {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 56px 30px 88px;
+}
+
+.wrapped-info-who { max-width: 720px; }
+
+.wrapped-info h2 {
+    margin: 0 0 10px;
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1.25;
+}
+
+.wrapped-info p,
+.wrapped-info li {
+    font-size: 17px;
+    line-height: 1.6;
+}
+
+.wrapped-info p { margin: 0 0 12px; }
+
+.wrapped-info ul {
+    margin: 0 0 12px;
+    padding-left: 20px;
+}
+
+.wrapped-year-heading { margin: 56px 0 18px !important; }
+
+.wrapped-year-tiles {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+    margin: 0;
+    padding: 0 !important;
+    list-style: none;
+}
+
+.wrapped-year-tiles li {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 22px 20px 20px;
+    border-top: 6px solid var(--tile);
+    background: #f6f3ee;
+}
+
+/* One Stanford color per tile, each at least 4.5:1 on the tile background. */
+.wrapped-year-tiles li:nth-child(1) { --tile: #8c1515; }
+.wrapped-year-tiles li:nth-child(2) { --tile: #175e54; }
+.wrapped-year-tiles li:nth-child(3) { --tile: #006b81; }
+.wrapped-year-tiles li:nth-child(4) { --tile: #620059; }
+
+.wrapped-year-value {
+    color: var(--tile);
+    font-size: clamp(44px, 5.5vw, 68px);
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -.5px;
+}
+
+.wrapped-year-label {
+    color: var(--rc-ink);
+    font-size: 16px;
+    line-height: 1.35;
+}
+
+@media (max-width: 760px) {
+    .wrapped-season-hero { padding: 48px 18px 44px; }
+    .wrapped-season-lede { font-size: 17px; }
+    .wrapped-info { padding: 40px 18px 56px; }
+    .wrapped-year-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* The Wrapped menu item: red with a snowflake, matching RCpedia's tab
+   (docs/stylesheets/wrapped-season.css) on every page. */
+.rc-links a.rc-wrapped-tab { color: #b1050e; }
+.rc-links a.rc-wrapped-tab:hover,
+.rc-links a.rc-wrapped-tab:focus-visible { color: #8c1515; }
+
+/* Sign out, at the end of the menu row (layout.php siteHeader). */
+.rc-links .rc-signout {
+    display: inline-flex;
+    align-items: center;
+    margin: 0 0 0 4px;
+}
+.rc-links .rc-signout button {
+    padding: 2px 12px;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
